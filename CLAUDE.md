@@ -27,7 +27,7 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - Nach jeder umgesetzten Änderung: Status-Badge des Eintrags auf „In Arbeit“ bzw. „Erledigt“ setzen (CSS-Klasse `badge-inprogress` / `badge-erledigt` UND Text), Datum im Kopf und Footer aktualisieren; Zähler und Fortschrittsbalken berechnet das eingebettete JavaScript
 - IDs sind stabil, nie neu vergeben; nicht mehr zutreffende Punkte auf „Obsolet“ setzen statt löschen
 - Pro Änderungspunkt ein eigener Commit (Code + Liste + Eintrag in der Änderungshistorie zusammen)
-- Tests: `dotnet test` im Solution-Root führt hier 0 Tests aus (Exitcode 5, Punkt #7); funktionierend: Testprojekt-`.exe` aus der Ausgabe starten, z. B. `dotnet build -p:ArtifactsPath=C:/Temp/gsts-art` und dann `C:/Temp/gsts-art/bin/GodSaveTheScreen.Core.Tests/debug/GodSaveTheScreen.Core.Tests.exe`
+- Tests: `dotnet test GodSaveTheScreen.slnx` im Solution-Root (Microsoft.Testing.Platform); bei laufender App mit `-p:ArtifactsPath=C:/Temp/gsts-art`
 - Baseline 19.10.2026: Core.Tests 266 grün; App.Tests 448, 1 Fehler (inzwischen behoben, #5)
 
 ## Änderungshistorie
@@ -360,3 +360,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Bei ungültigem JSON wird `settings.json` zu `settings.json.<Zeitstempel>-<id>.bad` umbenannt; die App startet mit Standardwerten. Gelingt das Beiseitelegen nicht oder war der Zugriff nur vorübergehend gestört (IO), merkt sich der Dienst die Datei als „nicht lesbar“ und `SaveAsync` überschreibt sie nicht, bis sie gesichert werden konnte (dann beim nächsten Speichern)
 - **Warum**: Beim ersten Speichern gingen sonst alle Vorlagen und Einstellungen unbemerkt verloren
 - **Seiteneffekte / Hinweise**: Der Benutzer bekommt keinen Dialog, nur Log-Einträge. Bei einem vorübergehenden Lesefehler wird die (evtl. gültige) Datei beim ersten Speichern ebenfalls als `.bad` weggelegt und durch die Standardwerte plus aktuelle Änderungen ersetzt. `.bad`-Dateien werden nicht aufgeräumt. Tests: Core 522, App 782 grün
+
+### SDK-Auswahl in global.json gültig – 1.11.2026
+- **Kategorie**: Technik
+- **Verbesserungsliste-ID**: #12 (und #7 Dokumentation)
+- **Version**: 1.14.0.8
+- **Geänderte Dateien**: `global.json`, `README.md`, `README.de.md`, `CLAUDE.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `sdk.version` = 10.0.100 mit `rollForward: latestFeature`; Testhinweise in READMEs und CLAUDE.md auf `dotnet test GodSaveTheScreen.slnx` berichtigt
+- **Warum**: Die Datei ohne `version` wurde vom SDK als ungültig ignoriert; die Aussage „dotnet test führt 0 Tests aus“ stimmte nicht mehr
+- **Seiteneffekte / Hinweise**: Mindestens SDK 10.0.100 nötig. Tests: `dotnet test` im Solution-Root 1304 grün (Core + App)

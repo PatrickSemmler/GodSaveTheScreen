@@ -123,7 +123,7 @@ GodSaveTheScreen-1.10.1.0-win-x64-Setup.exe /quiet InstallScope=PerMachine
 
 ## Aus dem Quelltext bauen
 
-Voraussetzung: [.NET 10 SDK](https://dotnet.microsoft.com/download), Windows 10 (2004) oder neuer.
+Voraussetzung: [.NET 10 SDK](https://dotnet.microsoft.com/download) (mindestens 10.0.100, neuere Feature-Bänder werden akzeptiert), Windows 10 (2004) oder neuer.
 
 ```powershell
 dotnet build GodSaveTheScreen.slnx                     # Bauen (Warnungen sind Fehler)
@@ -132,12 +132,10 @@ dotnet run --project src/GodSaveTheScreen.App
 .\build\release.ps1 -Runtime win-x64 -SkipInstaller    # nur x64, nur ZIP
 ```
 
-Tests (xUnit v3): `dotnet test` führt in dieser Solution derzeit keine Tests aus. Stattdessen die Testprogramme aus der Build-Ausgabe starten:
+Tests (xUnit v3, Microsoft.Testing.Platform):
 
 ```powershell
-dotnet build -p:ArtifactsPath=C:/Temp/gsts-art
-C:/Temp/gsts-art/bin/GodSaveTheScreen.Core.Tests/debug/GodSaveTheScreen.Core.Tests.exe
-C:/Temp/gsts-art/bin/GodSaveTheScreen.App.Tests/debug/GodSaveTheScreen.App.Tests.exe
+dotnet test GodSaveTheScreen.slnx
 ```
 
 Hinweise:
