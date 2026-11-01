@@ -84,9 +84,34 @@ public sealed class UndoManager
     /// <summary>Der aktuelle Stand entspricht dem zuletzt gespeicherten (<see cref="MarkSaved"/>).</summary>
     public bool IsAtSavePoint => _transactionDepth == 0 && _savePoint == _undo.Count;
 
+    /// <summary>Zählt jede Änderung des Bearbeitungsstands (Ausführen, Undo, Redo, Zurücksetzen); dient dazu, Änderungen während eines Speichervorgangs zu erkennen.</summary>
+    public int Revision { get; private set; }
+
     public void MarkSaved()
     {
         _savePoint = _undo.Count;
+        OnChanged();
+    }
+
+    /// <summary>
+    /// Markiert den Stand der <paramref name="revision"/> als gespeichert. Hat sich der Stand seitdem geändert,
+    /// entspricht keiner der erreichbaren Stände der Datei: das Dokument bleibt ungespeichert.
+    /// </summary>
+    public void MarkSaved(int revision)
+    {
+        if (revision == Revision)
+        {
+            MarkSaved();
+            return;
+        }
+
+        InvalidateSavePoint();
+    }
+
+    /// <summary>Kein Stand gilt als gespeichert (z. B. neue Aufnahme, die noch nie gespeichert wurde).</summary>
+    public void InvalidateSavePoint()
+    {
+        _savePoint = NoSavePoint;
         OnChanged();
     }
 
@@ -203,7 +228,11 @@ public sealed class UndoManager
         OnChanged();
     }
 
-    private void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
+    private void OnChanged()
+    {
+        Revision++;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
 
     private sealed class TransactionScope : IDisposable
     {

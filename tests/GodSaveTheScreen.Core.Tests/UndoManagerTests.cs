@@ -226,4 +226,54 @@ public sealed class UndoManagerTests
         created.ShouldAllBe(r => r.IsLocked);
         created[3].Rect.ShouldBe(new RectD(35, 35, 20, 20));
     }
+
+    [Fact]
+    public void NeuesDokumentMitIsDirty_BleibtNachRueckgaengigUngespeichert()
+    {
+        var document = new ImageDocument(new PixelBuffer(10, 10)) { IsDirty = true };
+
+        document.Undo.Execute(new AddAnnotationAction(document.Annotations, NewRect()));
+        document.Undo.Undo();
+
+        document.IsDirty.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void GespeichertesDokument_WirdNachBearbeitenUndRueckgaengigWiederSauber()
+    {
+        var document = new ImageDocument(new PixelBuffer(10, 10)) { IsDirty = true };
+        document.MarkSaved();
+
+        document.Undo.Execute(new AddAnnotationAction(document.Annotations, NewRect()));
+        document.IsDirty.ShouldBeTrue();
+        document.Undo.Undo();
+
+        document.IsDirty.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void MarkSavedMitRevision_BleibtDirty_WennWaehrendDesSpeichernsGeaendertWurde()
+    {
+        var document = new ImageDocument(new PixelBuffer(10, 10));
+        document.Undo.Execute(new AddAnnotationAction(document.Annotations, NewRect()));
+        var revision = document.Undo.Revision;
+
+        document.Undo.Execute(new AddAnnotationAction(document.Annotations, NewRect()));
+        document.MarkSaved(revision);
+
+        document.IsDirty.ShouldBeTrue();
+        document.Undo.Undo();
+        document.IsDirty.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void MarkSavedMitRevision_SetztSpeicherpunkt_OhneZwischenzeitlicheAenderung()
+    {
+        var document = new ImageDocument(new PixelBuffer(10, 10));
+        document.Undo.Execute(new AddAnnotationAction(document.Annotations, NewRect()));
+
+        document.MarkSaved(document.Undo.Revision);
+
+        document.IsDirty.ShouldBeFalse();
+    }
 }

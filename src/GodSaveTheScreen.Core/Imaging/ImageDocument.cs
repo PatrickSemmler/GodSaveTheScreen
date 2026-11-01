@@ -41,6 +41,12 @@ public sealed partial class ImageDocument : ObservableObject
         IsDirty = false;
     }
 
+    /// <summary>
+    /// Markiert den Stand der <paramref name="revision"/> (<see cref="UndoManager.Revision"/> beim Start des Speicherns) als gespeichert.
+    /// Wurde das Dokument währenddessen geändert, bleibt es ungespeichert.
+    /// </summary>
+    public void MarkSaved(int revision) => Undo.MarkSaved(revision);
+
     public PixelBuffer BaseImage { get; }
 
     /// <summary>Nicht-destruktiv entfernte Bereiche des Basisbilds; Änderungen über <c>MaskEditAction</c>.</summary>
@@ -197,8 +203,20 @@ public sealed partial class ImageDocument : ObservableObject
     /// <summary>Metadaten der Aufnahme (Modus, Fenstertitel) für das Projektformat.</summary>
     public DocumentMetadata Metadata { get; set; } = new();
 
+    /// <summary>
+    /// Ungespeicherte Änderungen. Wird es von außen gesetzt, obwohl der Undo-Verlauf am Speicherpunkt steht (neue Aufnahme,
+    /// Zwischenablage, wiederhergestellte Sicherung), gilt kein Stand als gespeichert; Rückgängig macht das Dokument dann nicht sauber.
+    /// </summary>
     [ObservableProperty]
     private bool _isDirty;
+
+    partial void OnIsDirtyChanged(bool value)
+    {
+        if (value && Undo.IsAtSavePoint)
+        {
+            Undo.InvalidateSavePoint();
+        }
+    }
 }
 
 /// <summary>Herkunft einer Aufnahme (wird im Projekt gespeichert).</summary>

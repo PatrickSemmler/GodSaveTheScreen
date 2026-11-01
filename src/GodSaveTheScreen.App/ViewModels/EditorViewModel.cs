@@ -47,6 +47,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     private readonly IOcrResultPresenter? _ocr;
     private readonly System.Windows.Threading.Dispatcher _dispatcher;
     private bool _blurHintShown;
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
     private ToolBase? _toolBeforePipette;
     private int _pasteCount;
     private string? _lastPasted;
@@ -621,24 +622,35 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
 
     private async Task<bool> SaveImageAsync(string path, ImageFormatSetting format)
     {
+        // Speichervorgänge laufen nacheinander; das Bild entsteht erst, wenn der Vorgänger fertig ist.
+        await _saveLock.WaitAsync();
         try
         {
-            var image = _exporter.Render(Document);
-            var options = ImageSaveOptions.FromSettings(_settings.Current, format);
-            await _codec.SaveAsync(image, Document.DpiX, Document.DpiY, path, options);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or System.Runtime.InteropServices.COMException or InvalidOperationException)
-        {
-            _logger.LogError(ex, "Speichern nach {Path} fehlgeschlagen", path);
-            _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_SaveFailed, ex.Message));
-            return false;
-        }
+            // Änderungen nach diesem Zeitpunkt sind nicht in der Datei und dürfen nicht als gespeichert gelten.
+            var revision = Document.Undo.Revision;
+            try
+            {
+                var image = _exporter.Render(Document);
+                var options = ImageSaveOptions.FromSettings(_settings.Current, format);
+                await _codec.SaveAsync(image, Document.DpiX, Document.DpiY, path, options);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or System.Runtime.InteropServices.COMException or InvalidOperationException)
+            {
+                _logger.LogError(ex, "Speichern nach {Path} fehlgeschlagen", path);
+                _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_SaveFailed, ex.Message));
+                return false;
+            }
 
-        Document.SourcePath = path;
-        if (string.IsNullOrEmpty(Document.ProjectPath))
+            Document.SourcePath = path;
+            if (string.IsNullOrEmpty(Document.ProjectPath))
+            {
+                // Der Bildexport eines Projekts ändert nichts am Zustand des Projekts.
+                Document.MarkSaved(revision);
+            }
+        }
+        finally
         {
-            // Der Bildexport eines Projekts ändert nichts am Zustand des Projekts.
-            Document.MarkSaved();
+            _saveLock.Release();
         }
 
         _recents.Add(path);
@@ -656,19 +668,30 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
             path += ProjectSerializer.Extension;
         }
 
+        await _saveLock.WaitAsync();
         try
         {
-            await _projects.SaveAsync(Document, path);
+            // Änderungen nach diesem Zeitpunkt sind evtl. nicht in der Datei und dürfen nicht als gespeichert gelten.
+            var revision = Document.Undo.Revision;
+            try
+            {
+                await _projects.SaveAsync(Document, path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or ProjectFormatException)
+            {
+                _logger.LogError(ex, "Speichern des Projekts nach {Path} fehlgeschlagen", path);
+                _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_SaveFailed, ex.Message));
+                return false;
+            }
+
+            Document.ProjectPath = path;
+            Document.MarkSaved(revision);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or ProjectFormatException)
+        finally
         {
-            _logger.LogError(ex, "Speichern des Projekts nach {Path} fehlgeschlagen", path);
-            _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_SaveFailed, ex.Message));
-            return false;
+            _saveLock.Release();
         }
 
-        Document.ProjectPath = path;
-        Document.MarkSaved();
         _recents.Add(path);
         _settings.Current = _settings.Current with { LastSaveDirectory = Path.GetDirectoryName(path) ?? string.Empty };
         _ = _settings.SaveAsync();
@@ -701,6 +724,9 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     /// <summary>Wird beim Schließen des Fensters gefragt; <c>true</c> = Fenster darf schließen.</summary>
     public async Task<bool> ConfirmCloseAsync()
     {
+        // Ein laufender Speichervorgang soll erst abgeschlossen sein, damit sein Ergebnis in die Entscheidung einfließt.
+        await _saveLock.WaitAsync();
+        _saveLock.Release();
         if (!Document.IsDirty)
         {
             return true;
