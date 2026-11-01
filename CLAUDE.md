@@ -378,3 +378,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Der einmalige Hinweis nach dem Projektspeichern erscheint auch bei Zuschnitt und entfernten (transparenten) Bereichen, nicht nur bei Unschärfe; Texte (DE/EN) und Hilfe nennen alle drei Fälle
 - **Warum**: Weggeschnittene oder radierte Inhalte bleiben im Projekt lesbar, ohne dass der Benutzer es erfuhr
 - **Seiteneffekte / Hinweise**: Hinweis weiterhin nur einmal je Editor. Tests: Speichern-Tests 24 grün
+
+### Beispieldateiname unter dem Dateinamensmuster – 1.11.2026
+- **Kategorie**: Funktionserweiterung
+- **Verbesserungsliste-ID**: #16
+- **Version**: 1.14.2.0
+- **Geänderte Dateien**: `ViewModels/SettingsViewModel.cs`, `Views/Settings/PostCapturePage.xaml`, `Resources/Strings*.resx`, `Strings.Designer.cs`, `tests/…/M3Tests.cs`, `Directory.Build.props`
+- **Was wurde gemacht**: Einstellungen → Nach der Aufnahme zeigt unter dem Muster einen Beispielnamen (Datum jetzt, Modus „Rechteck“, Beispiel-Fenstertitel, Zähler 001, gewählte Endung); `FileNamePreview` nutzt `FileNamePattern.Render`
+- **Warum**: Wirkung eigener Muster sofort sichtbar
+- **Seiteneffekte / Hinweise**: Das Musterfeld übernimmt jetzt bei jedem Tastendruck (vorher beim Verlassen) und speichert dabei die Einstellungen. Keine Kollisionssuche, keine Dateien. Tests: App 786 grün

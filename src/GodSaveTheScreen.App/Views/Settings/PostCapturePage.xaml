@@ -31,10 +31,11 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <TextBox Text="{Binding FileNamePattern, UpdateSourceTrigger=LostFocus}" />
+          <TextBox Text="{Binding FileNamePattern, UpdateSourceTrigger=PropertyChanged}" />
           <ui:Button Grid.Column="1" Margin="8,0,0,0" Content="{l:Loc Settings_Reset}" Command="{Binding ResetFileNamePatternCommand}" />
         </Grid>
         <TextBlock Text="{l:Loc Settings_PatternHelp}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,0" />
+        <TextBlock Text="{Binding FileNamePreview}" TextWrapping="Wrap" Margin="0,4,0,0" />
         <TextBlock Style="{StaticResource Label}" Text="{l:Loc Settings_Format}" />
         <ComboBox ItemsSource="{Binding Formats}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding AutoSaveFormat}" MinWidth="160" HorizontalAlignment="Left" />
       </StackPanel>

@@ -175,6 +175,10 @@ public static class Strings
 
     public static string Settings_Reset => ResourceManager.GetString("Settings_Reset", Culture) ?? "Settings_Reset";
 
+    public static string Settings_PatternPreview => ResourceManager.GetString("Settings_PatternPreview", Culture) ?? "Settings_PatternPreview";
+
+    public static string Settings_PatternSampleWindow => ResourceManager.GetString("Settings_PatternSampleWindow", Culture) ?? "Settings_PatternSampleWindow";
+
     public static string Settings_Format => ResourceManager.GetString("Settings_Format", Culture) ?? "Settings_Format";
 
     public static string Settings_DataFolder => ResourceManager.GetString("Settings_DataFolder", Culture) ?? "Settings_DataFolder";

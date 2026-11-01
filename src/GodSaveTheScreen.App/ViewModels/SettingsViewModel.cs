@@ -13,6 +13,7 @@ using GodSaveTheScreen.Core.Hotkeys;
 using GodSaveTheScreen.Core.Ocr;
 using GodSaveTheScreen.Core.Services;
 using GodSaveTheScreen.Core.Settings;
+using GodSaveTheScreen.Rendering;
 
 namespace GodSaveTheScreen.App.ViewModels;
 
@@ -354,13 +355,36 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string FileNamePattern
     {
         get => _settings.Current.FileNamePattern;
-        set => Update(s => s with { FileNamePattern = value ?? string.Empty });
+        set
+        {
+            if (Update(s => s with { FileNamePattern = value ?? string.Empty }))
+            {
+                OnPropertyChanged(nameof(FileNamePreview));
+            }
+        }
     }
 
     public ImageFormatSetting AutoSaveFormat
     {
         get => _settings.Current.AutoSaveFormat;
-        set => Update(s => s with { AutoSaveFormat = value });
+        set
+        {
+            if (Update(s => s with { AutoSaveFormat = value }))
+            {
+                OnPropertyChanged(nameof(FileNamePreview));
+            }
+        }
+    }
+
+    /// <summary>Beispielname zum aktuellen Muster und Format; reine Anzeige, ohne Dateizugriff und Kollisionssuche.</summary>
+    public string FileNamePreview
+    {
+        get
+        {
+            var context = new GodSaveTheScreen.Core.Naming.FileNameContext(DateTimeOffset.Now, CaptureModeNames.Get(CaptureMode.Rectangle), Strings.Settings_PatternSampleWindow);
+            var name = GodSaveTheScreen.Core.Naming.FileNamePattern.Render(_settings.Current.FileNamePattern, context) + _settings.Current.AutoSaveFormat.FileExtension();
+            return string.Format(CultureInfo.CurrentUICulture, Strings.Settings_PatternPreview, name);
+        }
     }
 
     // Info

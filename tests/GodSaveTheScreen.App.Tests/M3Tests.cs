@@ -44,6 +44,31 @@ public sealed class SettingsViewModelTests
     }
 
     [Fact]
+    public void Dateinamenvorschau_FolgtMusterUndFormat()
+    {
+        var (vm, _, _, _) = Create();
+        var changed = new List<string?>();
+        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        vm.FileNamePattern = "Foto {counter:000}";
+        vm.AutoSaveFormat = ImageFormatSetting.Jpeg;
+
+        changed.ShouldContain(nameof(SettingsViewModel.FileNamePreview));
+        vm.FileNamePreview.ShouldEndWith("Foto 001.jpg");
+    }
+
+    [Fact]
+    public void Dateinamenvorschau_LeeresMuster_NutztStandardmuster()
+    {
+        var (vm, _, _, _) = Create();
+
+        vm.FileNamePattern = string.Empty;
+
+        vm.FileNamePreview.ShouldContain(DateTime.Now.Year.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        vm.FileNamePreview.ShouldEndWith(".png");
+    }
+
+    [Fact]
     public void GleicherWert_SpeichertNichtErneut()
     {
         var (vm, settings, _, _) = Create();
