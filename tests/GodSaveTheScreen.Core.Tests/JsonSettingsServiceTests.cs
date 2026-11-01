@@ -137,6 +137,46 @@ public sealed class JsonSettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Load_BeschaedigteDatei_BleibtAlsBadDateiErhalten()
+    {
+        var dir = Path.Combine(_root, "roaming", "GodSaveTheScreen");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "settings.json"), "{ das ist kein json");
+
+        var service = Create();
+        service.Current = service.Current with { Language = "en" };
+        await service.SaveAsync(TestContext.Current.CancellationToken);
+
+        var bad = Directory.GetFiles(dir, "settings.json.*.bad").ShouldHaveSingleItem();
+        File.ReadAllText(bad).ShouldBe("{ das ist kein json");
+        Create().Current.Language.ShouldBe("en");
+    }
+
+    [Fact]
+    public async Task Save_NichtLesbareDateiDieNichtBeiseitegelegtWerdenKann_WirdNichtUeberschrieben()
+    {
+        var dir = Path.Combine(_root, "roaming", "GodSaveTheScreen");
+        Directory.CreateDirectory(dir);
+        var file = Path.Combine(dir, "settings.json");
+        File.WriteAllText(file, "{ \"Language\": \"fr\" }");
+
+        JsonSettingsService service;
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            service = Create();
+            service.Current = service.Current with { Language = "en" };
+            await service.SaveAsync(TestContext.Current.CancellationToken);
+        }
+
+        File.ReadAllText(file).ShouldBe("{ \"Language\": \"fr\" }");
+
+        // Ist die Datei wieder zugänglich, wird sie gesichert und neu geschrieben.
+        await service.SaveAsync(TestContext.Current.CancellationToken);
+        Directory.GetFiles(dir, "settings.json.*.bad").ShouldHaveSingleItem();
+        Create().Current.Language.ShouldBe("en");
+    }
+
+    [Fact]
     public void Load_UnbekannteUndFehlendeFelder_WerdenToleriert()
     {
         var path = Path.Combine(_root, "roaming", "GodSaveTheScreen");

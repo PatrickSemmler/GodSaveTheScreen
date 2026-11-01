@@ -351,3 +351,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `AutoSaveAction` schreibt in `<Ziel>.<Guid>.tmp` und ersetzt dann per `File.Move(overwrite)`; die Temp-Datei wird im Fehlerfall entfernt
 - **Warum**: Ein Abbruch (Absturz, voller Datenträger) hinterließ eine abgeschnittene Bilddatei unter dem Zielnamen
 - **Seiteneffekte / Hinweise**: Dateinamenslogik unverändert. Tests: Core 520, App 782 grün
+
+### Beschädigte Einstellungsdatei wird gesichert – 1.11.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #4
+- **Version**: 1.14.0.7
+- **Geänderte Dateien**: `src/GodSaveTheScreen.Core/Settings/JsonSettingsService.cs`, `tests/GodSaveTheScreen.Core.Tests/JsonSettingsServiceTests.cs`, `Directory.Build.props`
+- **Was wurde gemacht**: Bei ungültigem JSON wird `settings.json` zu `settings.json.<Zeitstempel>-<id>.bad` umbenannt; die App startet mit Standardwerten. Gelingt das Beiseitelegen nicht oder war der Zugriff nur vorübergehend gestört (IO), merkt sich der Dienst die Datei als „nicht lesbar“ und `SaveAsync` überschreibt sie nicht, bis sie gesichert werden konnte (dann beim nächsten Speichern)
+- **Warum**: Beim ersten Speichern gingen sonst alle Vorlagen und Einstellungen unbemerkt verloren
+- **Seiteneffekte / Hinweise**: Der Benutzer bekommt keinen Dialog, nur Log-Einträge. Bei einem vorübergehenden Lesefehler wird die (evtl. gültige) Datei beim ersten Speichern ebenfalls als `.bad` weggelegt und durch die Standardwerte plus aktuelle Änderungen ersetzt. `.bad`-Dateien werden nicht aufgeräumt. Tests: Core 522, App 782 grün

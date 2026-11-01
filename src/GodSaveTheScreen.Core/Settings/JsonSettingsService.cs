@@ -10,6 +10,9 @@ public sealed class JsonSettingsService : ISettingsService, IDisposable
     private readonly SemaphoreSlim _saveLock = new(1, 1);
     private AppSettings _current;
 
+    // Die vorhandene Datei war nicht lesbar und konnte (noch) nicht beiseitegelegt werden: sie darf nicht überschrieben werden.
+    private bool _unreadableOriginal;
+
     public JsonSettingsService(IAppPaths paths, ILogger<JsonSettingsService> logger)
     {
         _paths = paths;
@@ -39,6 +42,13 @@ public sealed class JsonSettingsService : ISettingsService, IDisposable
         {
             Directory.CreateDirectory(_paths.DataDirectory);
             var target = _paths.SettingsFilePath;
+            if (_unreadableOriginal && !TryQuarantine(target))
+            {
+                _logger.LogError("Einstellungen nicht gespeichert: die vorhandene, nicht lesbare Datei {Path} bleibt unverändert", target);
+                return;
+            }
+
+            _unreadableOriginal = false;
             var temp = target + ".tmp";
             await using (var stream = File.Create(temp))
             {
@@ -79,10 +89,40 @@ public sealed class JsonSettingsService : ISettingsService, IDisposable
             using var stream = File.OpenRead(path);
             return (JsonSerializer.Deserialize(stream, SettingsJsonContext.Default.AppSettings) ?? new AppSettings()).Normalized();
         }
-        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        catch (JsonException ex)
         {
-            _logger.LogWarning(ex, "Einstellungsdatei {Path} nicht lesbar, Standardwerte werden verwendet", path);
+            _logger.LogWarning(ex, "Einstellungsdatei {Path} ist ungültig, Standardwerte werden verwendet", path);
+            _unreadableOriginal = !TryQuarantine(path);
             return new AppSettings();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Vorübergehender Zugriffsfehler: die Datei ist vielleicht in Ordnung und darf beim Speichern nicht still verloren gehen.
+            _logger.LogWarning(ex, "Einstellungsdatei {Path} nicht lesbar, Standardwerte werden verwendet", path);
+            _unreadableOriginal = true;
+            return new AppSettings();
+        }
+    }
+
+    /// <summary>Legt die Datei unter einem eindeutigen, datierten <c>.bad</c>-Namen beiseite; <c>false</c>, wenn das nicht gelang.</summary>
+    private bool TryQuarantine(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+            {
+                return true;
+            }
+
+            var backup = $"{path}.{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}.bad";
+            File.Move(path, backup);
+            _logger.LogWarning("Nicht lesbare Einstellungsdatei als {Backup} gesichert", backup);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogError(ex, "Nicht lesbare Einstellungsdatei {Path} konnte nicht gesichert werden", path);
+            return false;
         }
     }
 }
