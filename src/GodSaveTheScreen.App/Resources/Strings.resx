@@ -532,6 +532,7 @@ Tip: You can assign the Print Screen key to a capture mode in the settings. On W
   <data name="Image_ClipboardEmpty" xml:space="preserve"><value>The clipboard does not contain an image.</value></data>
   <data name="Image_PickFrameTitle" xml:space="preserve"><value>Choose frame</value></data>
   <data name="Image_PickFramePrompt" xml:space="preserve"><value>“{0}” contains {1} frames. Which one should be inserted?</value></data>
+  <data name="Image_FramesLoading" xml:space="preserve"><value>Loading previews… {0} of {1}</value></data>
   <data name="Image_FrameLabel" xml:space="preserve"><value>Frame {0}</value></data>
   <data name="Image_Frames" xml:space="preserve"><value>Frames</value></data>
   <data name="Image_Placeholder" xml:space="preserve"><value>At least one image cannot be displayed (file damaged or format not available on this PC).</value></data>

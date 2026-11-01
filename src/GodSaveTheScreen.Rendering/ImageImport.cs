@@ -38,7 +38,8 @@ public sealed class ImageImport
     private readonly byte[] _data;
     private readonly BitmapDecoder? _decoder;
     private readonly SvgPicture? _svg;
-    private BitmapSource?[]? _composedGif;
+    private BitmapSource? _lastComposedGif;
+    private int _lastComposedGifIndex = -1;
     private RenderTargetBitmap? _gifCanvas;
     private int _gifComposed;
 
@@ -202,18 +203,24 @@ public sealed class ImageImport
 
     /// <summary>
     /// Setzt ein Bild eines animierten GIF aus den Teilbildern zusammen (Position, Entsorgungsart „Hintergrund“ und
-    /// „vorheriges Bild“), wie es ein Betrachter anzeigt. Fortlaufend: bereits zusammengesetzte Bilder werden gemerkt.
+    /// „vorheriges Bild“), wie es ein Betrachter anzeigt. Fortlaufend; gemerkt wird nur das zuletzt zusammengesetzte Bild
+    /// (kein Vollbild je Einzelbild). Ein Rückwärtssprung beginnt die Komposition neu.
     /// </summary>
     private BitmapSource ComposeGif(int index)
     {
         var frames = _decoder!.Frames;
-        _composedGif ??= new BitmapSource?[frames.Count];
-        if (_composedGif[index] is { } cached)
+        if (_lastComposedGif is { } cached && _lastComposedGifIndex == index)
         {
             return cached;
         }
 
         var (width, height) = GifScreenSize(frames[0]);
+        if (index < _gifComposed)
+        {
+            _gifCanvas = null;
+            _gifComposed = 0;
+        }
+
         _gifCanvas ??= new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
         while (_gifComposed <= index)
         {
@@ -230,7 +237,8 @@ public sealed class ImageImport
 
             _gifCanvas.Render(visual);
             var composed = Snapshot(_gifCanvas);
-            _composedGif[_gifComposed] = composed;
+            _lastComposedGif = composed;
+            _lastComposedGifIndex = _gifComposed;
             _gifComposed++;
 
             if (disposal == 2)
@@ -243,7 +251,7 @@ public sealed class ImageImport
             }
         }
 
-        return _composedGif[index]!;
+        return _lastComposedGif!;
     }
 
     private static WriteableBitmap Snapshot(RenderTargetBitmap canvas)

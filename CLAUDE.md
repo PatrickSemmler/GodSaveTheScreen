@@ -396,3 +396,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Beim Schließen speichert der Editor Größe (normaler Zustand) und Maximiert-Zustand in `AppSettings.EditorWindow`; der nächste Editor übernimmt sie, begrenzt auf den Arbeitsbereich des Monitors am Mauszeiger (Mindestgröße bleibt)
 - **Warum**: Nutzerwunsch aus der Verbesserungsliste: wiederholtes Vergrößern entfällt
 - **Seiteneffekte / Hinweise**: Gemerkt wird nur die Größe, nicht die Position (Fenster erscheint weiter zentriert auf dem Monitor am Mauszeiger). Mit gemerktem Wert entfällt die bildabhängige Startgröße. Tests: Core 524+, App 786 grün (gesamt 1316); manuelle Prüfung im laufenden Editor steht noch aus
+
+### GIF-Einzelbildauswahl mit begrenztem Speicher – 1.11.2026
+- **Kategorie**: Performance
+- **Verbesserungsliste-ID**: #13
+- **Version**: 1.14.4.0
+- **Geänderte Dateien**: `src/GodSaveTheScreen.Rendering/ImageImport.cs`, `App/Views/FramePickerDialog.xaml(.cs)`, `Resources/Strings*.resx`, `Strings.Designer.cs`, `tests/…/ImageObjectTests.cs`, `Directory.Build.props`
+- **Was wurde gemacht**: `ImageImport.ComposeGif` merkt nur noch das zuletzt zusammengesetzte Bild (ein Rückwärtssprung beginnt neu) statt ein Vollbild je Einzelbild. Der Auswahldialog erzeugt die Vorschauen in Portionen zu 8 Bildern über den Dispatcher, zeigt „Vorschauen werden geladen … x von y“ und bricht beim Schließen ab
+- **Warum**: Bis zu 500 Vollbilder (rechnerisch ca. 3,9 GiB bei Full HD) und ein blockierter Oberflächenthread beim Öffnen
+- **Seiteneffekte / Hinweise**: Reihenfolge der Vorschauen ist fortlaufend, daher keine Neuberechnung; wird später ein früheres Einzelbild eingefügt, wird bis dorthin neu zusammengesetzt (GIF-Disposal 2/3 unverändert). Test für beliebige Zugriffsreihenfolge ergänzt. Tests: 1317 grün; Speicherverbrauch und Ladezustand nicht an einem großen GIF gemessen

@@ -532,6 +532,7 @@ Tipp: In den Einstellungen können Sie die Taste Druck einem Aufnahmemodus zuwei
   <data name="Image_ClipboardEmpty" xml:space="preserve"><value>Die Zwischenablage enthält kein Bild.</value></data>
   <data name="Image_PickFrameTitle" xml:space="preserve"><value>Einzelbild wählen</value></data>
   <data name="Image_PickFramePrompt" xml:space="preserve"><value>„{0}“ enthält {1} Einzelbilder. Welches soll eingefügt werden?</value></data>
+  <data name="Image_FramesLoading" xml:space="preserve"><value>Vorschauen werden geladen … {0} von {1}</value></data>
   <data name="Image_FrameLabel" xml:space="preserve"><value>Bild {0}</value></data>
   <data name="Image_Frames" xml:space="preserve"><value>Einzelbilder</value></data>
   <data name="Image_Placeholder" xml:space="preserve"><value>Mindestens ein Bild lässt sich nicht darstellen (Datei beschädigt oder Format auf diesem PC nicht verfügbar).</value></data>

@@ -1,6 +1,7 @@
 #pragma warning disable xUnit1051 // Die Tests brauchen keine Abbruchbarkeit
 using System.IO;
 using System.Text;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -212,6 +213,25 @@ public sealed class ImageObjectTests
     [StaFact]
     public void Import_KeinBild_WirdAbgelehnt() =>
         Should.Throw<ImageImportException>(() => ImageImport.FromBytes(Encoding.UTF8.GetBytes("Hallo Welt")));
+
+    [StaFact]
+    public void Import_AnimiertesGif_BeliebigeReihenfolgeLiefertRichtigeBilder()
+    {
+        var import = ImageImport.FromBytes(Gif(Colors.Red, Colors.Lime, Colors.Blue));
+
+        FirstPixel(import.Thumbnail(1, 96)).ShouldBe((Colors.Lime.R, Colors.Lime.G, Colors.Lime.B));
+        FirstPixel(import.Thumbnail(2, 96)).ShouldBe((Colors.Blue.R, Colors.Blue.G, Colors.Blue.B));
+        FirstPixel(import.Thumbnail(0, 96)).ShouldBe((Colors.Red.R, Colors.Red.G, Colors.Red.B));
+        FirstPixel(import.Thumbnail(2, 96)).ShouldBe((Colors.Blue.R, Colors.Blue.G, Colors.Blue.B));
+    }
+
+    private static (byte R, byte G, byte B) FirstPixel(BitmapSource source)
+    {
+        var converted = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+        var pixel = new byte[4];
+        converted.CopyPixels(new Int32Rect(0, 0, 1, 1), pixel, 4, 0);
+        return (pixel[2], pixel[1], pixel[0]);
+    }
 
     [StaFact]
     public void Import_AnimiertesGif_EinzelbildWaehlbar()

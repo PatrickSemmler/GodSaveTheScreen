@@ -1039,6 +1039,8 @@ public static class Strings
 
     public static string Image_PickFramePrompt => ResourceManager.GetString("Image_PickFramePrompt", Culture) ?? "Image_PickFramePrompt";
 
+    public static string Image_FramesLoading => ResourceManager.GetString("Image_FramesLoading", Culture) ?? "Image_FramesLoading";
+
     public static string Image_FrameLabel => ResourceManager.GetString("Image_FrameLabel", Culture) ?? "Image_FrameLabel";
 
     public static string Image_Frames => ResourceManager.GetString("Image_Frames", Culture) ?? "Image_Frames";

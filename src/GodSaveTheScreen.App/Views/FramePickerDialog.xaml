@@ -14,6 +14,8 @@
   <DockPanel>
     <ui:TitleBar x:Name="Bar" DockPanel.Dock="Top" ShowMinimize="False" ShowMaximize="False" />
     <TextBlock x:Name="PromptText" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="24,8,24,8" />
+    <TextBlock x:Name="LoadingText" DockPanel.Dock="Bottom" Margin="24,8,24,0" Opacity="0.8" Visibility="Collapsed"
+               AutomationProperties.LiveSetting="Polite" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="24,8,24,16">
       <ui:Button x:Name="OkButton" Content="{l:Loc Dialog_Ok}" MinWidth="88" Margin="8,0,0,0" Appearance="Primary" IsDefault="True" Click="OnOk" />
       <ui:Button Content="{l:Loc Dialog_Cancel}" MinWidth="88" Margin="8,0,0,0" IsCancel="True" Click="OnCancel" />
