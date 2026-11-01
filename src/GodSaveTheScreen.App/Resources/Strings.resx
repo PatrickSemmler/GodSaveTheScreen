@@ -341,7 +341,7 @@
   <data name="Open_Projects" xml:space="preserve"><value>GodSaveTheScreen project (objects stay editable)</value></data>
   <data name="Open_AllSupported" xml:space="preserve"><value>All supported files</value></data>
   <data name="Project_Warnings" xml:space="preserve"><value>{0} object(s) in the project could not be read and were skipped. {1}</value></data>
-  <data name="Project_BlurHint" xml:space="preserve"><value>Note: the project keeps the unchanged original image. Areas hidden by blur or redaction stay readable inside the project file – share the exported image instead.</value></data>
+  <data name="Project_BlurHint" xml:space="preserve"><value>Note: the project keeps the unchanged original image. Areas hidden by blur or redaction, cropped away or removed (made transparent) stay readable inside the project file – share the exported image instead.</value></data>
   <data name="Editor_Export" xml:space="preserve"><value>Export…</value></data>
   <data name="Editor_ExportTip" xml:space="preserve"><value>Export the result as an image file</value></data>
   <data name="Recent_Title" xml:space="preserve"><value>Recent files</value></data>

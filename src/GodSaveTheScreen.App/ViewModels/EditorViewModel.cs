@@ -698,9 +698,9 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(WindowTitle));
         _logger.LogInformation("Projekt gespeichert: {Path}", path);
 
-        if (!_blurHintShown && Document.Annotations.Any(a => a is BlurAnnotation))
+        if (!_blurHintShown && (Document.Annotations.Any(a => a is BlurAnnotation) || Document.CropRect is not null || !Document.Mask.IsOpaque))
         {
-            // Das Original bleibt im Projekt unverändert lesbar.
+            // Das Original bleibt im Projekt unverändert lesbar (auch unter Unschärfe, Zuschnitt und entfernten Bereichen).
             _blurHintShown = true;
             InfoMessage = Strings.Project_BlurHint;
         }

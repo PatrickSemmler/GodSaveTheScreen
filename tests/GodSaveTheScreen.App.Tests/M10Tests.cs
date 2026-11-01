@@ -312,6 +312,31 @@ public sealed class EditorProjectFlowTests
     }
 
     [StaFact]
+    public async Task Speichern_MitZuschnitt_ZeigtHinweisNurEinmal()
+    {
+        var h = new EditorHarness();
+        h.Document.CropRect = new PixelRect(0, 0, 10, 10);
+
+        await h.ViewModel.SaveProjectAsync(@"C:	emprbeit.gsts");
+        h.ViewModel.InfoMessage.ShouldBe(Strings.Project_BlurHint);
+
+        h.ViewModel.InfoMessage = null;
+        await h.ViewModel.SaveProjectAsync(@"C:	emprbeit.gsts");
+        h.ViewModel.InfoMessage.ShouldBeNull();
+    }
+
+    [StaFact]
+    public async Task Speichern_MitEntferntemBereich_ZeigtHinweis()
+    {
+        var h = new EditorHarness();
+        h.Document.Undo.Execute(new MaskEditAction(h.Document.Mask, new PixelRect(0, 0, 1, 1), [255], [0], "Entfernen"));
+
+        await h.ViewModel.SaveProjectAsync(@"C:	emprbeit.gsts");
+
+        h.ViewModel.InfoMessage.ShouldBe(Strings.Project_BlurHint);
+    }
+
+    [StaFact]
     public async Task Speichern_OhneUnschaerfe_ZeigtKeinenHinweis()
     {
         var h = new EditorHarness();

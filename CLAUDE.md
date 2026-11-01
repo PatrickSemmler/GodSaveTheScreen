@@ -369,3 +369,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `sdk.version` = 10.0.100 mit `rollForward: latestFeature`; Testhinweise in READMEs und CLAUDE.md auf `dotnet test GodSaveTheScreen.slnx` berichtigt
 - **Warum**: Die Datei ohne `version` wurde vom SDK als ungültig ignoriert; die Aussage „dotnet test führt 0 Tests aus“ stimmte nicht mehr
 - **Seiteneffekte / Hinweise**: Mindestens SDK 10.0.100 nötig. Tests: `dotnet test` im Solution-Root 1304 grün (Core + App)
+
+### Originalinhalt-Hinweis auch bei Zuschnitt und Maske – 1.11.2026
+- **Kategorie**: Sicherheit
+- **Verbesserungsliste-ID**: #15
+- **Version**: 1.14.1.0
+- **Geänderte Dateien**: `ViewModels/EditorViewModel.cs`, `Resources/Strings*.resx`, `docs/help/{de,en}/index.html`, `tests/…/M10Tests.cs`, `Directory.Build.props`
+- **Was wurde gemacht**: Der einmalige Hinweis nach dem Projektspeichern erscheint auch bei Zuschnitt und entfernten (transparenten) Bereichen, nicht nur bei Unschärfe; Texte (DE/EN) und Hilfe nennen alle drei Fälle
+- **Warum**: Weggeschnittene oder radierte Inhalte bleiben im Projekt lesbar, ohne dass der Benutzer es erfuhr
+- **Seiteneffekte / Hinweise**: Hinweis weiterhin nur einmal je Editor. Tests: Speichern-Tests 24 grün
