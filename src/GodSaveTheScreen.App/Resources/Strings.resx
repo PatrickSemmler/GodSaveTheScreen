@@ -353,6 +353,7 @@
   <data name="Recovery_Title" xml:space="preserve"><value>Recover unsaved work</value></data>
   <data name="Recovery_Message" xml:space="preserve"><value>The last session ended unexpectedly. {0} unsaved document(s) were found. Do you want to recover them?</value></data>
   <data name="Recovery_Info" xml:space="preserve"><value>Recovered from the automatic backup. Save it to keep your work.</value></data>
+  <data name="Recovery_FailedMessage" xml:space="preserve"><value>{0} backup(s) could not be recovered and were kept in the folder {1}. You can try again at the next start or copy the files elsewhere.</value></data>
   <data name="Dialog_OpenLogFolder" xml:space="preserve"><value>Open log folder</value></data>
   <data name="FirstRun_Title" xml:space="preserve"><value>Welcome to GodSaveTheScreen</value></data>
   <data name="FirstRun_NotAssigned" xml:space="preserve"><value>not assigned</value></data>

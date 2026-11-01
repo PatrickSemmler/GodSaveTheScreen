@@ -695,6 +695,8 @@ public static class Strings
 
     public static string Recovery_Info => ResourceManager.GetString("Recovery_Info", Culture) ?? "Recovery_Info";
 
+    public static string Recovery_FailedMessage => ResourceManager.GetString("Recovery_FailedMessage", Culture) ?? "Recovery_FailedMessage";
+
     public static string Dialog_OpenLogFolder => ResourceManager.GetString("Dialog_OpenLogFolder", Culture) ?? "Dialog_OpenLogFolder";
 
     public static string FirstRun_Title => ResourceManager.GetString("FirstRun_Title", Culture) ?? "FirstRun_Title";

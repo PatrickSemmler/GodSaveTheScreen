@@ -324,3 +324,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `ImageDocument.IsDirty = true` bei Undo-Stand am Speicherpunkt entwertet den Speicherpunkt (`UndoManager.InvalidateSavePoint`), sodass „Objekt hinzufügen → Rückgängig“ ein nie gespeichertes Dokument nicht sauber macht (neue Aufnahme, Zwischenablage, OCR, wiederhergestellte Sicherung). `UndoManager.Revision` zählt Änderungen; Speichern merkt sich die Revision vor dem Schreiben und `MarkSaved(revision)` lässt das Dokument dirty, wenn sich währenddessen etwas geändert hat. Speichern (Bild/Projekt) läuft pro Editor nacheinander (`SemaphoreSlim`), `ConfirmCloseAsync` wartet auf einen laufenden Vorgang
 - **Warum**: Beim Schließen wurde nicht nachgefragt bzw. spätere Änderungen galten als mitgespeichert; die Sicherung ignorierte sie
 - **Seiteneffekte / Hinweise**: Die Revision wird beim Projektspeichern vor dem Kodieren erfasst; Änderungen während des Kodierens bleiben konservativ „ungespeichert“, auch wenn sie schon in der Datei sind. Nach einer Änderung während des Speicherns macht Rückgängig das Dokument nicht mehr sauber (bis zum nächsten Speichern). Tests: Core 520, App 774 grün
+
+### Sicherungen bei fehlgeschlagener Wiederherstellung behalten – 1.11.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #8
+- **Version**: 1.14.0.4
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Services/AutoBackupService.cs`, `Resources/Strings*.resx`, `Strings.Designer.cs`, `tests/GodSaveTheScreen.App.Tests/M10Tests.cs`, `Directory.Build.props`
+- **Was wurde gemacht**: `RecoverAsync` löscht eine Sicherung nur noch nach erfolgreichem Öffnen oder ausdrücklichem „Verwerfen“. Lesefehler (IO) lassen die Datei unverändert für den nächsten Start liegen; ein beschädigtes Archiv (`ProjectFormatException`) wird zu `<name>.gsts.<Zeitstempel>.defekt` umbenannt. Danach meldet ein Dialog Anzahl und Ordner; übrige Sicherungen werden trotzdem wiederhergestellt
+- **Warum**: Ein vorübergehender Lesefehler zerstörte bisher die einzige Kopie ungespeicherter Arbeit
+- **Seiteneffekte / Hinweise**: `.defekt`-Dateien bleiben dauerhaft im Sicherungsordner (keine Bereinigung). Tests: App 775 grün

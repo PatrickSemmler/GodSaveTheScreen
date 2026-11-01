@@ -480,15 +480,44 @@ public sealed class AutoBackupServiceTests : IDisposable
     }
 
     [StaFact]
-    public async Task Wiederherstellen_DefekteSicherung_WirdUebersprungenUndGeloescht()
+    public async Task Wiederherstellen_DefekteSicherung_BleibtUnterAnderemNamenErhalten()
     {
         Directory.CreateDirectory(_directory);
-        await File.WriteAllTextAsync(Path.Combine(_directory, "kaputt.gsts"), "kein zip");
+        var bad = Path.Combine(_directory, "kaputt.gsts");
+        await File.WriteAllTextAsync(bad, "kein zip");
         _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(true);
 
         (await _service.RecoverAsync()).ShouldBe(0);
 
-        Directory.GetFiles(_directory).ShouldBeEmpty();
+        File.Exists(bad).ShouldBeFalse();
+        var kept = Directory.GetFiles(_directory, "kaputt.gsts.*.defekt").ShouldHaveSingleItem();
+        (await File.ReadAllTextAsync(kept)).ShouldBe("kein zip");
+        _dialogs.ReceivedWithAnyArgs(1).ShowError(default!, default!);
+    }
+
+    [StaFact]
+    public async Task Wiederherstellen_LesefehlerBeiEinerSicherung_LaesstSieUnveraendertUndStelltAndereWiederHer()
+    {
+        var document = Dirty();
+        await _service.BackupAllAsync();
+        _documents.Clear();
+        var good = Path.Combine(_directory, $"{document.DocumentId}.gsts");
+        var locked = Path.Combine(_directory, "gesperrt.gsts");
+        File.Copy(good, locked);
+        var bytes = await File.ReadAllBytesAsync(locked);
+        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(true);
+        _editors.Open(Arg.Any<ImageDocument>(), Arg.Any<string?>()).Returns((GodSaveTheScreen.App.Views.EditorWindow)null!);
+
+        int count;
+        using (new FileStream(locked, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            count = await _service.RecoverAsync();
+        }
+
+        count.ShouldBe(1);
+        File.Exists(good).ShouldBeFalse();
+        (await File.ReadAllBytesAsync(locked)).ShouldBe(bytes);
+        _dialogs.ReceivedWithAnyArgs(1).ShowError(default!, default!);
     }
 }
 

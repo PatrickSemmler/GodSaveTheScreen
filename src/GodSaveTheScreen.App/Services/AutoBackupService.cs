@@ -221,20 +221,45 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
             Strings.Recovery_Title,
             string.Format(CultureInfo.CurrentUICulture, Strings.Recovery_Message, files.Length));
         var opened = 0;
+        var failed = 0;
         foreach (var file in files)
         {
-            if (recover && await TryOpenBackupAsync(file))
+            if (!recover)
             {
-                opened++;
+                // Ausdrücklich verworfen.
+                TryDelete(file);
+                continue;
             }
 
-            TryDelete(file);
+            switch (await TryOpenBackupAsync(file))
+            {
+                case BackupOutcome.Opened:
+                    opened++;
+                    TryDelete(file);
+                    break;
+                case BackupOutcome.Corrupt:
+                    // Nicht lesbar: unter anderem Namen aufheben, damit sie nicht bei jedem Start erneut angeboten wird.
+                    failed++;
+                    TryQuarantine(file);
+                    break;
+                default:
+                    // Vorübergehender Fehler: die Datei bleibt unverändert für den nächsten Start liegen.
+                    failed++;
+                    break;
+            }
+        }
+
+        if (failed > 0)
+        {
+            _dialogs.ShowError(
+                Strings.Recovery_Title,
+                string.Format(CultureInfo.CurrentUICulture, Strings.Recovery_FailedMessage, failed, _paths.AutosaveDirectory));
         }
 
         return opened;
     }
 
-    private async Task<bool> TryOpenBackupAsync(string file)
+    private async Task<BackupOutcome> TryOpenBackupAsync(string file)
     {
         try
         {
@@ -244,12 +269,29 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
             document.ProjectPath = null;
             document.IsDirty = true;
             _editors.Open(document, Strings.Recovery_Info);
-            return true;
+            return BackupOutcome.Opened;
         }
-        catch (Exception ex) when (ex is ProjectFormatException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (ProjectFormatException ex)
         {
-            _logger.LogWarning(ex, "Sicherung {File} konnte nicht wiederhergestellt werden", file);
-            return false;
+            _logger.LogWarning(ex, "Sicherung {File} ist beschädigt", file);
+            return BackupOutcome.Corrupt;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            _logger.LogWarning(ex, "Sicherung {File} konnte nicht gelesen werden", file);
+            return BackupOutcome.Unreadable;
+        }
+    }
+
+    private void TryQuarantine(string file)
+    {
+        try
+        {
+            File.Move(file, $"{file}.{DateTime.Now:yyyyMMdd-HHmmss}.defekt", overwrite: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Sicherung {File} konnte nicht beiseitegelegt werden", file);
         }
     }
 
@@ -263,6 +305,13 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         {
             _logger.LogWarning(ex, "Sicherung {File} konnte nicht gelöscht werden", file);
         }
+    }
+
+    private enum BackupOutcome
+    {
+        Opened,
+        Corrupt,
+        Unreadable,
     }
 
     private sealed class State
