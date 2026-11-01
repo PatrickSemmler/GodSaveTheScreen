@@ -9,6 +9,7 @@ using GodSaveTheScreen.App.Resources;
 using GodSaveTheScreen.App.Services;
 using GodSaveTheScreen.App.ViewModels;
 using GodSaveTheScreen.Capture;
+using GodSaveTheScreen.Core.Settings;
 using GodSaveTheScreen.Rendering;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -29,6 +30,9 @@ public partial class EditorWindow : FluentWindow
     private readonly IAppShell _shell;
     private MonitorInfo? _targetMonitor;
     private bool _closeConfirmed;
+    private bool _startMaximized;
+    private Size _normalSize;
+    private bool _maximized;
     private Point _dragStart;
 
     /// <summary>Das eigene Bild wird gerade hinausgezogen (ein Drop auf die eigene Zeichenfläche fügt es nicht als Objekt ein).</summary>
@@ -44,10 +48,28 @@ public partial class EditorWindow : FluentWindow
         themes.Attach(this);
         Canvas.Initialize(viewModel);
         Closed += (_, _) => Canvas.Detach();
+        SizeChanged += (_, _) =>
+        {
+            if (WindowState == WindowState.Normal && IsLoaded)
+            {
+                _normalSize = new Size(ActualWidth, ActualHeight);
+            }
+        };
+        StateChanged += (_, _) =>
+        {
+            if (WindowState != WindowState.Minimized)
+            {
+                _maximized = WindowState == WindowState.Maximized;
+            }
+        };
     }
 
+    /// <summary>Aktuelle Größe (im normalen Zustand) und Maximiert-Zustand zum Merken in den Einstellungen.</summary>
+    public EditorWindowPlacement Placement =>
+        new(_normalSize.Width > 0 ? _normalSize.Width : Width, _normalSize.Height > 0 ? _normalSize.Height : Height, _maximized);
+
     /// <summary>Wählt Größe (Bild bei 100 % + Ränder, höchstens 85 % des Arbeitsbereichs) und Position auf dem Monitor.</summary>
-    public void PlaceOn(MonitorInfo monitor)
+    public void PlaceOn(MonitorInfo monitor, EditorWindowPlacement? saved = null)
     {
         _targetMonitor = monitor;
         var scale = monitor.Scale;
@@ -56,6 +78,13 @@ public partial class EditorWindow : FluentWindow
         var maxHeight = monitor.WorkArea.Height / scale * WorkAreaFraction;
         Width = Math.Clamp((image.Width / scale) + SideChrome, MinWidth, Math.Max(MinWidth, maxWidth));
         Height = Math.Clamp((image.Height / scale) + VerticalChrome, MinHeight, Math.Max(MinHeight, maxHeight));
+        if (saved is { IsValid: true })
+        {
+            // Zuletzt gewählte Größe, begrenzt auf den sichtbaren Arbeitsbereich dieses Monitors.
+            (Width, Height) = saved.FitTo(monitor.WorkArea.Width / scale, monitor.WorkArea.Height / scale, MinWidth, MinHeight);
+            _startMaximized = saved.Maximized;
+        }
+
         WindowStartupLocation = WindowStartupLocation.Manual;
     }
 
@@ -80,6 +109,10 @@ public partial class EditorWindow : FluentWindow
             width,
             height,
             SET_WINDOW_POS_FLAGS.SWP_NOZORDER | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
+        if (_startMaximized)
+        {
+            WindowState = WindowState.Maximized;
+        }
     }
 
     protected override void OnClosing(CancelEventArgs e)

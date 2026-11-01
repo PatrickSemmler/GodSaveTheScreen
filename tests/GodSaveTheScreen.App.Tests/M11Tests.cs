@@ -497,6 +497,7 @@ public sealed class LargeImageTests
             Substitute.For<IClipboardService>(),
             dialogs,
             Substitute.For<GodSaveTheScreen.Capture.IMonitorService>(),
+            new FakeSettings(),
             NullLogger<EditorService>.Instance);
 
         await service.OpenFilesAsync([@"C:\temp\riesig.png"]);

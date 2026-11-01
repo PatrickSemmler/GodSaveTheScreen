@@ -387,3 +387,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Einstellungen → Nach der Aufnahme zeigt unter dem Muster einen Beispielnamen (Datum jetzt, Modus „Rechteck“, Beispiel-Fenstertitel, Zähler 001, gewählte Endung); `FileNamePreview` nutzt `FileNamePattern.Render`
 - **Warum**: Wirkung eigener Muster sofort sichtbar
 - **Seiteneffekte / Hinweise**: Das Musterfeld übernimmt jetzt bei jedem Tastendruck (vorher beim Verlassen) und speichert dabei die Einstellungen. Keine Kollisionssuche, keine Dateien. Tests: App 786 grün
+
+### Editor-Fenster merkt sich Größe und Zustand – 1.11.2026
+- **Kategorie**: Usability
+- **Verbesserungsliste-ID**: #6
+- **Version**: 1.14.3.0
+- **Geänderte Dateien**: `Core/Settings/EditorWindowPlacement.cs` (neu), `AppSettings.cs`, `App/Views/EditorWindow.xaml.cs`, `Services/EditorService.cs`, Tests (`EditorWindowPlacementTests.cs` neu, `M11Tests.cs`), `Directory.Build.props`, `docs/agent/architecture.md`
+- **Was wurde gemacht**: Beim Schließen speichert der Editor Größe (normaler Zustand) und Maximiert-Zustand in `AppSettings.EditorWindow`; der nächste Editor übernimmt sie, begrenzt auf den Arbeitsbereich des Monitors am Mauszeiger (Mindestgröße bleibt)
+- **Warum**: Nutzerwunsch aus der Verbesserungsliste: wiederholtes Vergrößern entfällt
+- **Seiteneffekte / Hinweise**: Gemerkt wird nur die Größe, nicht die Position (Fenster erscheint weiter zentriert auf dem Monitor am Mauszeiger). Mit gemerktem Wert entfällt die bildabhängige Startgröße. Tests: Core 524+, App 786 grün (gesamt 1316); manuelle Prüfung im laufenden Editor steht noch aus

@@ -216,6 +216,9 @@ public sealed record AppSettings
     /// <summary>Auf-/Zugeklappt-Zustand der Abschnitte im Eigenschaftenpanel (fehlender Schlüssel = Vorgabe des Abschnitts).</summary>
     public PanelSectionMap PanelSections { get; init; } = [];
 
+    /// <summary>Zuletzt genutzte Größe des Editorfensters; <c>null</c> = noch nie gemerkt (Größe richtet sich nach dem Bild).</summary>
+    public EditorWindowPlacement? EditorWindow { get; init; }
+
     // Globale Hotkeys (Format siehe HotkeyGesture; leer = nicht belegt)
 
     public string HotkeyRectangle { get; init; } = "Ctrl+Shift+D1";
@@ -290,6 +293,7 @@ public sealed record AppSettings
             RecentColors = RecentColors ?? [],
             RecentFonts = RecentFonts ?? [],
             PanelSections = PanelSections ?? [],
+            EditorWindow = EditorWindow is { IsValid: true } ? EditorWindow : null,
             TextDefaults = text with { Stroke = text.Stroke ?? new StrokeStyle(ArgbColor.White, 0), FontFamilyName = text.FontFamilyName ?? "Segoe UI", Shadow = text.Shadow ?? ShadowStyle.None },
             MarkerDefaults = marker with { Stroke = marker.Stroke ?? new StrokeStyle(ArgbColor.White, 2), FontFamilyName = marker.FontFamilyName ?? "Segoe UI", Shadow = marker.Shadow ?? ShadowStyle.None },
             FileNamePattern = FileNamePattern ?? DefaultFileNamePattern,

@@ -10,6 +10,7 @@ using GodSaveTheScreen.Capture;
 using GodSaveTheScreen.Core.Imaging;
 using GodSaveTheScreen.Core.Project;
 using GodSaveTheScreen.Core.Services;
+using GodSaveTheScreen.Core.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -47,6 +48,7 @@ public sealed class EditorService : IEditorService
     private readonly IClipboardService _clipboard;
     private readonly IDialogService _dialogs;
     private readonly IMonitorService _monitors;
+    private readonly ISettingsService _settings;
     private readonly ILogger<EditorService> _logger;
     private readonly List<(ImageDocument Document, EditorWindow Window)> _open = [];
 
@@ -59,6 +61,7 @@ public sealed class EditorService : IEditorService
         IClipboardService clipboard,
         IDialogService dialogs,
         IMonitorService monitors,
+        ISettingsService settings,
         ILogger<EditorService> logger)
     {
         _services = services;
@@ -69,6 +72,7 @@ public sealed class EditorService : IEditorService
         _clipboard = clipboard;
         _dialogs = dialogs;
         _monitors = monitors;
+        _settings = settings;
         _logger = logger;
     }
 
@@ -93,12 +97,13 @@ public sealed class EditorService : IEditorService
         window.Closed += (_, _) =>
         {
             viewModel.Dispose();
+            RememberPlacement(window);
             _open.RemoveAll(o => ReferenceEquals(o.Document, document));
             DocumentClosed?.Invoke(this, document);
         };
         try
         {
-            window.PlaceOn(_monitors.GetMonitorAtCursor());
+            window.PlaceOn(_monitors.GetMonitorAtCursor(), _settings.Current.EditorWindow);
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
@@ -108,6 +113,18 @@ public sealed class EditorService : IEditorService
         window.Show();
         window.Activate();
         return window;
+    }
+
+    private void RememberPlacement(EditorWindow window)
+    {
+        var placement = window.Placement;
+        if (!placement.IsValid || placement == _settings.Current.EditorWindow)
+        {
+            return;
+        }
+
+        _settings.Current = _settings.Current with { EditorWindow = placement };
+        _ = _settings.SaveAsync();
     }
 
     public async Task OpenFilesAsync(IEnumerable<string> paths)
