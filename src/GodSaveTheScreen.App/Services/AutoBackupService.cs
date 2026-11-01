@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -42,6 +43,8 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
     private DispatcherTimer? _idle;
     private bool _running;
 
+    private static Dispatcher UiDispatcher => Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
+
     public AutoBackupService(IEditorService editors, IProjectService projects, IAppPaths paths, IDialogService dialogs, ILogger<AutoBackupService> logger)
     {
         _editors = editors;
@@ -53,28 +56,34 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        UiDispatcher.Invoke(() =>
         {
-            _interval = new DispatcherTimer(DispatcherPriority.Background, Application.Current.Dispatcher) { Interval = Interval };
+            _interval = new DispatcherTimer(DispatcherPriority.Background, UiDispatcher) { Interval = Interval };
             _interval.Tick += async (_, _) => await BackupAllAsync();
             _interval.Start();
-            _idle = new DispatcherTimer(DispatcherPriority.Background, Application.Current.Dispatcher) { Interval = IdleDelay };
+            _idle = new DispatcherTimer(DispatcherPriority.Background, UiDispatcher) { Interval = IdleDelay };
             _idle.Tick += async (_, _) =>
             {
                 _idle.Stop();
                 await BackupAllAsync();
             };
+            _editors.DocumentOpened += OnDocumentOpened;
             _editors.DocumentClosed += OnDocumentClosed;
+            foreach (var document in _editors.OpenDocuments)
+            {
+                OnDocumentOpened(this, document);
+            }
         });
         return Task.CompletedTask;
     }
 
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        UiDispatcher.Invoke(() =>
         {
             _interval?.Stop();
             _idle?.Stop();
+            _editors.DocumentOpened -= OnDocumentOpened;
             _editors.DocumentClosed -= OnDocumentClosed;
         });
         return Task.CompletedTask;
@@ -100,11 +109,16 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         {
             foreach (var document in _editors.OpenDocuments)
             {
-                Track(document);
-                var state = _states[document];
+                // Während der Sicherung eines anderen Dokuments kann dieses geschlossen worden sein.
+                if (!_editors.OpenDocuments.Contains(document))
+                {
+                    continue;
+                }
+
+                var state = Track(document);
                 if (!document.IsDirty)
                 {
-                    DeleteBackup(document);
+                    await DeleteBackupAsync(document, state);
                     state.Changed = false;
                     continue;
                 }
@@ -123,13 +137,26 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
 
     private async Task BackupAsync(ImageDocument document, State state)
     {
+        // Je Dokument höchstens ein Schreib- oder Löschvorgang; Speichern und Schließen warten darauf.
+        await state.Gate.WaitAsync();
         try
         {
+            if (state.Closed || !document.IsDirty)
+            {
+                return;
+            }
+
             state.Changed = false;
             state.BasePng ??= await Task.Run(() => _projects.EncodeBase(document));
             var content = _projects.Snapshot(document, state.BasePng);
             await _projects.WriteAsync(content, BackupPath(document));
             state.HasBackup = true;
+            if (state.Closed || !document.IsDirty)
+            {
+                // Währenddessen gespeichert oder geschlossen: die eben geschriebene Sicherung ist überholt.
+                DeleteFile(document);
+                state.HasBackup = false;
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException or OutOfMemoryException)
         {
@@ -137,31 +164,43 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
             state.Changed = true;
             _logger.LogWarning(ex, "Automatische Sicherung fehlgeschlagen");
         }
+        finally
+        {
+            state.Gate.Release();
+        }
     }
 
-    private void Track(ImageDocument document)
+    private State Track(ImageDocument document)
     {
-        if (_states.ContainsKey(document))
+        if (_states.TryGetValue(document, out var existing))
         {
-            return;
+            return existing;
         }
 
         var state = new State { Changed = document.IsDirty };
         _states[document] = state;
-        document.Undo.Changed += (_, _) =>
+        EventHandler undoChanged = (_, _) =>
         {
             state.Changed = true;
             RestartIdleTimer();
         };
-        document.PropertyChanged += (_, e) =>
+        PropertyChangedEventHandler propertyChanged = (_, e) =>
         {
             if (e.PropertyName == nameof(ImageDocument.IsDirty) && !document.IsDirty)
             {
                 // Gespeichert: die Sicherung wird nicht mehr gebraucht.
-                DeleteBackup(document);
                 state.HasBackup = false;
+                _ = DeleteBackupAsync(document, state);
             }
         };
+        document.Undo.Changed += undoChanged;
+        document.PropertyChanged += propertyChanged;
+        state.Detach = () =>
+        {
+            document.Undo.Changed -= undoChanged;
+            document.PropertyChanged -= propertyChanged;
+        };
+        return state;
     }
 
     private void RestartIdleTimer()
@@ -175,13 +214,48 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         _idle.Start();
     }
 
-    private void OnDocumentClosed(object? sender, ImageDocument document)
+    private void OnDocumentOpened(object? sender, ImageDocument document)
     {
-        DeleteBackup(document);
-        _states.Remove(document);
+        Track(document);
+        if (document.IsDirty)
+        {
+            // Ein bereits ungespeichert geöffnetes Dokument (neue Aufnahme) bekommt die erste Sicherung nach der Ruhefrist.
+            RestartIdleTimer();
+        }
     }
 
-    private void DeleteBackup(ImageDocument document)
+    private void OnDocumentClosed(object? sender, ImageDocument document)
+    {
+        if (!_states.Remove(document, out var state))
+        {
+            DeleteFile(document);
+            return;
+        }
+
+        state.Closed = true;
+        state.Detach?.Invoke();
+        state.BasePng = null;
+        _ = DeleteBackupAsync(document, state);
+    }
+
+    private async Task DeleteBackupAsync(ImageDocument document, State state)
+    {
+        await state.Gate.WaitAsync();
+        try
+        {
+            // Zwischenzeitlich erneut geändert (gespeichert, dann weiterbearbeitet): eine Sicherung gehört dann dem neuen Stand.
+            if (state.Closed || !document.IsDirty)
+            {
+                DeleteFile(document);
+            }
+        }
+        finally
+        {
+            state.Gate.Release();
+        }
+    }
+
+    private void DeleteFile(ImageDocument document)
     {
         try
         {
@@ -321,5 +395,11 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         public bool HasBackup { get; set; }
 
         public byte[]? BasePng { get; set; }
+
+        public SemaphoreSlim Gate { get; } = new(1, 1);
+
+        public bool Closed { get; set; }
+
+        public Action? Detach { get; set; }
     }
 }

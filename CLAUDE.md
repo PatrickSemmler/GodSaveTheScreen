@@ -333,3 +333,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `RecoverAsync` löscht eine Sicherung nur noch nach erfolgreichem Öffnen oder ausdrücklichem „Verwerfen“. Lesefehler (IO) lassen die Datei unverändert für den nächsten Start liegen; ein beschädigtes Archiv (`ProjectFormatException`) wird zu `<name>.gsts.<Zeitstempel>.defekt` umbenannt. Danach meldet ein Dialog Anzahl und Ordner; übrige Sicherungen werden trotzdem wiederhergestellt
 - **Warum**: Ein vorübergehender Lesefehler zerstörte bisher die einzige Kopie ungespeicherter Arbeit
 - **Seiteneffekte / Hinweise**: `.defekt`-Dateien bleiben dauerhaft im Sicherungsordner (keine Bereinigung). Tests: App 775 grün
+
+### Automatische Sicherung: Lebenszyklus und frühe Registrierung – 1.11.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #11, #14
+- **Version**: 1.14.0.5
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Services/AutoBackupService.cs`, `EditorService.cs`, `tests/GodSaveTheScreen.App.Tests/AutoBackupLifecycleTests.cs` (neu), `Directory.Build.props`, `docs/agent/architecture.md`
+- **Was wurde gemacht**: Je Dokument ein Gate (`SemaphoreSlim`), das Schreiben und Löschen der Sicherung ordnet; nach dem Schreiben wird neu geprüft (gespeichert oder geschlossen → die neue Datei wird sofort wieder entfernt). Schließen markiert den Zustand als `Closed`, löst die Abonnements und löscht erst nach dem laufenden Schreibvorgang. Neues Ereignis `IEditorService.DocumentOpened`: der Dienst registriert neue Dokumente sofort (statt erst im 60-s-Lauf) und startet für ungespeichert geöffnete den Idle-Timer; beim Start werden schon offene Dokumente registriert. `BackupAllAsync` überspringt zwischenzeitlich geschlossene Dokumente
+- **Warum**: Gespeicherte oder verworfene Arbeit tauchte als Absturz-Wiederherstellung wieder auf; Änderungen kurz nach dem Öffnen blieben bis zu 60 s ungesichert
+- **Seiteneffekte / Hinweise**: Der Dienst nutzt `Dispatcher.CurrentDispatcher`, wenn es keine `Application` gibt (Tests). Tests: App 781 grün

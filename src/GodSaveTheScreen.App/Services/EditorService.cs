@@ -21,6 +21,9 @@ public interface IEditorService
     /// <summary>Dokumente der geöffneten Editorfenster (für die automatische Sicherung).</summary>
     IReadOnlyList<ImageDocument> OpenDocuments { get; }
 
+    /// <summary>Ein Editorfenster wurde geöffnet (auch für wiederhergestellte und neue Dokumente).</summary>
+    event EventHandler<ImageDocument>? DocumentOpened;
+
     /// <summary>Ein Editorfenster wurde geschlossen (gespeichert oder verworfen).</summary>
     event EventHandler<ImageDocument>? DocumentClosed;
 
@@ -69,6 +72,8 @@ public sealed class EditorService : IEditorService
         _logger = logger;
     }
 
+    public event EventHandler<ImageDocument>? DocumentOpened;
+
     public event EventHandler<ImageDocument>? DocumentClosed;
 
     public IReadOnlyList<ImageDocument> OpenDocuments => [.. _open.Select(o => o.Document)];
@@ -84,6 +89,7 @@ public sealed class EditorService : IEditorService
         var window = ActivatorUtilities.CreateInstance<EditorWindow>(_services, viewModel);
         _exclusion.Register(window);
         _open.Add((document, window));
+        DocumentOpened?.Invoke(this, document);
         window.Closed += (_, _) =>
         {
             viewModel.Dispose();
