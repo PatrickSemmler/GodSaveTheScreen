@@ -342,3 +342,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Je Dokument ein Gate (`SemaphoreSlim`), das Schreiben und Löschen der Sicherung ordnet; nach dem Schreiben wird neu geprüft (gespeichert oder geschlossen → die neue Datei wird sofort wieder entfernt). Schließen markiert den Zustand als `Closed`, löst die Abonnements und löscht erst nach dem laufenden Schreibvorgang. Neues Ereignis `IEditorService.DocumentOpened`: der Dienst registriert neue Dokumente sofort (statt erst im 60-s-Lauf) und startet für ungespeichert geöffnete den Idle-Timer; beim Start werden schon offene Dokumente registriert. `BackupAllAsync` überspringt zwischenzeitlich geschlossene Dokumente
 - **Warum**: Gespeicherte oder verworfene Arbeit tauchte als Absturz-Wiederherstellung wieder auf; Änderungen kurz nach dem Öffnen blieben bis zu 60 s ungesichert
 - **Seiteneffekte / Hinweise**: Der Dienst nutzt `Dispatcher.CurrentDispatcher`, wenn es keine `Application` gibt (Tests). Tests: App 781 grün
+
+### Automatisches Speichern schreibt atomar – 1.11.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #3
+- **Version**: 1.14.0.6
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Capture/PostCaptureActions.cs`, `tests/GodSaveTheScreen.App.Tests/M3Tests.cs`, `Directory.Build.props`
+- **Was wurde gemacht**: `AutoSaveAction` schreibt in `<Ziel>.<Guid>.tmp` und ersetzt dann per `File.Move(overwrite)`; die Temp-Datei wird im Fehlerfall entfernt
+- **Warum**: Ein Abbruch (Absturz, voller Datenträger) hinterließ eine abgeschnittene Bilddatei unter dem Zielnamen
+- **Seiteneffekte / Hinweise**: Dateinamenslogik unverändert. Tests: Core 520, App 782 grün

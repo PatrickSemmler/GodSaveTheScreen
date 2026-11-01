@@ -206,6 +206,22 @@ public sealed class AutoSaveActionTests : IDisposable
         File.Exists(Path.Combine(_directory, "Foto.jpg")).ShouldBeTrue();
     }
 
+    [StaFact]
+    public async Task ExecuteAsync_SchreibfehlerBeimUmbenennen_HinterlaesstKeineTeildatei()
+    {
+        // Ein Ordner unter dem Zielnamen lässt das Ersetzen scheitern, nachdem die Daten bereits geschrieben wurden.
+        Directory.CreateDirectory(Path.Combine(_directory, "Test.png"));
+        var settings = new FakeSettings
+        {
+            Current = new AppSettings { AutoSave = true, AutoSaveDirectory = _directory, FileNamePattern = "Test" },
+        };
+        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), NullLogger<AutoSaveAction>.Instance);
+
+        await Should.ThrowAsync<Exception>(() => action.ExecuteAsync(Context()));
+
+        Directory.GetFiles(_directory).ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task ExecuteAsync_Deaktiviert_SchreibtNichts()
     {

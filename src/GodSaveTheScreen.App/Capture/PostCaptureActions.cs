@@ -66,7 +66,20 @@ public sealed class AutoSaveAction : IPostCaptureAction
         var fileContext = new FileNameContext(context.Timestamp, CaptureModeNames.Get(context.Mode), context.WindowTitle);
         var path = FileNamePattern.BuildPath(settings.FileNamePattern, directory, settings.AutoSaveFormat.FileExtension(), fileContext, File.Exists);
         var data = context.Document.BaseImage.Encode(settings.AutoSaveFormat, context.Document.DpiX, context.Document.DpiY);
-        await File.WriteAllBytesAsync(path, data);
+        // Über eine temporäre Datei: ein Abbruch hinterlässt keine abgeschnittene Bilddatei unter dem Zielnamen.
+        var temp = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await File.WriteAllBytesAsync(temp, data);
+            File.Move(temp, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temp))
+            {
+                File.Delete(temp);
+            }
+        }
 
         _logger.LogInformation("Automatisch gespeichert: {Path}", path);
         _notifications.ShowSaved(path);
