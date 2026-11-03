@@ -13,6 +13,7 @@ public static class CaptureModeNames
         CaptureMode.Freeform => Strings.Mode_Freeform,
         CaptureMode.Text => Strings.Mode_Text,
         CaptureMode.Scrolling => Strings.Mode_Scrolling,
+        CaptureMode.LastRegion => Strings.Mode_LastRegion,
         _ => Strings.Mode_Fullscreen,
     };
 }

@@ -109,6 +109,7 @@
   <tr><td><b>Full screen</b></td><td><kbd>Ctrl+Shift+4</kbd></td><td>Immediately captures the monitor the mouse pointer is on. The start window additionally offers “Full screen (all monitors)”.</td></tr>
   <tr><td><b>Capture text</b></td><td><kbd>Ctrl+Shift+5</kbd></td><td>Drag an area; the text in it is recognized and shown in the result window (see <a href="#ocr">Recognizing text</a>). The editor does not open.</td></tr>
   <tr><td><b>Scrolling capture</b></td><td><kbd>Ctrl+Shift+6</kbd></td><td>Click a window or drag an area; long content is scrolled and joined into one image (see <a href="#capture-scroll">Scrolling capture</a>).</td></tr>
+  <tr><td><b>Capture last area again</b></td><td><kbd>Ctrl+Shift+7</kbd></td><td>Captures the same screen area once more, without a new selection (see <a href="#capture-last-region">Capture the last area again</a>).</td></tr>
 </table></div>
 
 <h3 id="capture-overlay">Selecting the area</h3>
@@ -171,6 +172,16 @@
   <li>Covered or minimized windows cannot be captured. The screen is not frozen: the running program is captured.</li>
   <li>If the capture takes longer than 5 minutes it ends with the result so far. If the images stop joining in the middle, you get the result so far with a notice about the break point.</li>
 </ul></div>
+
+<h3 id="capture-last-region">Capture the last area again</h3>
+<p>For before/after images and image series where every picture must have exactly the same size and position: <span class="ui">Capture last area again</span> (default <kbd>Ctrl+Shift+7</kbd>, in the tray menu, in the start window, in <span class="ui">New</span> in the editor or with <code>--capture last</code>) captures the same screen area once more, without a new selection.</p>
+<ul>
+  <li><b>The last image is remembered</b> for the capture types rectangle, window, freeform and full screen. <span class="ui">Capture text</span> and <span class="ui">Scrolling capture</span> do not count, and the repetition itself does not change the remembered area.</li>
+  <li><b>Fixed position:</b> for a window the <i>area</i> is captured again, even if the window has moved since (and without transparent corners). Freeform repeats the shape, not just the surrounding rectangle.</li>
+  <li>The area is kept <b>across restarts</b>. Only coordinates are stored, never image content.</li>
+  <li>If there is no area yet or it is no longer fully on the monitors (monitor unplugged, resolution changed), the normal rectangle selection opens with a note; the newly chosen area is then remembered.</li>
+  <li>The default timer applies as for any capture, so you can open menus first.</li>
+</ul>
 
 <h3 id="capture-after">What happens after a capture</h3>
 <p>After every capture GodSaveTheScreen performs the steps configured under <a href="#settings-postcapture">After capture</a> – in this order:</p>

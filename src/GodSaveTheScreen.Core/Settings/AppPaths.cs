@@ -24,6 +24,7 @@ public sealed class AppPaths : IAppPaths
 
         SettingsFilePath = Path.Combine(DataDirectory, "settings.json");
         RecentFilesPath = Path.Combine(DataDirectory, "recent.json");
+        LastRegionPath = Path.Combine(DataDirectory, "last-region.json");
         AutosaveDirectory = IsPortable
             ? Path.Combine(DataDirectory, "autosave")
             : Path.Combine(localAppData, AppFolderName, "autosave");
@@ -40,6 +41,8 @@ public sealed class AppPaths : IAppPaths
     public string AutosaveDirectory { get; }
 
     public string RecentFilesPath { get; }
+
+    public string LastRegionPath { get; }
 
     public static AppPaths ForCurrentProcess() => new(
         AppContext.BaseDirectory,

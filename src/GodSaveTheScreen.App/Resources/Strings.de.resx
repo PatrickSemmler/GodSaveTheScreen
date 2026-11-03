@@ -666,6 +666,9 @@ Tipp: In den Einstellungen können Sie die Taste Druck einem Aufnahmemodus zuwei
   <data name="Settings_OcrLanguage" xml:space="preserve"><value>Sprache der Texterkennung</value></data>
   <data name="Settings_OcrLanguageHint" xml:space="preserve"><value>Es können nur installierte Windows-Sprachpakete verwendet werden. Weitere fügen Sie in den Windows-Einstellungen hinzu. Die Sprache lässt sich auch im Ergebnisfenster ändern.</value></data>
   <data name="Mode_Scrolling" xml:space="preserve"><value>Scroll-Aufnahme</value></data>
+  <data name="Mode_LastRegion" xml:space="preserve"><value>Letzten Bereich erneut aufnehmen</value></data>
+  <data name="Overlay_HintNoLastRegion" xml:space="preserve"><value>Noch kein Bereich aufgenommen – Bereich aufziehen · Esc zum Abbrechen</value></data>
+  <data name="Overlay_HintLastRegionGone" xml:space="preserve"><value>Der letzte Bereich liegt nicht mehr vollständig auf dem Bildschirm – neuen Bereich aufziehen · Esc zum Abbrechen</value></data>
   <data name="Overlay_HintScroll" xml:space="preserve"><value>Fenster anklicken oder den Bereich aufziehen, der gescrollt werden soll · Esc zum Abbrechen</value></data>
   <data name="Scroll_Preparing" xml:space="preserve"><value>Scrollmethode wird geprüft …</value></data>
   <data name="Scroll_StatusAuto" xml:space="preserve"><value>Scrollt automatisch …</value></data>

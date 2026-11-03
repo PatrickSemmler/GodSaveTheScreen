@@ -109,6 +109,7 @@
   <tr><td><b>Vollbild</b></td><td><kbd>Strg+Umschalt+4</kbd></td><td>Nimmt sofort den Monitor auf, auf dem sich der Mauszeiger befindet. Im Startfenster gibt es zusätzlich „Vollbild (alle Monitore)“.</td></tr>
   <tr><td><b>Text aufnehmen</b></td><td><kbd>Strg+Umschalt+5</kbd></td><td>Bereich aufziehen; der Text darin wird erkannt und im Ergebnisfenster angezeigt (siehe <a href="#ocr">Text erkennen</a>). Der Editor öffnet sich dabei nicht.</td></tr>
   <tr><td><b>Scroll-Aufnahme</b></td><td><kbd>Strg+Umschalt+6</kbd></td><td>Fenster anklicken oder Bereich aufziehen; langer Inhalt wird gescrollt und als ein Bild zusammengesetzt (siehe <a href="#capture-scroll">Scroll-Aufnahme</a>).</td></tr>
+  <tr><td><b>Letzten Bereich erneut aufnehmen</b></td><td><kbd>Strg+Umschalt+7</kbd></td><td>Nimmt denselben Bildschirmbereich noch einmal auf, ohne neue Auswahl (siehe <a href="#capture-last-region">Letzten Bereich erneut aufnehmen</a>).</td></tr>
 </table></div>
 
 <h3 id="capture-overlay">Bereich auswählen</h3>
@@ -171,6 +172,16 @@
   <li>Verdeckte oder minimierte Fenster lassen sich nicht aufnehmen. Der Bildschirm wird dabei nicht eingefroren: aufgenommen wird das laufende Programm.</li>
   <li>Dauert die Aufnahme länger als 5 Minuten, endet sie mit dem bisherigen Ergebnis. Bricht die Verbindung der Bilder mittendrin ab, erhalten Sie das bisherige Ergebnis mit einem Hinweis auf die Bruchstelle.</li>
 </ul></div>
+
+<h3 id="capture-last-region">Letzten Bereich erneut aufnehmen</h3>
+<p>Für Vorher/Nachher-Bilder und Bildfolgen, bei denen jedes Bild genau gleich groß und deckungsgleich sein muss: <span class="ui">Letzten Bereich erneut aufnehmen</span> (Standard <kbd>Strg+Umschalt+7</kbd>, im Tray-Menü, im Startfenster, in <span class="ui">Neu</span> im Editor oder mit <code>--capture last</code>) nimmt denselben Bildschirmbereich noch einmal auf, ohne neue Auswahl.</p>
+<ul>
+  <li><b>Gemerkt wird das letzte Bild</b> der Aufnahmearten Rechteck, Fenster, Freiform und Vollbild. <span class="ui">Text aufnehmen</span> und <span class="ui">Scroll-Aufnahme</span> zählen nicht, die Wiederholung selbst ändert den Bereich nicht.</li>
+  <li><b>Feste Position:</b> Bei einem Fenster wird die <i>Fläche</i> noch einmal aufgenommen, auch wenn das Fenster inzwischen woanders liegt (und ohne transparente Ecken). Bei Freiform wird die Form wiederholt, nicht nur das umgebende Rechteck.</li>
+  <li>Der Bereich bleibt <b>über einen Neustart</b> erhalten. Gespeichert werden nur Koordinaten, nie Bildinhalte.</li>
+  <li>Gibt es noch keinen Bereich oder liegt er nicht mehr vollständig auf den Monitoren (Monitor getrennt, Auflösung geändert), öffnet sich die normale Rechteckauswahl mit einem Hinweis; der neu gewählte Bereich wird dann gemerkt.</li>
+  <li>Der Standard-Timer gilt wie bei jeder Aufnahme, so lassen sich vorher Menüs öffnen.</li>
+</ul>
 
 <h3 id="capture-after">Was nach der Aufnahme passiert</h3>
 <p>Nach jeder Aufnahme führt GodSaveTheScreen die Schritte aus, die Sie unter <a href="#settings-postcapture">Nach der Aufnahme</a> eingestellt haben – in dieser Reihenfolge:</p>

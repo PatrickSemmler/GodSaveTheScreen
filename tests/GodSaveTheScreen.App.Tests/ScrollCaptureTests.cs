@@ -663,7 +663,7 @@ public sealed class ScrollCaptureCoordinatorTests
     [Fact]
     public void Aufnahmemodus_Scrolling_HatHotkeyUndStehtAmEnde()
     {
-        Enum.GetValues<CaptureMode>().Last().ShouldBe(CaptureMode.Scrolling);
+        Enum.GetValues<CaptureMode>().Last().ShouldBe(CaptureMode.LastRegion);
         ((int)CaptureMode.Text).ShouldBe(4);
         var settings = new AppSettings();
         settings.GetHotkey(CaptureMode.Scrolling).ShouldBe("Ctrl+Shift+D6");

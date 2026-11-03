@@ -437,7 +437,7 @@ public sealed class OcrSettingsTests
     [Fact]
     public void Aufnahmemodus_TextStehtAmEnde()
     {
-        Enum.GetValues<CaptureMode>().Last().ShouldBe(CaptureMode.Scrolling);
+        Enum.GetValues<CaptureMode>().Last().ShouldBe(CaptureMode.LastRegion);
         ((int)CaptureMode.Text).ShouldBe(4);
         ((int)CaptureMode.Rectangle).ShouldBe(0);
         ((int)CaptureMode.Window).ShouldBe(1);

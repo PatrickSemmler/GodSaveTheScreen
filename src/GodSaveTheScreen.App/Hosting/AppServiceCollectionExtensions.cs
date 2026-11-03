@@ -28,6 +28,7 @@ public static class AppServiceCollectionExtensions
         services.AddSingleton<IScrollCaptureKeys, ScrollCaptureKeys>();
         services.AddSingleton<IScrollCaptureViewFactory, ScrollCaptureViewFactory>();
         services.AddSingleton<IScrollCaptureSession, ScrollCaptureSession>();
+        services.AddSingleton<ILastRegionStore, LastRegionStore>();
         services.AddSingleton<IAutostartRegistry, RunKeyAutostartRegistry>();
         services.AddSingleton<IAutostartService, AutostartService>();
         services.AddSingleton<IHelpService, HelpService>();

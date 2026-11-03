@@ -2,6 +2,10 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionen sind vierstellig (`Major.Minor.Patch.Fix`): neue Funktion → 2. Stelle, erweiterte Funktion → 3. Stelle, Fehlerbehebung → 4. Stelle.
 
+## [1.15.0.0] – 2026-11-03
+
+- **Letzten Bereich erneut aufnehmen (1.15.0.0):** Neue Aufnahmeart (`Strg+Umschalt+7`, Tray, Startfenster, Editor-Menü „Neu“, `--capture last`): nimmt den zuletzt aufgenommenen Bildschirmbereich noch einmal auf, ohne neue Auswahl – für Vorher/Nachher-Bilder und Bildfolgen, die genau deckungsgleich sein müssen. Gemerkt wird das letzte Bild der Arten Rechteck, Fenster, Freiform und Vollbild (nicht Text und Scroll-Aufnahme); bei einem Fenster wird die Fläche an fester Position wiederholt, bei Freiform die Form. Der Bereich bleibt über einen Neustart erhalten (nur Koordinaten in `last-region.json`). Fehlt der Bereich oder liegt er nicht mehr vollständig auf den Monitoren, öffnet sich die Rechteckauswahl mit Hinweis.
+
 ## [1.14.0.2] – 2026-11-01
 
 Enthält alle Änderungen seit 1.10.2.0 ([Release](https://github.com/PatrickSemmler/GodSaveTheScreen/releases/tag/v1.14.0.2)).

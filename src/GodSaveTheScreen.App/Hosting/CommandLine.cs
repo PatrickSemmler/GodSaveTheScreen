@@ -92,6 +92,7 @@ public static class CommandLineParser
         "freeform" => CaptureMode.Freeform,
         "text" => CaptureMode.Text,
         "scroll" => CaptureMode.Scrolling,
+        "last" => CaptureMode.LastRegion,
         _ => null,
     };
 }

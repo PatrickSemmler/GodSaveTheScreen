@@ -145,7 +145,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         ];
 
         Hotkeys = new ObservableCollection<HotkeyEntryViewModel>(
-            new[] { CaptureMode.Rectangle, CaptureMode.Window, CaptureMode.Freeform, CaptureMode.FullScreen, CaptureMode.Text, CaptureMode.Scrolling }
+            new[] { CaptureMode.Rectangle, CaptureMode.Window, CaptureMode.Freeform, CaptureMode.FullScreen, CaptureMode.Text, CaptureMode.Scrolling, CaptureMode.LastRegion }
                 .Select(mode => new HotkeyEntryViewModel(mode, CaptureModeNames.Get(mode), settings.Current.GetHotkey(mode))));
         foreach (var entry in Hotkeys)
         {

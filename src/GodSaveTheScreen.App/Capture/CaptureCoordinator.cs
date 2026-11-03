@@ -54,6 +54,7 @@ public sealed class CaptureCoordinator : ICaptureLauncher
     private readonly ILogger<CaptureCoordinator> _logger;
     private readonly IOcrResultPresenter? _ocr;
     private readonly IScrollCaptureSession? _scroll;
+    private readonly ILastRegionStore? _lastRegion;
     private CancellationTokenSource? _cancellation;
 
     public CaptureCoordinator(
@@ -68,8 +69,10 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         IDialogService dialogs,
         ILogger<CaptureCoordinator> logger,
         IOcrResultPresenter? ocr = null,
-        IScrollCaptureSession? scroll = null)
+        IScrollCaptureSession? scroll = null,
+        ILastRegionStore? lastRegion = null)
     {
+        _lastRegion = lastRegion;
         _capture = capture;
         _monitors = monitors;
         _windowContent = windowContent;
@@ -236,10 +239,46 @@ public sealed class CaptureCoordinator : ICaptureLauncher
     {
         PixelBuffer? image;
         string? windowTitle = null;
+        LastCaptureRegion? toRemember = null;
 
         if (request.Mode == CaptureMode.FullScreen)
         {
+            var bounds = request.Scope == FullScreenScope.AllMonitors ? snapshot.VirtualBounds : currentMonitor.Bounds;
             image = request.Scope == FullScreenScope.AllMonitors ? snapshot.Image : snapshot.Crop(currentMonitor.Bounds);
+            toRemember = new LastCaptureRegion(bounds);
+        }
+        else if (request.Mode == CaptureMode.LastRegion)
+        {
+            var remembered = _lastRegion?.Get();
+            string? hint = null;
+            if (remembered is null)
+            {
+                hint = Strings.Overlay_HintNoLastRegion;
+            }
+            else if (!LastRegionCheck.IsFullyVisible(remembered.Bounds, snapshot.Monitors.Select(m => m.Bounds)))
+            {
+                _logger.LogInformation("Gemerkter Bereich {Bounds} liegt nicht mehr vollständig auf den Monitoren", remembered.Bounds);
+                hint = Strings.Overlay_HintLastRegionGone;
+            }
+
+            if (hint is null && remembered is not null)
+            {
+                // Feste Bildschirmposition: immer ein Ausschnitt des Snapshots, damit die Bilder einer Serie deckungsgleich sind.
+                image = BuildImage(snapshot, new SelectionResult(remembered.Bounds, null, remembered.Polygon));
+                currentMonitor = MonitorAt(snapshot, remembered.Bounds) ?? currentMonitor;
+            }
+            else
+            {
+                var selection = await _selection.SelectAsync(snapshot, CaptureMode.Rectangle, hint, token);
+                if (selection is null)
+                {
+                    return null;
+                }
+
+                image = BuildImage(snapshot, selection);
+                currentMonitor = MonitorAt(snapshot, selection.Bounds) ?? currentMonitor;
+                toRemember = new LastCaptureRegion(selection.Bounds, selection.Polygon);
+            }
         }
         else
         {
@@ -251,11 +290,17 @@ public sealed class CaptureCoordinator : ICaptureLauncher
 
             windowTitle = selection.Window?.Title;
             image = BuildImage(snapshot, selection);
+            toRemember = new LastCaptureRegion(selection.Bounds, selection.Polygon);
         }
 
         if (image is not { Width: > 0, Height: > 0 })
         {
             return null;
+        }
+
+        if (toRemember is not null)
+        {
+            _lastRegion?.Set(toRemember);
         }
 
         var document = new ImageDocument(image, currentMonitor.DpiX, currentMonitor.DpiY)
@@ -265,6 +310,10 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         };
         return new CaptureResultContext(document, request.Mode, windowTitle, DateTimeOffset.Now);
     }
+
+    /// <summary>Monitor unter der Mitte des Bereichs (bestimmt die DPI des Dokuments).</summary>
+    private static MonitorInfo? MonitorAt(ScreenSnapshot snapshot, PixelRect bounds) =>
+        snapshot.Monitors.FirstOrDefault(m => m.Bounds.Contains(bounds.X + (bounds.Width / 2), bounds.Y + (bounds.Height / 2)));
 
     private PixelBuffer BuildImage(ScreenSnapshot snapshot, SelectionResult selection)
     {

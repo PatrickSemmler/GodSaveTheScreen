@@ -80,6 +80,7 @@ public static class ShortcutCatalog
             (CaptureMode.FullScreen, "Mode_Fullscreen"),
             (CaptureMode.Text, "Mode_Text"),
             (CaptureMode.Scrolling, "Mode_Scrolling"),
+            (CaptureMode.LastRegion, "Mode_LastRegion"),
         })
         {
             if (HotkeyGesture.TryParse(settings.GetHotkey(mode)) is { } gesture)

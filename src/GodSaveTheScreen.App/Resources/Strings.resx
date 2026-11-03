@@ -666,6 +666,9 @@ Tip: You can assign the Print Screen key to a capture mode in the settings. On W
   <data name="Settings_OcrLanguage" xml:space="preserve"><value>Text recognition language</value></data>
   <data name="Settings_OcrLanguageHint" xml:space="preserve"><value>Only installed Windows language packs can be used. Add more in the Windows settings. The language can also be changed in the result window.</value></data>
   <data name="Mode_Scrolling" xml:space="preserve"><value>Scrolling capture</value></data>
+  <data name="Mode_LastRegion" xml:space="preserve"><value>Capture last area again</value></data>
+  <data name="Overlay_HintNoLastRegion" xml:space="preserve"><value>No area captured yet – drag the area to capture · Esc to cancel</value></data>
+  <data name="Overlay_HintLastRegionGone" xml:space="preserve"><value>The last area is no longer fully on screen – drag a new area · Esc to cancel</value></data>
   <data name="Overlay_HintScroll" xml:space="preserve"><value>Click a window or drag the area to scroll · Esc to cancel</value></data>
   <data name="Scroll_Preparing" xml:space="preserve"><value>Checking how to scroll…</value></data>
   <data name="Scroll_StatusAuto" xml:space="preserve"><value>Scrolling automatically…</value></data>

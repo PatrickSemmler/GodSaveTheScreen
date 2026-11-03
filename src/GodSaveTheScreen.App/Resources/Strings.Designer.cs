@@ -1303,6 +1303,12 @@ public static class Strings
 
     public static string Mode_Scrolling => ResourceManager.GetString("Mode_Scrolling", Culture) ?? "Mode_Scrolling";
 
+    public static string Mode_LastRegion => ResourceManager.GetString("Mode_LastRegion", Culture) ?? "Mode_LastRegion";
+
+    public static string Overlay_HintNoLastRegion => ResourceManager.GetString("Overlay_HintNoLastRegion", Culture) ?? "Overlay_HintNoLastRegion";
+
+    public static string Overlay_HintLastRegionGone => ResourceManager.GetString("Overlay_HintLastRegionGone", Culture) ?? "Overlay_HintLastRegionGone";
+
     public static string Overlay_HintScroll => ResourceManager.GetString("Overlay_HintScroll", Culture) ?? "Overlay_HintScroll";
 
     public static string Scroll_Preparing => ResourceManager.GetString("Scroll_Preparing", Culture) ?? "Scroll_Preparing";

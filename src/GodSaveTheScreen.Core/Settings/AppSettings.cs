@@ -235,6 +235,9 @@ public sealed record AppSettings
     /// <summary>Hotkey „Scroll-Aufnahme“.</summary>
     public string HotkeyScroll { get; init; } = "Ctrl+Shift+D6";
 
+    /// <summary>Hotkey „Letzten Bereich aufnehmen“.</summary>
+    public string HotkeyLastRegion { get; init; } = "Ctrl+Shift+D7";
+
     /// <summary>Scroll-Aufnahme: zuerst an den Anfang des Inhalts scrollen (sonst ab der aktuellen Position).</summary>
     public bool ScrollCaptureToStart { get; init; }
 
@@ -301,6 +304,7 @@ public sealed record AppSettings
             OcrLanguage = OcrLanguage ?? string.Empty,
             HotkeyText = HotkeyText ?? "Ctrl+Shift+D5",
             HotkeyScroll = HotkeyScroll ?? "Ctrl+Shift+D6",
+            HotkeyLastRegion = HotkeyLastRegion ?? "Ctrl+Shift+D7",
             ScrollExtraWaitMs = Math.Clamp(ScrollExtraWaitMs, 0, 2000),
             LastSaveDirectory = LastSaveDirectory ?? string.Empty,
         };
@@ -313,6 +317,7 @@ public sealed record AppSettings
         CaptureMode.Freeform => HotkeyFreeform,
         CaptureMode.Text => HotkeyText,
         CaptureMode.Scrolling => HotkeyScroll,
+        CaptureMode.LastRegion => HotkeyLastRegion,
         _ => HotkeyFullScreen,
     };
 
@@ -323,6 +328,7 @@ public sealed record AppSettings
         CaptureMode.Freeform => this with { HotkeyFreeform = gesture },
         CaptureMode.Text => this with { HotkeyText = gesture },
         CaptureMode.Scrolling => this with { HotkeyScroll = gesture },
+        CaptureMode.LastRegion => this with { HotkeyLastRegion = gesture },
         _ => this with { HotkeyFullScreen = gesture },
     };
 }

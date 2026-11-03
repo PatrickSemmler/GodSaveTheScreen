@@ -12,4 +12,7 @@ public enum CaptureMode
 
     /// <summary>Scroll-Aufnahme: langer Inhalt als ein Bild; steht am Ende, damit gespeicherte Werte gültig bleiben.</summary>
     Scrolling,
+
+    /// <summary>Letzten Bereich erneut aufnehmen (feste Bildschirmposition); steht am Ende, damit gespeicherte Werte gültig bleiben.</summary>
+    LastRegion,
 }

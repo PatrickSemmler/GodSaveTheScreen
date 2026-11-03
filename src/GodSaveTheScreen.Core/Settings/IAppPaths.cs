@@ -15,4 +15,7 @@ public interface IAppPaths
 
     /// <summary>Datei der zuletzt verwendeten Dateien.</summary>
     string RecentFilesPath { get; }
+
+    /// <summary>Datei des zuletzt aufgenommenen Bildschirmbereichs (nur Koordinaten).</summary>
+    string LastRegionPath { get; }
 }
