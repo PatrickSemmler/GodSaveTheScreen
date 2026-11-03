@@ -333,16 +333,51 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     // Nach der Aufnahme
 
+    public IReadOnlyList<Choice<AfterCaptureSetting>> AfterCaptureChoices { get; } =
+    [
+        new(Strings.Settings_AfterEditor, AfterCaptureSetting.Editor),
+        new(Strings.Settings_AfterNotification, AfterCaptureSetting.Notification),
+        new(Strings.Settings_AfterMenu, AfterCaptureSetting.Menu),
+    ];
+
+    public AfterCaptureSetting AfterCapture
+    {
+        get => _settings.Current.AfterCapture;
+        set
+        {
+            if (Update(s => s with { AfterCapture = value }))
+            {
+                OnPropertyChanged(nameof(ShowUnsecuredHint));
+            }
+        }
+    }
+
+    /// <summary>Bei „Hinweis“ ohne Kopieren und ohne Automatisch speichern bleibt das Bild nur im Hinweis, bis es gesichert wird.</summary>
+    public bool ShowUnsecuredHint =>
+        _settings.Current.AfterCapture == AfterCaptureSetting.Notification && !_settings.Current.CopyToClipboard && !_settings.Current.AutoSave;
+
     public bool CopyToClipboard
     {
         get => _settings.Current.CopyToClipboard;
-        set => Update(s => s with { CopyToClipboard = value });
+        set
+        {
+            if (Update(s => s with { CopyToClipboard = value }))
+            {
+                OnPropertyChanged(nameof(ShowUnsecuredHint));
+            }
+        }
     }
 
     public bool AutoSave
     {
         get => _settings.Current.AutoSave;
-        set => Update(s => s with { AutoSave = value });
+        set
+        {
+            if (Update(s => s with { AutoSave = value }))
+            {
+                OnPropertyChanged(nameof(ShowUnsecuredHint));
+            }
+        }
     }
 
     /// <summary>Wirksamer Zielordner (Standardordner, wenn nichts gewählt ist).</summary>

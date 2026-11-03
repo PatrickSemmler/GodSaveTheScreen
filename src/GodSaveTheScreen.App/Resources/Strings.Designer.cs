@@ -159,7 +159,57 @@ public static class Strings
 
     public static string Settings_CountdownSound => ResourceManager.GetString("Settings_CountdownSound", Culture) ?? "Settings_CountdownSound";
 
-    public static string Settings_OpenEditor => ResourceManager.GetString("Settings_OpenEditor", Culture) ?? "Settings_OpenEditor";
+    public static string Settings_AfterCapture => ResourceManager.GetString("Settings_AfterCapture", Culture) ?? "Settings_AfterCapture";
+
+    public static string Settings_AfterEditor => ResourceManager.GetString("Settings_AfterEditor", Culture) ?? "Settings_AfterEditor";
+
+    public static string Settings_AfterNotification => ResourceManager.GetString("Settings_AfterNotification", Culture) ?? "Settings_AfterNotification";
+
+    public static string Settings_AfterMenu => ResourceManager.GetString("Settings_AfterMenu", Culture) ?? "Settings_AfterMenu";
+
+    public static string Settings_AfterUnsecuredHint => ResourceManager.GetString("Settings_AfterUnsecuredHint", Culture) ?? "Settings_AfterUnsecuredHint";
+
+    public static string Capture_ToastName => ResourceManager.GetString("Capture_ToastName", Culture) ?? "Capture_ToastName";
+
+    public static string Capture_MenuName => ResourceManager.GetString("Capture_MenuName", Culture) ?? "Capture_MenuName";
+
+    public static string Capture_PreviewName => ResourceManager.GetString("Capture_PreviewName", Culture) ?? "Capture_PreviewName";
+
+    public static string Capture_Edit => ResourceManager.GetString("Capture_Edit", Culture) ?? "Capture_Edit";
+
+    public static string Capture_EditKey => ResourceManager.GetString("Capture_EditKey", Culture) ?? "Capture_EditKey";
+
+    public static string Capture_Copy => ResourceManager.GetString("Capture_Copy", Culture) ?? "Capture_Copy";
+
+    public static string Capture_CopyKey => ResourceManager.GetString("Capture_CopyKey", Culture) ?? "Capture_CopyKey";
+
+    public static string Capture_Save => ResourceManager.GetString("Capture_Save", Culture) ?? "Capture_Save";
+
+    public static string Capture_SaveKey => ResourceManager.GetString("Capture_SaveKey", Culture) ?? "Capture_SaveKey";
+
+    public static string Capture_SaveAs => ResourceManager.GetString("Capture_SaveAs", Culture) ?? "Capture_SaveAs";
+
+    public static string Capture_SaveAsKey => ResourceManager.GetString("Capture_SaveAsKey", Culture) ?? "Capture_SaveAsKey";
+
+    public static string Capture_Discard => ResourceManager.GetString("Capture_Discard", Culture) ?? "Capture_Discard";
+
+    public static string Capture_DiscardKey => ResourceManager.GetString("Capture_DiscardKey", Culture) ?? "Capture_DiscardKey";
+
+    public static string Capture_Close => ResourceManager.GetString("Capture_Close", Culture) ?? "Capture_Close";
+
+    public static string Capture_DiscardTitle => ResourceManager.GetString("Capture_DiscardTitle", Culture) ?? "Capture_DiscardTitle";
+
+    public static string Capture_DiscardMessage => ResourceManager.GetString("Capture_DiscardMessage", Culture) ?? "Capture_DiscardMessage";
+
+    public static string Capture_Size => ResourceManager.GetString("Capture_Size", Culture) ?? "Capture_Size";
+
+    public static string Capture_StatusCopied => ResourceManager.GetString("Capture_StatusCopied", Culture) ?? "Capture_StatusCopied";
+
+    public static string Capture_StatusSaved => ResourceManager.GetString("Capture_StatusSaved", Culture) ?? "Capture_StatusSaved";
+
+    public static string Capture_StatusInEditor => ResourceManager.GetString("Capture_StatusInEditor", Culture) ?? "Capture_StatusInEditor";
+
+    public static string Capture_StatusUnsecured => ResourceManager.GetString("Capture_StatusUnsecured", Culture) ?? "Capture_StatusUnsecured";
 
     public static string Settings_CopyClipboard => ResourceManager.GetString("Settings_CopyClipboard", Culture) ?? "Settings_CopyClipboard";
 

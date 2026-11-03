@@ -1,4 +1,5 @@
 #pragma warning disable xUnit1051 // Die Tests brauchen keine Abbruchbarkeit
+using GodSaveTheScreen.Rendering;
 using GodSaveTheScreen.App.Capture;
 using GodSaveTheScreen.App.Services;
 using GodSaveTheScreen.App.ViewModels;
@@ -446,7 +447,7 @@ public sealed class CaptureCoordinatorTests
             autoSaved = true;
             return Task.CompletedTask;
         });
-        var t = TestCoordinator.Create(settings, new CopyToClipboardAction(settings, clipboard), autoSave);
+        var t = TestCoordinator.Create(settings, new CopyToClipboardAction(settings, clipboard, new DocumentExporter()), autoSave);
 
         await t.Coordinator.StartAsync(new CaptureRequest(CaptureMode.FullScreen));
 

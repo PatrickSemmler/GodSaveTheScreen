@@ -36,10 +36,20 @@ public static class AppServiceCollectionExtensions
         services.AddSingleton<ISessionState, SessionState>();
         services.AddSingleton<FirstRunHint>();
 
-        // Reihenfolge der Nachaufnahme-Aktionen ist fest: Zwischenablage, Auto-Speichern, Editor.
+        // Ziele eines aufgenommenen Bildes (Hinweis, Menü); die Reihenfolge ist die der Anzeige.
+        services.AddSingleton<ICaptureDestination, EditDestination>();
+        services.AddSingleton<ICaptureDestination, CopyDestination>();
+        services.AddSingleton<SaveDestination>();
+        services.AddSingleton<ICaptureDestination>(sp => sp.GetRequiredService<SaveDestination>());
+        services.AddSingleton<ICaptureSessionSaver>(sp => sp.GetRequiredService<SaveDestination>());
+        services.AddSingleton<ICaptureDestination, SaveAsDestination>();
+        services.AddSingleton<ICaptureResultViewFactory, CaptureResultViewFactory>();
+        services.AddSingleton<ICaptureResultPresenter, CaptureToastHost>();
+
+        // Reihenfolge der Nachaufnahme-Aktionen ist fest: Zwischenablage, Auto-Speichern, Editor/Hinweis/Menü.
         services.AddSingleton<IPostCaptureAction, CopyToClipboardAction>();
         services.AddSingleton<IPostCaptureAction, AutoSaveAction>();
-        services.AddSingleton<IPostCaptureAction, OpenEditorAction>();
+        services.AddSingleton<IPostCaptureAction, PresentCaptureAction>();
         services.AddSingleton<CaptureCoordinator>();
         services.AddSingleton<ICaptureLauncher>(sp => sp.GetRequiredService<CaptureCoordinator>());
         services.AddSingleton<IEditorService, EditorService>();

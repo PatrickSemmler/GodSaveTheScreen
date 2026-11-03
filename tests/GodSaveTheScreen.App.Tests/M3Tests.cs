@@ -1,4 +1,5 @@
 #pragma warning disable xUnit1051 // Die Tests brauchen keine Abbruchbarkeit
+using GodSaveTheScreen.Rendering;
 using System.IO;
 using GodSaveTheScreen.App.Capture;
 using GodSaveTheScreen.App.Hosting;
@@ -192,7 +193,7 @@ public sealed class AutoSaveActionTests : IDisposable
             Current = new AppSettings { AutoSave = true, AutoSaveDirectory = _directory, FileNamePattern = "Test {date:yyyy-MM-dd}" },
         };
         var notifications = Substitute.For<INotificationService>();
-        var action = new AutoSaveAction(settings, notifications, NullLogger<AutoSaveAction>.Instance);
+        var action = new AutoSaveAction(settings, notifications, new DocumentExporter(), NullLogger<AutoSaveAction>.Instance);
 
         await action.ExecuteAsync(Context());
 
@@ -208,7 +209,7 @@ public sealed class AutoSaveActionTests : IDisposable
         {
             Current = new AppSettings { AutoSave = true, AutoSaveDirectory = _directory, FileNamePattern = "Test" },
         };
-        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), NullLogger<AutoSaveAction>.Instance);
+        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), new DocumentExporter(), NullLogger<AutoSaveAction>.Instance);
 
         await action.ExecuteAsync(Context());
         await action.ExecuteAsync(Context());
@@ -224,7 +225,7 @@ public sealed class AutoSaveActionTests : IDisposable
         {
             Current = new AppSettings { AutoSave = true, AutoSaveDirectory = _directory, FileNamePattern = "Foto", AutoSaveFormat = ImageFormatSetting.Jpeg },
         };
-        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), NullLogger<AutoSaveAction>.Instance);
+        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), new DocumentExporter(), NullLogger<AutoSaveAction>.Instance);
 
         await action.ExecuteAsync(Context());
 
@@ -240,7 +241,7 @@ public sealed class AutoSaveActionTests : IDisposable
         {
             Current = new AppSettings { AutoSave = true, AutoSaveDirectory = _directory, FileNamePattern = "Test" },
         };
-        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), NullLogger<AutoSaveAction>.Instance);
+        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), new DocumentExporter(), NullLogger<AutoSaveAction>.Instance);
 
         await Should.ThrowAsync<Exception>(() => action.ExecuteAsync(Context()));
 
@@ -251,7 +252,7 @@ public sealed class AutoSaveActionTests : IDisposable
     public async Task ExecuteAsync_Deaktiviert_SchreibtNichts()
     {
         var settings = new FakeSettings { Current = new AppSettings { AutoSave = false, AutoSaveDirectory = _directory } };
-        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), NullLogger<AutoSaveAction>.Instance);
+        var action = new AutoSaveAction(settings, Substitute.For<INotificationService>(), new DocumentExporter(), NullLogger<AutoSaveAction>.Instance);
 
         await action.ExecuteAsync(Context());
 
@@ -272,7 +273,7 @@ public sealed class CopyToClipboardActionTests
     public async Task ExecuteAsync_Aktiv_KopiertBild()
     {
         var clipboard = Substitute.For<IClipboardService>();
-        var action = new CopyToClipboardAction(new FakeSettings { Current = new AppSettings { CopyToClipboard = true } }, clipboard);
+        var action = new CopyToClipboardAction(new FakeSettings { Current = new AppSettings { CopyToClipboard = true } }, clipboard, new DocumentExporter());
 
         await action.ExecuteAsync(new CaptureResultContext(new ImageDocument(new PixelBuffer(2, 2)), CaptureMode.Rectangle, null, DateTimeOffset.Now));
 
@@ -283,7 +284,7 @@ public sealed class CopyToClipboardActionTests
     public async Task ExecuteAsync_Inaktiv_KopiertNichts()
     {
         var clipboard = Substitute.For<IClipboardService>();
-        var action = new CopyToClipboardAction(new FakeSettings(), clipboard);
+        var action = new CopyToClipboardAction(new FakeSettings(), clipboard, new DocumentExporter());
 
         await action.ExecuteAsync(new CaptureResultContext(new ImageDocument(new PixelBuffer(2, 2)), CaptureMode.Rectangle, null, DateTimeOffset.Now));
 

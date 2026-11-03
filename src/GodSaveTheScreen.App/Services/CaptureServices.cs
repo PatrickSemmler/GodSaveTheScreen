@@ -30,7 +30,19 @@ public interface ISelectionService
 }
 
 /// <summary>Ergebnis einer Aufnahme, auf dem die Nachaufnahme-Aktionen arbeiten.</summary>
-public sealed record CaptureResultContext(ImageDocument Document, CaptureMode Mode, string? WindowTitle, DateTimeOffset Timestamp);
+public sealed record CaptureResultContext(ImageDocument Document, CaptureMode Mode, string? WindowTitle, DateTimeOffset Timestamp)
+{
+    /// <summary>Pfad der automatisch gespeicherten Datei (von <c>AutoSaveAction</c> gesetzt).</summary>
+    public string? SavedPath { get; set; }
+
+    /// <summary>Das Bild liegt in der Zwischenablage (von <c>CopyToClipboardAction</c> gesetzt).</summary>
+    public bool IsCopied { get; set; }
+
+    private PixelBuffer? _rendered;
+
+    /// <summary>Das Ergebnisbild (Objekte und Rahmen eingerechnet), einmal je Aufnahme berechnet und von allen Aktionen geteilt.</summary>
+    public PixelBuffer Render(IDocumentExporter exporter) => _rendered ??= exporter.Render(Document);
+}
 
 /// <summary>Aktion nach der Aufnahme (Zwischenablage, Auto-Speichern, Editor). Fehler stoppen andere Aktionen nicht.</summary>
 public interface IPostCaptureAction

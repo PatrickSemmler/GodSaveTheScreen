@@ -188,8 +188,17 @@
 <ol class="steps">
   <li><b>Copy to the clipboard</b> – the image can be pasted right away.</li>
   <li><b>Save automatically</b> – into a fixed folder with a file name pattern; a notification shows where (click opens the folder).</li>
-  <li><b>Open in the editor</b> – for annotating (default).</li>
+  <li><b>Editor, notification or menu</b> – depending on <span class="ui">After the capture</span> (default: editor, for annotating).</li>
 </ol>
+
+<h4 id="after-capture">Notification or menu instead of the editor</h4>
+<p>If you only want to copy or save quickly, you do not need the editor. Under <span class="ui">Settings → After capture</span> choose:</p>
+<ul>
+  <li><b>Open in the editor</b> (default) – as before.</li>
+  <li><b>Show a notification with a preview</b> – a small window at the bottom right of the work area shows preview, size and status (“In the clipboard”, saved path or “Not saved yet”). The icon buttons offer <span class="ui">Edit</span>, <span class="ui">Copy</span>, <span class="ui">Save</span> and <span class="ui">Save as …</span>; clicking the preview opens the editor. The notification never takes focus from the active program and never appears in the next capture, not even in a series.</li>
+  <li><b>Ask where to send it (menu)</b> – a menu at the mouse pointer with a preview and the destinations, fully usable by keyboard: <kbd>E</kbd> Edit, <kbd>C</kbd> Copy, <kbd>S</kbd> Save, <kbd>A</kbd> Save as …, <kbd>Esc</kbd> Discard. A click elsewhere does not discard anything: the menu then turns into a notification.</li>
+</ul>
+<p><b>No image is lost:</b> a notification closes itself after 8 seconds, but only if the image is secured (copied, saved or in the editor); the mouse pointer over it pauses the timer. An unsecured image stays open, and discarding asks once. At most four notifications are open at once; for the fifth the oldest is first saved to the default folder if necessary. When the program exits, unsecured images are saved there as well.</p>
 
 <!-- ===================================================================== -->
 <h2 id="editor">The editor</h2>
@@ -695,7 +704,8 @@
 <h3 id="settings-postcapture">After capture</h3>
 <figure class="shot"><img src="images/settings-postcapture.png" alt="After capture settings page"></figure>
 <ul>
-  <li><b>Open in the editor</b>, <b>Copy to the clipboard</b> and <b>Save automatically</b> – each can be turned on or off.</li>
+  <li><b>After the capture:</b> <span class="ui">Open in the editor</span>, <span class="ui">Show a notification with a preview</span> or <span class="ui">Ask where to send it (menu)</span> (see <a href="#after-capture">Notification or menu instead of the editor</a>). With “notification” and neither copying nor saving automatically, a note explains that the image only stays in the notification.</li>
+  <li><b>Copy to the clipboard</b> and <b>Save automatically</b> – each can be turned on or off; they run before the chosen destination.</li>
   <li><b>Target folder</b> and <b>format</b> for automatic saving.</li>
   <li><b>File name pattern</b> with placeholders:
     <div class="table-wrap"><table>

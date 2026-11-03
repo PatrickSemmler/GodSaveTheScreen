@@ -42,6 +42,19 @@ public enum TrayClickActionSetting
     None,
 }
 
+/// <summary>Was nach einer Bildaufnahme geschieht (nach Zwischenablage und Automatisch speichern).</summary>
+public enum AfterCaptureSetting
+{
+    /// <summary>Editor öffnen (Standard, bisheriges Verhalten).</summary>
+    Editor,
+
+    /// <summary>Kleiner Hinweis mit Vorschau und Schaltflächen für die Ziele.</summary>
+    Notification,
+
+    /// <summary>Menü, das nach dem Ziel fragt.</summary>
+    Menu,
+}
+
 public enum ImageFormatSetting
 {
     Png,
@@ -112,6 +125,9 @@ public sealed record AppSettings
     public bool FreeformAntiAlias { get; init; } = true;
 
     // Nach der Aufnahme
+
+    /// <summary>Ziel nach der Aufnahme; fehlt der Wert in alten Dateien, bleibt es beim Editor.</summary>
+    public AfterCaptureSetting AfterCapture { get; init; } = AfterCaptureSetting.Editor;
 
     public bool CopyToClipboard { get; init; }
 

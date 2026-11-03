@@ -2,6 +2,10 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionen sind vierstellig (`Major.Minor.Patch.Fix`): neue Funktion → 2. Stelle, erweiterte Funktion → 3. Stelle, Fehlerbehebung → 4. Stelle.
 
+## [1.16.0.0] – 2026-11-03
+
+- **Aufnahme ohne Editor, mit Zielauswahl (1.16.0.0):** Einstellungen → Nach der Aufnahme: statt des fest angehakten „Im Editor öffnen“ gibt es eine Auswahl mit drei Werten – Editor öffnen (Standard, nichts ändert sich für bestehende Installationen), Hinweis mit Vorschau oder Menü. Der Hinweis erscheint unten rechts im Arbeitsbereich des Monitors, nimmt dem aktiven Programm nie den Fokus, steht nie in der nächsten Aufnahme und bietet Bearbeiten, Kopieren, Speichern und Speichern unter …; ein Klick auf die Vorschau öffnet den Editor. Das Menü erscheint am Mauszeiger und ist per Tastatur bedienbar (`E`/`K`/`S`/`U`, `Esc` verwirft). Ein ungesichertes Bild geht nicht verloren: Der Hinweis schließt sich nach 8 s nur bei gesichertem Bild (Zeiger darüber hält an), Verwerfen fragt einmal nach, ein Menü ohne Fokus wird zum Hinweis, bei mehr als vier Hinweisen und beim Beenden wird Ungesichertes in den Standardordner gespeichert. Zwischenablage und „Automatisch speichern“ enthalten jetzt auch Objekte und Rahmen (bisher nur das Basisbild), laufen weiter zuerst; im Hinweis- und Menümodus entfällt die Tray-Meldung „Gespeichert unter“.
+
 ## [1.15.0.0] – 2026-11-03
 
 - **Letzten Bereich erneut aufnehmen (1.15.0.0):** Neue Aufnahmeart (`Strg+Umschalt+7`, Tray, Startfenster, Editor-Menü „Neu“, `--capture last`): nimmt den zuletzt aufgenommenen Bildschirmbereich noch einmal auf, ohne neue Auswahl – für Vorher/Nachher-Bilder und Bildfolgen, die genau deckungsgleich sein müssen. Gemerkt wird das letzte Bild der Arten Rechteck, Fenster, Freiform und Vollbild (nicht Text und Scroll-Aufnahme); bei einem Fenster wird die Fläche an fester Position wiederholt, bei Freiform die Form. Der Bereich bleibt über einen Neustart erhalten (nur Koordinaten in `last-region.json`). Fehlt der Bereich oder liegt er nicht mehr vollständig auf den Monitoren, öffnet sich die Rechteckauswahl mit Hinweis.

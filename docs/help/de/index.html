@@ -188,8 +188,17 @@
 <ol class="steps">
   <li><b>In die Zwischenablage kopieren</b> – das Bild ist sofort einfügbar.</li>
   <li><b>Automatisch speichern</b> – in einen festen Ordner mit Dateinamensmuster; eine Benachrichtigung zeigt den Speicherort (Klick öffnet den Ordner).</li>
-  <li><b>Im Editor öffnen</b> – zum Beschriften (Standard).</li>
+  <li><b>Editor, Hinweis oder Menü</b> – je nach Einstellung <span class="ui">Nach der Aufnahme</span> (Standard: Editor, zum Beschriften).</li>
 </ol>
+
+<h4 id="after-capture">Hinweis oder Menü statt Editor</h4>
+<p>Wer nur schnell kopieren oder speichern will, braucht den Editor nicht. Unter <span class="ui">Einstellungen → Nach der Aufnahme</span> wählen Sie:</p>
+<ul>
+  <li><b>Im Editor öffnen</b> (Standard) – wie bisher.</li>
+  <li><b>Hinweis mit Vorschau anzeigen</b> – ein kleines Fenster unten rechts im Arbeitsbereich zeigt Vorschau, Abmessungen und Status („In der Zwischenablage“, Speicherpfad oder „Noch nicht gesichert“). Die Symbolschaltflächen bieten <span class="ui">Bearbeiten</span>, <span class="ui">Kopieren</span>, <span class="ui">Speichern</span> und <span class="ui">Speichern unter …</span>; ein Klick auf die Vorschau öffnet den Editor. Der Hinweis nimmt dem aktiven Programm nie den Fokus und erscheint nie in der nächsten Aufnahme, auch nicht bei einer Serie.</li>
+  <li><b>Nach dem Ziel fragen (Menü)</b> – ein Menü am Mauszeiger mit Vorschau und den Zielen, bedienbar per Tastatur: <kbd>E</kbd> Bearbeiten, <kbd>K</kbd> Kopieren, <kbd>S</kbd> Speichern, <kbd>U</kbd> Speichern unter …, <kbd>Esc</kbd> Verwerfen. Ein Klick daneben verwirft nichts: Das Menü wird dann zum Hinweis.</li>
+</ul>
+<p><b>Ein Bild geht nicht verloren:</b> Ein Hinweis schließt sich nach 8 Sekunden von selbst, aber nur, wenn das Bild gesichert ist (kopiert, gespeichert oder im Editor); der Mauszeiger darüber hält die Zeit an. Ein ungesichertes Bild bleibt offen, und Verwerfen fragt einmal nach. Es sind höchstens vier Hinweise gleichzeitig offen; beim fünften wird der älteste, falls nötig, zuvor in den Standardordner gespeichert. Beim Beenden des Programms werden ungesicherte Bilder ebenfalls dort gespeichert.</p>
 
 <!-- ===================================================================== -->
 <h2 id="editor">Der Editor</h2>
@@ -695,7 +704,8 @@
 <h3 id="settings-postcapture">Nach der Aufnahme</h3>
 <figure class="shot"><img src="images/settings-postcapture.png" alt="Einstellungsseite Nach der Aufnahme"></figure>
 <ul>
-  <li><b>Im Editor öffnen</b>, <b>In die Zwischenablage kopieren</b> und <b>Automatisch speichern</b> – einzeln ein- und ausschaltbar.</li>
+  <li><b>Nach der Aufnahme:</b> <span class="ui">Im Editor öffnen</span>, <span class="ui">Hinweis mit Vorschau anzeigen</span> oder <span class="ui">Nach dem Ziel fragen (Menü)</span> (siehe <a href="#after-capture">Hinweis oder Menü statt Editor</a>). Bei „Hinweis“ ohne Kopieren und ohne automatisches Speichern erscheint ein Hinweistext, dass das Bild nur im Hinweis bleibt.</li>
+  <li><b>In die Zwischenablage kopieren</b> und <b>Automatisch speichern</b> – einzeln ein- und ausschaltbar; sie laufen vor dem gewählten Ziel.</li>
   <li><b>Zielordner</b> und <b>Format</b> für das automatische Speichern.</li>
   <li><b>Dateinamensmuster</b> mit Platzhaltern:
     <div class="table-wrap"><table>

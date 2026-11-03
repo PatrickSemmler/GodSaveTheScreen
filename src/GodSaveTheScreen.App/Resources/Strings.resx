@@ -80,7 +80,32 @@
   <data name="Settings_ExcludeOwn" xml:space="preserve"><value>Exclude own windows from captures</value></data>
   <data name="Settings_Magnifier" xml:space="preserve"><value>Show magnifier in the selection overlay</value></data>
   <data name="Settings_CountdownSound" xml:space="preserve"><value>Play a sound during the last 3 seconds</value></data>
-  <data name="Settings_OpenEditor" xml:space="preserve"><value>Open in the editor (always)</value></data>
+  <data name="Settings_AfterCapture" xml:space="preserve"><value>After the capture</value></data>
+  <data name="Settings_AfterEditor" xml:space="preserve"><value>Open in the editor</value></data>
+  <data name="Settings_AfterNotification" xml:space="preserve"><value>Show a notification with a preview</value></data>
+  <data name="Settings_AfterMenu" xml:space="preserve"><value>Ask where to send it (menu)</value></data>
+  <data name="Settings_AfterUnsecuredHint" xml:space="preserve"><value>The image only stays in the notification until you save it. Turn on copying or saving automatically to keep a copy.</value></data>
+  <data name="Capture_ToastName" xml:space="preserve"><value>Capture result</value></data>
+  <data name="Capture_MenuName" xml:space="preserve"><value>Where to send the capture</value></data>
+  <data name="Capture_PreviewName" xml:space="preserve"><value>Preview of the capture. Opens the editor.</value></data>
+  <data name="Capture_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Capture_EditKey" xml:space="preserve"><value>E</value></data>
+  <data name="Capture_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Capture_CopyKey" xml:space="preserve"><value>C</value></data>
+  <data name="Capture_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Capture_SaveKey" xml:space="preserve"><value>S</value></data>
+  <data name="Capture_SaveAs" xml:space="preserve"><value>Save as …</value></data>
+  <data name="Capture_SaveAsKey" xml:space="preserve"><value>A</value></data>
+  <data name="Capture_Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Capture_DiscardKey" xml:space="preserve"><value>Esc</value></data>
+  <data name="Capture_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Capture_DiscardTitle" xml:space="preserve"><value>Discard capture</value></data>
+  <data name="Capture_DiscardMessage" xml:space="preserve"><value>This image has not been copied or saved yet. Discard it?</value></data>
+  <data name="Capture_Size" xml:space="preserve"><value>{0} × {1} px</value></data>
+  <data name="Capture_StatusCopied" xml:space="preserve"><value>In the clipboard</value></data>
+  <data name="Capture_StatusSaved" xml:space="preserve"><value>Saved: {0}</value></data>
+  <data name="Capture_StatusInEditor" xml:space="preserve"><value>Opened in the editor</value></data>
+  <data name="Capture_StatusUnsecured" xml:space="preserve"><value>Not saved yet</value></data>
   <data name="Settings_CopyClipboard" xml:space="preserve"><value>Copy to the clipboard</value></data>
   <data name="Settings_AutoSave" xml:space="preserve"><value>Save automatically</value></data>
   <data name="Settings_Directory" xml:space="preserve"><value>Target folder</value></data>

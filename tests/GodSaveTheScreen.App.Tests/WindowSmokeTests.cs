@@ -63,6 +63,7 @@ public sealed class WindowSmokeTests
         StartWindowSmoke();
         EditorWindowSmoke();
         ScrollCaptureSmoke();
+        CaptureResultWindowsSmoke();
         LongDocumentSmoke();
         var dialog = new MessageDialog("Titel", "Nachricht", DialogKind.Warning, [new DialogButton("OK", 0, IsPrimary: true)]);
         dialog.Show();
@@ -114,6 +115,48 @@ public sealed class WindowSmokeTests
         finally
         {
             view.Dispose();
+        }
+    }
+
+    /// <summary>Hinweis und Menü nach der Aufnahme: XAML lädt, beide lassen sich von der Aufnahme ausschließen, Tasten und Status wirken.</summary>
+    private static void CaptureResultWindowsSmoke()
+    {
+        var settings = new FakeSettings();
+        var exclusion = new WindowExclusionService(settings, Microsoft.Extensions.Logging.Abstractions.NullLogger<WindowExclusionService>.Instance);
+        var context = AfterCaptureSamples.Context(200, 120);
+        var session = new GodSaveTheScreen.App.Capture.CaptureResultSession(context, context.Document.BaseImage);
+        GodSaveTheScreen.App.Capture.ICaptureDestination[] destinations =
+        [
+            new GodSaveTheScreen.App.Capture.EditDestination(Substitute.For<IEditorService>()),
+            new GodSaveTheScreen.App.Capture.CopyDestination(Substitute.For<IClipboardService>()),
+        ];
+        var toast = new GodSaveTheScreen.App.Capture.CaptureToastWindow(session, destinations);
+        var menu = new GodSaveTheScreen.App.Capture.CaptureMenuWindow(session, destinations);
+        try
+        {
+            exclusion.RegisterAlwaysExcluded(toast).ShouldBeTrue();
+            exclusion.RegisterAlwaysExcluded(menu).ShouldBeTrue();
+            toast.MoveTo(new GodSaveTheScreen.Core.Geometry.PixelRect(100, 100, 340, 140));
+            toast.Show();
+            Idle(toast);
+            toast.IsActive.ShouldBeFalse();
+            ((GodSaveTheScreen.App.ViewModels.CaptureResultViewModel)toast.DataContext).StatusText.ShouldBe(GodSaveTheScreen.App.Resources.Strings.Capture_StatusUnsecured);
+
+            var invoked = new List<string>();
+            ((GodSaveTheScreen.App.Capture.ICaptureMenuView)menu).DestinationInvoked += (_, d) => invoked.Add(d.Id);
+            ((GodSaveTheScreen.App.Capture.ICaptureMenuView)menu).Show(new GodSaveTheScreen.Capture.MonitorInfo(1, new GodSaveTheScreen.Core.Geometry.PixelRect(0, 0, 1920, 1080), new GodSaveTheScreen.Core.Geometry.PixelRect(0, 0, 1920, 1040), 96, 96, true, "M"));
+            Idle(menu);
+            ((GodSaveTheScreen.App.ViewModels.CaptureResultViewModel)menu.DataContext).Items[1].Command.Execute(null);
+            invoked.ShouldBe(["copy"]);
+
+            session.MarkCopied();
+            Idle(toast);
+            ((GodSaveTheScreen.App.ViewModels.CaptureResultViewModel)toast.DataContext).StatusText.ShouldBe(GodSaveTheScreen.App.Resources.Strings.Capture_StatusCopied);
+        }
+        finally
+        {
+            toast.Close();
+            menu.Close();
         }
     }
 

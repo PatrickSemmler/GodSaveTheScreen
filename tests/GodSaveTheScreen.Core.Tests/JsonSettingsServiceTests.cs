@@ -77,6 +77,36 @@ public sealed class JsonSettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void Load_AelterDateiOhneNachDerAufnahme_BleibtBeimEditor()
+    {
+        var dir = Path.Combine(_root, "roaming", "GodSaveTheScreen");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "settings.json"), "{ \"CopyToClipboard\": true }");
+
+        var settings = Create().Current;
+
+        settings.AfterCapture.ShouldBe(AfterCaptureSetting.Editor);
+        settings.CopyToClipboard.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Save_Roundtrip_BehaeltNachDerAufnahmeAlsText()
+    {
+        var service = Create();
+        service.Current = new AppSettings { AfterCapture = AfterCaptureSetting.Menu };
+        await service.SaveAsync(TestContext.Current.CancellationToken);
+
+        File.ReadAllText(Path.Combine(_root, "roaming", "GodSaveTheScreen", "settings.json")).ShouldContain("\"Menu\"");
+        Create().Current.AfterCapture.ShouldBe(AfterCaptureSetting.Menu);
+    }
+
+    [Fact]
+    public void Standard_NachDerAufnahme_IstEditor()
+    {
+        new AppSettings().AfterCapture.ShouldBe(AfterCaptureSetting.Editor);
+    }
+
+    [Fact]
     public void Load_AelterDateiOhneEditorFelder_LiefertBenutzbareStandardwerte()
     {
         var dir = Path.Combine(_root, "roaming", "GodSaveTheScreen");

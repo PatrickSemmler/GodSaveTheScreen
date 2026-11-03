@@ -55,6 +55,7 @@ public sealed class CaptureCoordinator : ICaptureLauncher
     private readonly IOcrResultPresenter? _ocr;
     private readonly IScrollCaptureSession? _scroll;
     private readonly ILastRegionStore? _lastRegion;
+    private readonly ICaptureResultPresenter? _presenter;
     private CancellationTokenSource? _cancellation;
 
     public CaptureCoordinator(
@@ -70,9 +71,11 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         ILogger<CaptureCoordinator> logger,
         IOcrResultPresenter? ocr = null,
         IScrollCaptureSession? scroll = null,
-        ILastRegionStore? lastRegion = null)
+        ILastRegionStore? lastRegion = null,
+        ICaptureResultPresenter? presenter = null)
     {
         _lastRegion = lastRegion;
+        _presenter = presenter;
         _capture = capture;
         _monitors = monitors;
         _windowContent = windowContent;
@@ -101,6 +104,10 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         }
 
         IsCapturing = true;
+
+        // Ein offenes Menü würde das Auswahl-Overlay stören: es wird zum Hinweis.
+        _presenter?.DemoteMenu();
+
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _cancellation = cancellation;
         var token = cancellation.Token;

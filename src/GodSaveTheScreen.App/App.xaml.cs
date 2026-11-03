@@ -99,6 +99,16 @@ public partial class App : Application
     {
         if (_host is not null)
         {
+            // Ungesicherte Bilder aus Hinweisen und Menü werden gespeichert, nicht verworfen (ohne Rückfrage).
+            try
+            {
+                _host.Services.GetService<GodSaveTheScreen.App.Capture.ICaptureResultPresenter>()?.SecureAllAsync().GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Ungesicherte Aufnahmen konnten beim Beenden nicht gespeichert werden");
+            }
+
             _host.StopAsync(TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
             _host.Dispose();
         }

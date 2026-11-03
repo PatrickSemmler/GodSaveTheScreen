@@ -2,13 +2,18 @@ using System.Windows;
 
 namespace GodSaveTheScreen.App.Services;
 
+/// <summary>Marker für Fenster, die bei einer Aufnahme sichtbar bleiben, weil sie ohnehin nie im Bild erscheinen (Ergebnishinweise).</summary>
+public interface INotHiddenWhileCapturing
+{
+}
+
 public sealed class WindowVisibilityService : IWindowVisibilityService
 {
     public IDisposable HideAll()
     {
         var hidden = Application.Current.Windows
             .OfType<Window>()
-            .Where(w => w.IsVisible)
+            .Where(w => w.IsVisible && w is not INotHiddenWhileCapturing)
             .ToList();
         foreach (var window in hidden)
         {

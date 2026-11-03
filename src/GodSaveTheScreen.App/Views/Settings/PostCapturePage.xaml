@@ -12,7 +12,21 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="24,8,24,24" MaxWidth="640" HorizontalAlignment="Left">
       <ui:TextBlock Text="{l:Loc Settings_PostCapture}" FontTypography="Subtitle" Margin="0,0,0,12" />
-      <CheckBox Content="{l:Loc Settings_OpenEditor}" IsChecked="True" IsEnabled="False" />
+      <TextBlock Style="{StaticResource Label}" Text="{l:Loc Settings_AfterCapture}" Margin="0,0,0,4" />
+      <ComboBox ItemsSource="{Binding AfterCaptureChoices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding AfterCapture}"
+                MinWidth="240" HorizontalAlignment="Left" Margin="0,0,0,8" AutomationProperties.Name="{l:Loc Settings_AfterCapture}" />
+      <TextBlock Text="{l:Loc Settings_AfterUnsecuredHint}" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,12">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding ShowUnsecuredHint}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
       <CheckBox Content="{l:Loc Settings_CopyClipboard}" IsChecked="{Binding CopyToClipboard}" />
       <CheckBox Content="{l:Loc Settings_AutoSave}" IsChecked="{Binding AutoSave}" />
       <StackPanel IsEnabled="{Binding AutoSave}" Margin="24,0,0,0">
