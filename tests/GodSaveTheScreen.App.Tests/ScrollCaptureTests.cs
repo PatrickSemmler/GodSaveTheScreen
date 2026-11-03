@@ -231,7 +231,7 @@ internal sealed class ScrollHarness
 
         var capture = Substitute.For<IScreenCaptureService>();
         Capture = capture;
-        capture.CaptureRegion(Arg.Any<PixelRect>(), Arg.Any<bool>()).Returns(_ => world.Grab());
+        capture.CaptureRegion(Arg.Any<PixelRect>()).Returns(_ => world.Grab());
         var monitor = new MonitorInfo(1, new PixelRect(0, 0, 4000, 4000), new PixelRect(0, 0, 4000, 4000), 96, 96, true, "M");
         var monitors = Substitute.For<IMonitorService>();
         monitors.GetMonitors().Returns([monitor]);
@@ -339,8 +339,8 @@ public sealed class ScrollCaptureSessionTests
 
         await h.RunAsync();
 
-        h.Capture.Received().CaptureRegion(Arg.Is<PixelRect>(r => r.Width == 100 && r.Height == 300), Arg.Any<bool>());
-        h.Capture.DidNotReceive().CaptureRegion(Arg.Is<PixelRect>(r => r.Width != 100), Arg.Any<bool>());
+        h.Capture.Received().CaptureRegion(Arg.Is<PixelRect>(r => r.Width == 100 && r.Height == 300));
+        h.Capture.DidNotReceive().CaptureRegion(Arg.Is<PixelRect>(r => r.Width != 100));
     }
 
     [Fact]

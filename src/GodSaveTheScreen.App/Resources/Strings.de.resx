@@ -74,7 +74,8 @@
   <data name="Settings_WindowSource" xml:space="preserve"><value>Quelle der Fensteraufnahme</value></data>
   <data name="Settings_SourceSnapshot" xml:space="preserve"><value>Snapshot (wie sichtbar)</value></data>
   <data name="Settings_SourceContent" xml:space="preserve"><value>Fensterinhalt (auch verdeckte Teile)</value></data>
-  <data name="Settings_CaptureCursor" xml:space="preserve"><value>Mauszeiger aufnehmen</value></data>
+  <data name="Settings_CaptureCursor" xml:space="preserve"><value>Mauszeiger aufnehmen (als verschiebbares Objekt)</value></data>
+  <data name="Cursor_ObjectName" xml:space="preserve"><value>Mauszeiger</value></data>
   <data name="Settings_RoundedCorners" xml:space="preserve"><value>Abgerundete Fensterecken transparent machen</value></data>
   <data name="Settings_FreeformAA" xml:space="preserve"><value>Kanten der Freiformaufnahme glätten</value></data>
   <data name="Settings_ExcludeOwn" xml:space="preserve"><value>Eigene Fenster nicht aufnehmen</value></data>

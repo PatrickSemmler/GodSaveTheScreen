@@ -149,6 +149,8 @@ public static class Strings
 
     public static string Settings_CaptureCursor => ResourceManager.GetString("Settings_CaptureCursor", Culture) ?? "Settings_CaptureCursor";
 
+    public static string Cursor_ObjectName => ResourceManager.GetString("Cursor_ObjectName", Culture) ?? "Cursor_ObjectName";
+
     public static string Settings_RoundedCorners => ResourceManager.GetString("Settings_RoundedCorners", Culture) ?? "Settings_RoundedCorners";
 
     public static string Settings_FreeformAA => ResourceManager.GetString("Settings_FreeformAA", Culture) ?? "Settings_FreeformAA";

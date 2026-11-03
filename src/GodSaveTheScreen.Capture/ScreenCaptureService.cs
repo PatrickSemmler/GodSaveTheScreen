@@ -32,22 +32,36 @@ public sealed class ScreenCaptureService : IScreenCaptureService
 
         // Fensterliste zum selben Zeitpunkt wie das Abbild.
         var windows = _windows.GetTopLevelWindows();
-        var buffer = Grab(left, top, width, height, includeCursor);
-        return new ScreenSnapshot(buffer, left, top, _monitors.GetMonitors(), windows);
+        var buffer = Grab(left, top, width, height);
+        // Der Zeiger gehört nicht ins Bild, sondern wird als eigenes Objekt eingefügt (siehe CursorPlacement).
+        var cursor = includeCursor ? TryCaptureCursor() : null;
+        return new ScreenSnapshot(buffer, left, top, _monitors.GetMonitors(), windows, cursor);
     }
 
-    public PixelBuffer CaptureRegion(PixelRect region, bool includeCursor = false)
+    public PixelBuffer CaptureRegion(PixelRect region)
     {
         if (region.Width <= 0 || region.Height <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(region), "Der Bereich ist leer.");
         }
 
-        return Grab(region.X, region.Y, region.Width, region.Height, includeCursor);
+        return Grab(region.X, region.Y, region.Width, region.Height);
+    }
+
+    private static CapturedCursor? TryCaptureCursor()
+    {
+        try
+        {
+            return CursorCapture.CaptureCurrent();
+        }
+        catch (Win32Exception)
+        {
+            return null; // Ein Zeiger, der sich nicht erfassen lässt, darf die Aufnahme nicht verhindern.
+        }
     }
 
     /// <summary>Kopiert ein Rechteck des virtuellen Desktops (gemeinsamer GDI-Teil von Snapshot und Bereichsaufnahme).</summary>
-    private static PixelBuffer Grab(int left, int top, int width, int height, bool includeCursor)
+    private static PixelBuffer Grab(int left, int top, int width, int height)
     {
         var buffer = new PixelBuffer(width, height);
         var screenDc = PInvoke.GetDC(HWND.Null);
@@ -73,11 +87,6 @@ public sealed class ScreenCaptureService : IScreenCaptureService
                 if (!PInvoke.BitBlt(memDc, 0, 0, width, height, screenDc, left, top, ROP_CODE.SRCCOPY | ROP_CODE.CAPTUREBLT))
                 {
                     throw new Win32Exception();
-                }
-
-                if (includeCursor)
-                {
-                    DrawCursor(memDc, left, top);
                 }
             }
             finally
@@ -130,25 +139,5 @@ public sealed class ScreenCaptureService : IScreenCaptureService
         {
             data[i] = 255;
         }
-    }
-
-    private static unsafe void DrawCursor(HDC dc, int virtualLeft, int virtualTop)
-    {
-        var cursor = new CURSORINFO { cbSize = (uint)sizeof(CURSORINFO) };
-        if (!PInvoke.GetCursorInfo(ref cursor) || (cursor.flags & CURSORINFO_FLAGS.CURSOR_SHOWING) == 0)
-        {
-            return;
-        }
-
-        PInvoke.DrawIconEx(
-            dc,
-            cursor.ptScreenPos.X - virtualLeft,
-            cursor.ptScreenPos.Y - virtualTop,
-            cursor.hCursor,
-            0,
-            0,
-            0,
-            HBRUSH.Null,
-            DI_FLAGS.DI_NORMAL);
     }
 }

@@ -15,6 +15,11 @@ GetSystemMetrics
 GetCursorPos
 MonitorFromPoint
 GetCursorInfo
+GetIconInfo
+ICONINFO
+GetObject
+BITMAP
+PatBlt
 DrawIconEx
 CURSORINFO
 EnumWindows

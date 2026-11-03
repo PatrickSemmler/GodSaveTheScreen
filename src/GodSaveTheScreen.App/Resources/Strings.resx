@@ -74,7 +74,8 @@
   <data name="Settings_WindowSource" xml:space="preserve"><value>Window capture source</value></data>
   <data name="Settings_SourceSnapshot" xml:space="preserve"><value>Snapshot (what was visible)</value></data>
   <data name="Settings_SourceContent" xml:space="preserve"><value>Window content (includes covered parts)</value></data>
-  <data name="Settings_CaptureCursor" xml:space="preserve"><value>Capture the mouse cursor</value></data>
+  <data name="Settings_CaptureCursor" xml:space="preserve"><value>Capture the mouse cursor (as a movable object)</value></data>
+  <data name="Cursor_ObjectName" xml:space="preserve"><value>Mouse cursor</value></data>
   <data name="Settings_RoundedCorners" xml:space="preserve"><value>Make rounded window corners transparent</value></data>
   <data name="Settings_FreeformAA" xml:space="preserve"><value>Smooth edges of freeform captures</value></data>
   <data name="Settings_ExcludeOwn" xml:space="preserve"><value>Exclude own windows from captures</value></data>

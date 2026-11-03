@@ -1,12 +1,15 @@
 using System.Globalization;
+using System.IO;
 using GodSaveTheScreen.App.Resources;
 using GodSaveTheScreen.App.Services;
 using GodSaveTheScreen.Capture;
+using GodSaveTheScreen.Core.Annotations;
 using GodSaveTheScreen.Core.Capture;
 using GodSaveTheScreen.Core.Geometry;
 using GodSaveTheScreen.Core.Imaging;
 using GodSaveTheScreen.Core.Services;
 using GodSaveTheScreen.Core.Settings;
+using GodSaveTheScreen.Rendering;
 using Microsoft.Extensions.Logging;
 
 namespace GodSaveTheScreen.App.Capture;
@@ -247,10 +250,13 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         PixelBuffer? image;
         string? windowTitle = null;
         LastCaptureRegion? toRemember = null;
+        PixelRect source; // Ursprung des Bildes auf dem virtuellen Desktop (für den Mauszeiger)
+        IReadOnlyList<PointD>? sourcePolygon = null;
 
         if (request.Mode == CaptureMode.FullScreen)
         {
             var bounds = request.Scope == FullScreenScope.AllMonitors ? snapshot.VirtualBounds : currentMonitor.Bounds;
+            source = bounds;
             image = request.Scope == FullScreenScope.AllMonitors ? snapshot.Image : snapshot.Crop(currentMonitor.Bounds);
             toRemember = new LastCaptureRegion(bounds);
         }
@@ -272,6 +278,8 @@ public sealed class CaptureCoordinator : ICaptureLauncher
             {
                 // Feste Bildschirmposition: immer ein Ausschnitt des Snapshots, damit die Bilder einer Serie deckungsgleich sind.
                 image = BuildImage(snapshot, new SelectionResult(remembered.Bounds, null, remembered.Polygon));
+                source = remembered.Bounds;
+                sourcePolygon = remembered.Polygon;
                 currentMonitor = MonitorAt(snapshot, remembered.Bounds) ?? currentMonitor;
             }
             else
@@ -283,6 +291,8 @@ public sealed class CaptureCoordinator : ICaptureLauncher
                 }
 
                 image = BuildImage(snapshot, selection);
+                source = selection.Bounds;
+                sourcePolygon = selection.Polygon;
                 currentMonitor = MonitorAt(snapshot, selection.Bounds) ?? currentMonitor;
                 toRemember = new LastCaptureRegion(selection.Bounds, selection.Polygon);
             }
@@ -297,6 +307,8 @@ public sealed class CaptureCoordinator : ICaptureLauncher
 
             windowTitle = selection.Window?.Title;
             image = BuildImage(snapshot, selection);
+            source = selection.Bounds;
+            sourcePolygon = selection.Polygon;
             toRemember = new LastCaptureRegion(selection.Bounds, selection.Polygon);
         }
 
@@ -315,7 +327,36 @@ public sealed class CaptureCoordinator : ICaptureLauncher
             IsDirty = true,
             Metadata = new DocumentMetadata(request.Mode.ToString(), windowTitle),
         };
+        AddCursor(document, snapshot.Cursor, new PixelRect(source.X, source.Y, image.Width, image.Height), sourcePolygon);
         return new CaptureResultContext(document, request.Mode, windowTitle, DateTimeOffset.Now);
+    }
+
+    /// <summary>
+    /// Fügt den Mauszeiger als Bildobjekt ein (Ausgangszustand des Dokuments, daher ohne Undo-Eintrag). Das Basisbild bleibt
+    /// frei vom Zeiger; liegt die Spitze außerhalb des Bildes, entfällt er.
+    /// </summary>
+    private void AddCursor(ImageDocument document, CapturedCursor? cursor, PixelRect area, IReadOnlyList<PointD>? polygon)
+    {
+        if (cursor is null || CursorPlacement.Place(cursor, area, polygon) is not { } placed)
+        {
+            return;
+        }
+
+        try
+        {
+            document.Annotations.Add(new ImageAnnotation
+            {
+                Source = new ImageAsset(ImageAssetFormat.Png, placed.Image.EncodePng()),
+                Rect = placed.Rect,
+                OriginalSize = new SizeD(placed.Image.Width, placed.Image.Height),
+                Name = Strings.Cursor_ObjectName,
+            });
+            document.UpdateCanvasBounds();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or NotSupportedException or ArgumentException)
+        {
+            _logger.LogWarning(ex, "Der Mauszeiger konnte nicht als Objekt eingefügt werden");
+        }
     }
 
     /// <summary>Monitor unter der Mitte des Bereichs (bestimmt die DPI des Dokuments).</summary>
