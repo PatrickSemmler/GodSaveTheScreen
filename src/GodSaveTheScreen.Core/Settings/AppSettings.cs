@@ -1,6 +1,7 @@
 using GodSaveTheScreen.Core.Annotations;
 using GodSaveTheScreen.Core.Capture;
 using GodSaveTheScreen.Core.Emoji;
+using GodSaveTheScreen.Core.Geometry;
 using GodSaveTheScreen.Core.Imaging;
 
 namespace GodSaveTheScreen.Core.Settings;
@@ -254,6 +255,15 @@ public sealed record AppSettings
     /// <summary>Hotkey „Letzten Bereich aufnehmen“.</summary>
     public string HotkeyLastRegion { get; init; } = "Ctrl+Shift+D7";
 
+    /// <summary>Hotkey „Bereich mit fester Größe“.</summary>
+    public string HotkeyFixedSize { get; init; } = "Ctrl+Shift+D8";
+
+    /// <summary>Favoriten für feste Aufnahmegrößen (Pixel), die Leiste der Bereichsauswahl bietet sie an.</summary>
+    public FixedSizeList FixedSizes { get; init; } = FixedSizeList.Default();
+
+    /// <summary>Zuletzt genutzte feste Größe; <c>null</c> = noch nie genutzt (1280 × 720).</summary>
+    public SizeI? LastFixedSize { get; init; }
+
     /// <summary>Scroll-Aufnahme: zuerst an den Anfang des Inhalts scrollen (sonst ab der aktuellen Position).</summary>
     public bool ScrollCaptureToStart { get; init; }
 
@@ -321,6 +331,9 @@ public sealed record AppSettings
             HotkeyText = HotkeyText ?? "Ctrl+Shift+D5",
             HotkeyScroll = HotkeyScroll ?? "Ctrl+Shift+D6",
             HotkeyLastRegion = HotkeyLastRegion ?? "Ctrl+Shift+D7",
+            HotkeyFixedSize = HotkeyFixedSize ?? "Ctrl+Shift+D8",
+            FixedSizes = FixedSizes is null ? FixedSizeList.Default() : FixedSizeList.Sanitize(FixedSizes),
+            LastFixedSize = LastFixedSize is { IsValid: true, Width: <= FixedSizeList.MaxEdge, Height: <= FixedSizeList.MaxEdge } ? LastFixedSize : null,
             ScrollExtraWaitMs = Math.Clamp(ScrollExtraWaitMs, 0, 2000),
             LastSaveDirectory = LastSaveDirectory ?? string.Empty,
         };
@@ -334,6 +347,7 @@ public sealed record AppSettings
         CaptureMode.Text => HotkeyText,
         CaptureMode.Scrolling => HotkeyScroll,
         CaptureMode.LastRegion => HotkeyLastRegion,
+        CaptureMode.FixedSize => HotkeyFixedSize,
         _ => HotkeyFullScreen,
     };
 
@@ -345,6 +359,7 @@ public sealed record AppSettings
         CaptureMode.Text => this with { HotkeyText = gesture },
         CaptureMode.Scrolling => this with { HotkeyScroll = gesture },
         CaptureMode.LastRegion => this with { HotkeyLastRegion = gesture },
+        CaptureMode.FixedSize => this with { HotkeyFixedSize = gesture },
         _ => this with { HotkeyFullScreen = gesture },
     };
 }

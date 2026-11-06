@@ -1357,6 +1357,38 @@ public static class Strings
 
     public static string Mode_LastRegion => ResourceManager.GetString("Mode_LastRegion", Culture) ?? "Mode_LastRegion";
 
+    public static string Mode_FixedSize => ResourceManager.GetString("Mode_FixedSize", Culture) ?? "Mode_FixedSize";
+
+    public static string Overlay_HintFixedSize => ResourceManager.GetString("Overlay_HintFixedSize", Culture) ?? "Overlay_HintFixedSize";
+
+    public static string SizeBar_Free => ResourceManager.GetString("SizeBar_Free", Culture) ?? "SizeBar_Free";
+
+    public static string SizeBar_Width => ResourceManager.GetString("SizeBar_Width", Culture) ?? "SizeBar_Width";
+
+    public static string SizeBar_Height => ResourceManager.GetString("SizeBar_Height", Culture) ?? "SizeBar_Height";
+
+    public static string SizeBar_Pixels => ResourceManager.GetString("SizeBar_Pixels", Culture) ?? "SizeBar_Pixels";
+
+    public static string SizeBar_Remember => ResourceManager.GetString("SizeBar_Remember", Culture) ?? "SizeBar_Remember";
+
+    public static string SizeBar_RememberTip => ResourceManager.GetString("SizeBar_RememberTip", Culture) ?? "SizeBar_RememberTip";
+
+    public static string SizeBar_RemoveFavorite => ResourceManager.GetString("SizeBar_RemoveFavorite", Culture) ?? "SizeBar_RemoveFavorite";
+
+    public static string SizeBar_TooLarge => ResourceManager.GetString("SizeBar_TooLarge", Culture) ?? "SizeBar_TooLarge";
+
+    public static string SizeBar_Outside => ResourceManager.GetString("SizeBar_Outside", Culture) ?? "SizeBar_Outside";
+
+    public static string SizeBar_Name => ResourceManager.GetString("SizeBar_Name", Culture) ?? "SizeBar_Name";
+
+    public static string Settings_FixedSizes => ResourceManager.GetString("Settings_FixedSizes", Culture) ?? "Settings_FixedSizes";
+
+    public static string Settings_FixedSizeAdd => ResourceManager.GetString("Settings_FixedSizeAdd", Culture) ?? "Settings_FixedSizeAdd";
+
+    public static string Settings_FixedSizeRemove => ResourceManager.GetString("Settings_FixedSizeRemove", Culture) ?? "Settings_FixedSizeRemove";
+
+    public static string Settings_FixedSizeHint => ResourceManager.GetString("Settings_FixedSizeHint", Culture) ?? "Settings_FixedSizeHint";
+
     public static string Overlay_HintNoLastRegion => ResourceManager.GetString("Overlay_HintNoLastRegion", Culture) ?? "Overlay_HintNoLastRegion";
 
     public static string Overlay_HintLastRegionGone => ResourceManager.GetString("Overlay_HintLastRegionGone", Culture) ?? "Overlay_HintLastRegionGone";

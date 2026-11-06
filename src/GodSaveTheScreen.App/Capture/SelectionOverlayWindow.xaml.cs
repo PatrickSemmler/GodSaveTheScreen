@@ -31,6 +31,7 @@ public partial class SelectionOverlayWindow : Window
     private readonly ScreenSnapshot _snapshot;
     private readonly SelectionOverlayViewModel _viewModel;
     private readonly bool _showMagnifier;
+    private readonly string? _customHint;
     private CoordinateMapper _mapper;
 
     public SelectionOverlayWindow(
@@ -53,12 +54,18 @@ public partial class SelectionOverlayWindow : Window
         var local = monitor.Bounds.Offset(-snapshot.VirtualLeft, -snapshot.VirtualTop);
         BackgroundImage.Source = new CroppedBitmap(snapshotBitmap, new Int32Rect(local.X, local.Y, local.Width, local.Height));
 
-        HintText.Text = hint ?? viewModel.Mode switch
+        _customHint = hint;
+        HintText.Text = CurrentHint();
+
+        if (viewModel.ShowSizeBar)
         {
-            CaptureMode.Window => Strings.Overlay_HintWindow,
-            CaptureMode.Freeform => Strings.Overlay_HintFreeform,
-            _ => Strings.Overlay_Hint,
-        };
+            SizeBar.Bind(viewModel);
+            SizeBar.FocusReturnRequested += (_, _) =>
+            {
+                Keyboard.ClearFocus();
+                Focus();
+            };
+        }
 
         _viewModel.Changed += Refresh;
         Closed += (_, _) => _viewModel.Changed -= Refresh;
@@ -121,18 +128,65 @@ public partial class SelectionOverlayWindow : Window
 
     private PointD ToVirtual(Point dips) => _mapper.LocalDipsToVirtual(new PointD(dips.X, dips.Y));
 
+    private string CurrentHint() =>
+        _customHint ?? _viewModel.Mode switch
+        {
+            CaptureMode.Window => Strings.Overlay_HintWindow,
+            CaptureMode.Freeform => Strings.Overlay_HintFreeform,
+            _ when _viewModel.IsFixedSize => Strings.Overlay_HintFixedSize,
+            _ => Strings.Overlay_Hint,
+        };
+
+    /// <summary>Das Ereignis stammt von der Größenleiste (Klicks dort nehmen nie auf und ziehen keine Auswahl auf).</summary>
+    private bool IsFromSizeBar(object? source) =>
+        _viewModel.ShowSizeBar && source is DependencyObject element && IsDescendantOfSizeBar(element);
+
+    private bool IsDescendantOfSizeBar(DependencyObject element)
+    {
+        DependencyObject? current = element;
+        while (current is not null)
+        {
+            if (ReferenceEquals(current, SizeBar))
+            {
+                return true;
+            }
+
+            // Inhaltselemente (Run, TextBlock-Text) haben keinen visuellen Elternteil, nur einen logischen.
+            current = current is Visual ? VisualTreeHelper.GetParent(current) : LogicalTreeHelper.GetParent(current);
+        }
+
+        return false;
+    }
+
     private void OnLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (IsFromSizeBar(e.OriginalSource))
+        {
+            return;
+        }
+
         CaptureMouse();
         _viewModel.PointerDown(ToVirtual(e.GetPosition(Root)));
         e.Handled = true;
     }
 
-    private void OnMouseMove(object sender, MouseEventArgs e) =>
+    private void OnMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_viewModel.ShowSizeBar && SizeBar.IsMouseOver && !IsMouseCaptured)
+        {
+            return;
+        }
+
         _viewModel.PointerMove(ToVirtual(e.GetPosition(Root)));
+    }
 
     private void OnLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
+        if (IsFromSizeBar(e.OriginalSource) && !IsMouseCaptured)
+        {
+            return;
+        }
+
         ReleaseMouseCapture();
         _viewModel.PointerUp();
         e.Handled = true;
@@ -140,11 +194,20 @@ public partial class SelectionOverlayWindow : Window
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
+        // Tippt der Benutzer in ein Eingabefeld der Leiste, gehören die Tasten dem Feld; nur Esc bricht weiterhin ab.
+        if (Keyboard.FocusedElement is TextBox && e.Key != Key.Escape)
+        {
+            return;
+        }
+
         var step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1;
         switch (e.Key)
         {
             case Key.Escape:
                 _viewModel.Cancel();
+                break;
+            case Key.Tab when _viewModel.ShowSizeBar:
+                SizeBar.FocusWidth();
                 break;
             case Key.Enter:
                 _viewModel.Confirm();
@@ -169,6 +232,9 @@ public partial class SelectionOverlayWindow : Window
     }
 
     private static readonly Brush WindowBorderBrush = CreateFrozenBrush(0xFF, 0x3A, 0x96, 0xDD);
+
+    /// <summary>Rahmen des festen Rechtecks, das teilweise außerhalb aller Monitore liegt.</summary>
+    private static readonly Brush OutsideBorderBrush = CreateFrozenBrush(0xFF, 0xE8, 0x3A, 0x3A);
 
     private static SolidColorBrush CreateFrozenBrush(byte a, byte r, byte g, byte b)
     {
@@ -229,8 +295,8 @@ public partial class SelectionOverlayWindow : Window
             Canvas.SetTop(SelectionBorder, r.Y - 0.5);
             SelectionBorder.Width = r.Width + 1;
             SelectionBorder.Height = r.Height + 1;
-            SelectionBorder.Stroke = windowMode ? WindowBorderBrush : Brushes.White;
-            SelectionBorder.StrokeThickness = windowMode ? 3 : 1;
+            SelectionBorder.Stroke = windowMode ? WindowBorderBrush : _viewModel.IsOutsideMonitors ? OutsideBorderBrush : Brushes.White;
+            SelectionBorder.StrokeThickness = windowMode || _viewModel.IsOutsideMonitors ? 3 : 1;
         }
         else
         {
@@ -248,18 +314,26 @@ public partial class SelectionOverlayWindow : Window
 
         UpdateWindowBadge(windowMode && showHighlight ? highlight : PixelRect.Empty, size);
 
-        Hint.Visibility = state.HasSelection || showHighlight || freeform ? Visibility.Collapsed : Visibility.Visible;
-        Hint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        Canvas.SetLeft(Hint, Math.Max(0, (size.Width - Hint.DesiredSize.Width) / 2));
-        Canvas.SetTop(Hint, 24);
-
-        // Fadenkreuz + Lupe nur auf dem Monitor, auf dem der Mauszeiger steht
         var cursor = state.Cursor;
         var cursorHere = _monitor.Bounds.Contains((int)cursor.X, (int)cursor.Y);
-        var crosshair = cursorHere && !windowMode ? Visibility.Visible : Visibility.Collapsed;
+        var fixedSize = _viewModel.IsFixedSize;
+
+        var barBottom = UpdateSizeBar(cursorHere, showHighlight ? highlight : PixelRect.Empty, size);
+
+        HintText.Text = CurrentHint();
+        Hint.MaxWidth = Math.Max(100, size.Width - 48);
+        Hint.Visibility = fixedSize || !(state.HasSelection || showHighlight || freeform) ? Visibility.Visible : Visibility.Collapsed;
+        Hint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Canvas.SetLeft(Hint, Math.Max(0, (size.Width - Hint.DesiredSize.Width) / 2));
+        Canvas.SetTop(Hint, barBottom > 0 && barBottom < size.Height / 2 ? barBottom + 8 : 24);
+
+        // Fadenkreuz + Lupe nur auf dem Monitor, auf dem der Mauszeiger steht; bei fester Größe hängt das Rechteck am Zeiger
+        // (der Zeiger ist seine Mitte), beides würde es verdecken.
+        var crosshair = cursorHere && !windowMode && !fixedSize ? Visibility.Visible : Visibility.Collapsed;
         CrossHorizontal.Visibility = crosshair;
         CrossVertical.Visibility = crosshair;
-        Magnifier.Visibility = cursorHere && _showMagnifier ? Visibility.Visible : Visibility.Collapsed;
+        var showMagnifier = _showMagnifier && !fixedSize;
+        Magnifier.Visibility = cursorHere && showMagnifier ? Visibility.Visible : Visibility.Collapsed;
         if (!cursorHere)
         {
             return;
@@ -275,10 +349,45 @@ public partial class SelectionOverlayWindow : Window
         CrossVertical.Y1 = 0;
         CrossVertical.Y2 = size.Height;
 
-        if (_showMagnifier)
+        if (showMagnifier)
         {
             UpdateMagnifier(cursor, c, size);
         }
+    }
+
+    /// <summary>
+    /// Zeigt die Größenleiste oben in der Mitte, nur auf dem Monitor mit dem Zeiger; überdeckt das Rechteck sie, weicht sie nach
+    /// unten aus. Liefert die Unterkante der Leiste (0, wenn sie nicht sichtbar ist).
+    /// </summary>
+    private double UpdateSizeBar(bool cursorHere, PixelRect highlight, SizeD monitorSize)
+    {
+        if (!_viewModel.ShowSizeBar || !cursorHere)
+        {
+            SizeBar.Visibility = Visibility.Collapsed;
+            return 0;
+        }
+
+        SizeBar.Visibility = Visibility.Visible;
+        SizeBar.MaxWidth = Math.Max(120, monitorSize.Width - 32);
+        SizeBar.Sync();
+        SizeBar.Measure(new Size(SizeBar.MaxWidth, double.PositiveInfinity));
+        var bar = SizeBar.DesiredSize;
+        var left = Math.Max(0, (monitorSize.Width - bar.Width) / 2);
+        var top = 16.0;
+
+        if (!highlight.IsEmpty)
+        {
+            var r = _mapper.VirtualToLocalDips(highlight.ToRectD());
+            var barRect = new Rect(left, top, bar.Width, bar.Height);
+            if (barRect.IntersectsWith(new Rect(r.X, r.Y, r.Width, r.Height)))
+            {
+                top = Math.Max(0, monitorSize.Height - bar.Height - 16);
+            }
+        }
+
+        Canvas.SetLeft(SizeBar, left);
+        Canvas.SetTop(SizeBar, top);
+        return top + bar.Height;
     }
 
     private void UpdateWindowBadge(PixelRect windowBounds, SizeD monitorSize)

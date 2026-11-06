@@ -43,6 +43,9 @@ public sealed class CaptureCoordinator : ICaptureLauncher
     private const int RoundedCornerRadius = 8;
     private const int Windows11Build = 22000;
 
+    /// <summary>Startgröße des Modus „Feste Maße“, solange noch keine Größe genutzt wurde.</summary>
+    private static readonly SizeI DefaultFixedSize = new(1280, 720);
+
     private static readonly TimeSpan HideAnimationDelay = TimeSpan.FromMilliseconds(150);
 
     private readonly IScreenCaptureService _capture;
@@ -299,12 +302,20 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         }
         else
         {
-            var selection = await _selection.SelectAsync(snapshot, request.Mode, token);
+            // Feste Maße: Rechteckauswahl mit der zuletzt genutzten Größe (ohne Wert 1280 × 720). Die normale Rechteckaufnahme beginnt immer frei.
+            var selection = request.Mode == CaptureMode.FixedSize
+                ? await _selection.SelectAsync(
+                    snapshot,
+                    CaptureMode.Rectangle,
+                    new SelectionOptions(FixedSize: _settings.Current.LastFixedSize ?? DefaultFixedSize, ShowSizeBar: true),
+                    token)
+                : await _selection.SelectAsync(snapshot, request.Mode, token);
             if (selection is null)
             {
                 return null;
             }
 
+            RememberFixedSize(selection.FixedSize);
             windowTitle = selection.Window?.Title;
             image = BuildImage(snapshot, selection);
             source = selection.Bounds;
@@ -357,6 +368,18 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         {
             _logger.LogWarning(ex, "Der Mauszeiger konnte nicht als Objekt eingefügt werden");
         }
+    }
+
+    /// <summary>Merkt die zuletzt aufgenommene feste Größe (auch wenn sie in der Leiste der normalen Rechteckaufnahme gewählt wurde).</summary>
+    private void RememberFixedSize(SizeI? size)
+    {
+        if (size is not { IsValid: true } value || _settings.Current.LastFixedSize == value)
+        {
+            return;
+        }
+
+        _settings.Current = _settings.Current with { LastFixedSize = value };
+        _ = _settings.SaveAsync();
     }
 
     /// <summary>Monitor unter der Mitte des Bereichs (bestimmt die DPI des Dokuments).</summary>

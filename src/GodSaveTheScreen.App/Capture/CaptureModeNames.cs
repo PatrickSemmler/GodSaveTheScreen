@@ -14,6 +14,7 @@ public static class CaptureModeNames
         CaptureMode.Text => Strings.Mode_Text,
         CaptureMode.Scrolling => Strings.Mode_Scrolling,
         CaptureMode.LastRegion => Strings.Mode_LastRegion,
+        CaptureMode.FixedSize => Strings.Mode_FixedSize,
         _ => Strings.Mode_Fullscreen,
     };
 }

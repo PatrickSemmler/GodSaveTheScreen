@@ -114,6 +114,15 @@ public readonly record struct RectD(double X, double Y, double Width, double Hei
     }
 }
 
+/// <summary>Ganzzahlige Größe in Pixeln (Breite × Höhe).</summary>
+[JsonConverter(typeof(SizeIJsonConverter))]
+public readonly record struct SizeI(int Width, int Height)
+{
+    public bool IsValid => Width > 0 && Height > 0;
+
+    public override string ToString() => $"{Width} × {Height}";
+}
+
 [JsonConverter(typeof(PixelRectJsonConverter))]
 public readonly record struct PixelRect(int X, int Y, int Width, int Height)
 {

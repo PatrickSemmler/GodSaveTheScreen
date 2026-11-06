@@ -81,6 +81,7 @@ public static class ShortcutCatalog
             (CaptureMode.Text, "Mode_Text"),
             (CaptureMode.Scrolling, "Mode_Scrolling"),
             (CaptureMode.LastRegion, "Mode_LastRegion"),
+            (CaptureMode.FixedSize, "Mode_FixedSize"),
         })
         {
             if (HotkeyGesture.TryParse(settings.GetHotkey(mode)) is { } gesture)

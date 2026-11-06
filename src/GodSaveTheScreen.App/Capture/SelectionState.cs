@@ -88,6 +88,47 @@ public sealed class SelectionState
         OnChanged();
     }
 
+    /// <summary>
+    /// Setzt ein Rechteck fester Größe um <paramref name="center"/>. Es wird an den Desktop geklemmt (verschoben, nie verkleinert);
+    /// ungerade Größen runden deterministisch: Der Zeigerpixel ist der Pixel rechts/unterhalb der Mitte (<c>Breite / 2</c> ganzzahlig).
+    /// Eine Größe über dem Desktop wird auf den Desktop begrenzt (Absicherung; die Oberfläche lässt solche Werte nicht zu).
+    /// </summary>
+    public void PlaceFixed(PointD center, int width, int height)
+    {
+        width = Math.Clamp(width, 1, Math.Max(1, DesktopBounds.Width));
+        height = Math.Clamp(height, 1, Math.Max(1, DesktopBounds.Height));
+        Cursor = ClampCursor(center);
+
+        var cx = (int)Math.Floor(center.X);
+        var cy = (int)Math.Floor(center.Y);
+        SetFixedRect(cx - (width / 2), cy - (height / 2), width, height);
+    }
+
+    /// <summary>Verschiebt das feste Rechteck pixelgenau (Pfeiltasten), ohne die Größe zu ändern.</summary>
+    public void MoveFixed(int dx, int dy)
+    {
+        if (!HasSelection)
+        {
+            return;
+        }
+
+        var current = Selection;
+        SetFixedRect(current.X + dx, current.Y + dy, current.Width, current.Height);
+        Cursor = ClampCursor(new PointD(Selection.X + (current.Width / 2), Selection.Y + (current.Height / 2)));
+        OnChanged();
+    }
+
+    private void SetFixedRect(int left, int top, int width, int height)
+    {
+        left = Math.Clamp(left, DesktopBounds.X, DesktopBounds.Right - width);
+        top = Math.Clamp(top, DesktopBounds.Y, DesktopBounds.Bottom - height);
+        _anchor = new PointD(left, top);
+        _end = new PointD(left + width, top + height);
+        HasSelection = true;
+        IsSelecting = false;
+        OnChanged();
+    }
+
     public void End()
     {
         if (IsSelecting)

@@ -110,6 +110,7 @@
   <tr><td><b>Text aufnehmen</b></td><td><kbd>Strg+Umschalt+5</kbd></td><td>Bereich aufziehen; der Text darin wird erkannt und im Ergebnisfenster angezeigt (siehe <a href="#ocr">Text erkennen</a>). Der Editor öffnet sich dabei nicht.</td></tr>
   <tr><td><b>Scroll-Aufnahme</b></td><td><kbd>Strg+Umschalt+6</kbd></td><td>Fenster anklicken oder Bereich aufziehen; langer Inhalt wird gescrollt und als ein Bild zusammengesetzt (siehe <a href="#capture-scroll">Scroll-Aufnahme</a>).</td></tr>
   <tr><td><b>Letzten Bereich erneut aufnehmen</b></td><td><kbd>Strg+Umschalt+7</kbd></td><td>Nimmt denselben Bildschirmbereich noch einmal auf, ohne neue Auswahl (siehe <a href="#capture-last-region">Letzten Bereich erneut aufnehmen</a>).</td></tr>
+  <tr><td><b>Bereich mit fester Größe aufnehmen</b></td><td><kbd>Strg+Umschalt+8</kbd></td><td>Ein Rahmen mit genau eingestellten Pixelmaßen hängt am Zeiger; ein Klick nimmt auf (siehe <a href="#capture-fixed-size">Feste Aufnahmemaße</a>).</td></tr>
 </table></div>
 
 <h3 id="capture-overlay">Bereich auswählen</h3>
@@ -181,6 +182,18 @@
   <li>Der Bereich bleibt <b>über einen Neustart</b> erhalten. Gespeichert werden nur Koordinaten, nie Bildinhalte.</li>
   <li>Gibt es noch keinen Bereich oder liegt er nicht mehr vollständig auf den Monitoren (Monitor getrennt, Auflösung geändert), öffnet sich die normale Rechteckauswahl mit einem Hinweis; der neu gewählte Bereich wird dann gemerkt.</li>
   <li>Der Standard-Timer gilt wie bei jeder Aufnahme, so lassen sich vorher Menüs öffnen.</li>
+</ul>
+
+<h3 id="capture-fixed-size">Feste Aufnahmemaße</h3>
+<p>Für Dokumentation, Präsentationen und einheitliche Bildserien: Sie legen die Größe des Bereichs exakt fest, zum Beispiel 1280 × 720, und positionieren ihn nur noch. <span class="ui">Bereich mit fester Größe aufnehmen</span> (Standard <kbd>Strg+Umschalt+8</kbd>, im Tray-Menü, im Startfenster, in <span class="ui">Neu</span> im Editor oder mit <code>--capture fixed</code>) startet mit der zuletzt genutzten Größe (anfangs 1280 × 720). Der Rahmen hängt mit dem Zeiger als Mitte am Mauszeiger, ein Klick oder <kbd>Eingabe</kbd> nimmt auf.</p>
+<p>Dieselbe Leiste erscheint auch bei der normalen <span class="ui">Rechteck</span>-Aufnahme. Dort beginnt die Auswahl immer mit <span class="ui">Frei</span>; wählen Sie eine Größe, wird daraus ein Rahmen am Zeiger.</p>
+<ul>
+  <li><b>Leiste:</b> oben in der Mitte des Monitors mit dem Zeiger stehen <span class="ui">Frei</span>, die Favoriten (800×600, 1024×768, 1280×720, 1920×1080 vorbelegt) sowie die Felder <span class="ui">Breite</span> und <span class="ui">Höhe</span>. <span class="ui">Merken</span> legt die aktuelle Größe als Favorit an; ein Rechtsklick auf einen Favoriten entfernt ihn. Die Favoriten pflegen Sie auch unter <a href="#settings-capture">Einstellungen → Aufnahme</a>. Die Leiste erscheint nie im Bild und weicht nach unten aus, wenn der Rahmen sie überdeckt.</li>
+  <li><b>Pixel:</b> Die Maße sind physische Bildschirmpixel, unabhängig von der Skalierung. 1280 × 720 ergibt auch auf einem Monitor mit 150 % ein Bild mit genau 1280 × 720 Pixeln.</li>
+  <li><b>Tasten:</b> Pfeiltasten verschieben den Rahmen pixelweise (<kbd>Umschalt</kbd> = 10 Pixel), <kbd>Tab</kbd> springt in das Feld <span class="ui">Breite</span>, <kbd>Eingabe</kbd> im Feld übernimmt die Größe, <kbd>Esc</kbd> bricht ab.</li>
+  <li><b>Am Rand:</b> Der Rahmen wird an den Desktop geklemmt (verschoben, nie verkleinert). Eingaben sind auf die Größe des virtuellen Desktops begrenzt; ein Favorit, der nicht hineinpasst, ist gesperrt.</li>
+  <li><b>Mehrere Monitore:</b> Der Rahmen darf über Monitore reichen. Liegt ein Teil außerhalb aller Monitore (versetzte Anordnung), wird der Rahmen rot; die Aufnahme bleibt möglich, die Stelle ist im Bild schwarz.</li>
+  <li>Die Lupe ist in diesem Modus aus: Der Zeiger ist die Mitte des Rahmens und würde ihn verdecken.</li>
 </ul>
 
 <h3 id="capture-after">Was nach der Aufnahme passiert</h3>

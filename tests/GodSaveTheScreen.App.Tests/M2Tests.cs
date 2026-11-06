@@ -308,7 +308,7 @@ public sealed class StartViewModelTimerTests
     {
         var (vm, _) = Create();
 
-        vm.Modes.Select(m => m.Mode).Distinct().Count().ShouldBe(7);
+        vm.Modes.Select(m => m.Mode).Distinct().Count().ShouldBe(8);
     }
 }
 

@@ -151,6 +151,7 @@ public sealed class TrayService : IHostedService, INotificationService, IDisposa
         menu.Items.Add(Item(Strings.Mode_Text, () => Capture(CaptureMode.Text)));
         menu.Items.Add(Item(Strings.Mode_Scrolling, () => Capture(CaptureMode.Scrolling)));
         menu.Items.Add(Item(Strings.Mode_LastRegion, () => Capture(CaptureMode.LastRegion)));
+        menu.Items.Add(Item(Strings.Mode_FixedSize, () => Capture(CaptureMode.FixedSize)));
 
         var timer = new MenuItem { Header = Strings.Tray_WithTimer };
         menu.Items.Add(timer);

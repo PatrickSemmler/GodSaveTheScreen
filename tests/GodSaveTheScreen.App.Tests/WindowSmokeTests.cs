@@ -63,6 +63,7 @@ public sealed class WindowSmokeTests
         StartWindowSmoke();
         EditorWindowSmoke();
         ScrollCaptureSmoke();
+        SelectionOverlaySmoke();
         CaptureResultWindowsSmoke();
         LongDocumentSmoke();
         var dialog = new MessageDialog("Titel", "Nachricht", DialogKind.Warning, [new DialogButton("OK", 0, IsPrimary: true)]);
@@ -85,6 +86,42 @@ public sealed class WindowSmokeTests
                 navigation.Navigate(pageType).ShouldBeTrue(pageType.Name);
                 window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    /// <summary>Overlay der Bereichsauswahl mit Größenleiste: XAML lädt, die Leiste zeigt Frei und Favoriten, nicht passende sind gesperrt.</summary>
+    private static void SelectionOverlaySmoke()
+    {
+        var monitor = new GodSaveTheScreen.Capture.MonitorInfo(1, new GodSaveTheScreen.Core.Geometry.PixelRect(0, 0, 640, 400), new GodSaveTheScreen.Core.Geometry.PixelRect(0, 0, 640, 400), 96, 96, true, "M");
+        var snapshot = new GodSaveTheScreen.Capture.ScreenSnapshot(new GodSaveTheScreen.Core.Imaging.PixelBuffer(640, 400), 0, 0, [monitor]);
+        var options = new GodSaveTheScreen.App.Capture.SelectionOptions(FixedSize: new GodSaveTheScreen.Core.Geometry.SizeI(200, 100), ShowSizeBar: true)
+        {
+            Favorites = [new GodSaveTheScreen.Core.Geometry.SizeI(320, 200), new GodSaveTheScreen.Core.Geometry.SizeI(800, 600)],
+        };
+        var viewModel = new GodSaveTheScreen.App.Capture.SelectionOverlayViewModel(
+            new GodSaveTheScreen.App.Capture.SelectionState(snapshot.VirtualBounds), CaptureMode.Rectangle, null, options, [monitor.Bounds]);
+        var window = new GodSaveTheScreen.App.Capture.SelectionOverlayWindow(monitor, GodSaveTheScreen.Rendering.PixelBufferExtensions.ToBitmapSource(snapshot.Image), snapshot, viewModel);
+        window.Show();
+        try
+        {
+            viewModel.PointerMove(new GodSaveTheScreen.Core.Geometry.PointD(320, 200));
+            window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+
+            var bar = (GodSaveTheScreen.App.Capture.SelectionSizeBar)window.FindName("SizeBar");
+            bar.Visibility.ShouldBe(Visibility.Visible);
+            var choices = (System.Windows.Controls.WrapPanel)bar.FindName("Choices");
+            choices.Children.Count.ShouldBe(3);
+            choices.Children[1].IsEnabled.ShouldBeTrue();
+            choices.Children[2].IsEnabled.ShouldBeFalse(); // 800 × 600 passt nicht auf 640 × 400
+            ((System.Windows.Controls.TextBox)bar.FindName("WidthBox")).Text.ShouldBe("200");
+
+            viewModel.SetFixedSize(null);
+            window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            ((System.Windows.Controls.TextBox)bar.FindName("WidthBox")).Text.ShouldBeEmpty();
         }
         finally
         {

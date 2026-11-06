@@ -9,6 +9,7 @@ using GodSaveTheScreen.App.Capture;
 using GodSaveTheScreen.App.Resources;
 using GodSaveTheScreen.App.Services;
 using GodSaveTheScreen.Core.Capture;
+using GodSaveTheScreen.Core.Geometry;
 using GodSaveTheScreen.Core.Hotkeys;
 using GodSaveTheScreen.Core.Ocr;
 using GodSaveTheScreen.Core.Services;
@@ -145,7 +146,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         ];
 
         Hotkeys = new ObservableCollection<HotkeyEntryViewModel>(
-            new[] { CaptureMode.Rectangle, CaptureMode.Window, CaptureMode.Freeform, CaptureMode.FullScreen, CaptureMode.Text, CaptureMode.Scrolling, CaptureMode.LastRegion }
+            new[] { CaptureMode.Rectangle, CaptureMode.Window, CaptureMode.Freeform, CaptureMode.FullScreen, CaptureMode.Text, CaptureMode.Scrolling, CaptureMode.LastRegion, CaptureMode.FixedSize }
                 .Select(mode => new HotkeyEntryViewModel(mode, CaptureModeNames.Get(mode), settings.Current.GetHotkey(mode))));
         foreach (var entry in Hotkeys)
         {
@@ -259,6 +260,44 @@ public sealed partial class SettingsViewModel : ObservableObject
         get => _settings.Current.ScrollExtraWaitMs;
         set => Update(s => s with { ScrollExtraWaitMs = Math.Clamp(value, 0, 2000) });
     }
+
+    /// <summary>Favoriten für Aufnahmen mit fester Größe (Pixel).</summary>
+    public ObservableCollection<SizeI> FixedSizes => _fixedSizes ??= new ObservableCollection<SizeI>(FixedSizeList.Sanitize(_settings.Current.FixedSizes));
+
+    private ObservableCollection<SizeI>? _fixedSizes;
+
+    /// <summary>Eingabe für einen neuen Favoriten.</summary>
+    [ObservableProperty]
+    private int _newFixedWidth = 1280;
+
+    [ObservableProperty]
+    private int _newFixedHeight = 720;
+
+    [RelayCommand]
+    private void AddFixedSize()
+    {
+        var size = new SizeI(NewFixedWidth, NewFixedHeight);
+        if (!size.IsValid || size.Width > FixedSizeList.MaxEdge || size.Height > FixedSizeList.MaxEdge
+            || FixedSizes.Contains(size) || FixedSizes.Count >= FixedSizeList.MaxCount)
+        {
+            return;
+        }
+
+        FixedSizes.Add(size);
+        SaveFixedSizes();
+    }
+
+    [RelayCommand]
+    private void RemoveFixedSize(SizeI size)
+    {
+        if (FixedSizes.Remove(size))
+        {
+            SaveFixedSizes();
+        }
+    }
+
+    private void SaveFixedSizes() =>
+        Update(s => s with { FixedSizes = new FixedSizeList(FixedSizes) }, nameof(FixedSizes));
 
     public IReadOnlyList<Choice<int>> ScrollWaitChoices { get; } =
         new[] { 0, 100, 150, 300, 500, 1000, 2000 }

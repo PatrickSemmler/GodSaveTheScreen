@@ -84,6 +84,23 @@ internal sealed class PixelRectJsonConverter : JsonConverter<PixelRect>
     }
 }
 
+internal sealed class SizeIJsonConverter : JsonConverter<SizeI>
+{
+    public override SizeI Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        var v = GeometryJson.ReadNumbers(ref reader, 2, 2);
+        return new SizeI((int)v[0], (int)v[1]);
+    }
+
+    public override void Write(Utf8JsonWriter writer, SizeI value, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        writer.WriteNumberValue(value.Width);
+        writer.WriteNumberValue(value.Height);
+        writer.WriteEndArray();
+    }
+}
+
 internal sealed class StrokePointJsonConverter : JsonConverter<StrokePoint>
 {
     public override StrokePoint Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

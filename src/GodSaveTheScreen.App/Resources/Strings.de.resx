@@ -695,6 +695,22 @@ Tipp: In den Einstellungen können Sie die Taste Druck einem Aufnahmemodus zuwei
   <data name="Mode_LastRegion" xml:space="preserve"><value>Letzten Bereich erneut aufnehmen</value></data>
   <data name="Overlay_HintNoLastRegion" xml:space="preserve"><value>Noch kein Bereich aufgenommen – Bereich aufziehen · Esc zum Abbrechen</value></data>
   <data name="Overlay_HintLastRegionGone" xml:space="preserve"><value>Der letzte Bereich liegt nicht mehr vollständig auf dem Bildschirm – neuen Bereich aufziehen · Esc zum Abbrechen</value></data>
+  <data name="Mode_FixedSize" xml:space="preserve"><value>Bereich mit fester Größe aufnehmen</value></data>
+  <data name="Overlay_HintFixedSize" xml:space="preserve"><value>Rahmen verschieben · Klick oder Eingabe nimmt auf · Pfeiltasten verschieben um 1 px (Umschalt: 10 px) · Tab: Größe eingeben · Esc zum Abbrechen</value></data>
+  <data name="SizeBar_Free" xml:space="preserve"><value>Frei</value></data>
+  <data name="SizeBar_Width" xml:space="preserve"><value>Breite</value></data>
+  <data name="SizeBar_Height" xml:space="preserve"><value>Höhe</value></data>
+  <data name="SizeBar_Pixels" xml:space="preserve"><value>px</value></data>
+  <data name="SizeBar_Remember" xml:space="preserve"><value>☆ Merken</value></data>
+  <data name="SizeBar_RememberTip" xml:space="preserve"><value>Diese Größe als Favorit merken</value></data>
+  <data name="SizeBar_RemoveFavorite" xml:space="preserve"><value>Favorit entfernen</value></data>
+  <data name="SizeBar_TooLarge" xml:space="preserve"><value>Größer als der Bildschirmbereich</value></data>
+  <data name="SizeBar_Outside" xml:space="preserve"><value>Ein Teil des Bereichs liegt außerhalb aller Monitore – er bleibt im Bild schwarz</value></data>
+  <data name="SizeBar_Name" xml:space="preserve"><value>Aufnahmegröße</value></data>
+  <data name="Settings_FixedSizes" xml:space="preserve"><value>Favoriten für Aufnahmen mit fester Größe (Pixel)</value></data>
+  <data name="Settings_FixedSizeAdd" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="Settings_FixedSizeRemove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Settings_FixedSizeHint" xml:space="preserve"><value>Die Leiste bei der Bereichsauswahl bietet diese Größen an; dort lassen sie sich auch merken und entfernen.</value></data>
   <data name="Overlay_HintScroll" xml:space="preserve"><value>Fenster anklicken oder den Bereich aufziehen, der gescrollt werden soll · Esc zum Abbrechen</value></data>
   <data name="Scroll_Preparing" xml:space="preserve"><value>Scrollmethode wird geprüft …</value></data>
   <data name="Scroll_StatusAuto" xml:space="preserve"><value>Scrollt automatisch …</value></data>

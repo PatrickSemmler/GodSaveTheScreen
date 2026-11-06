@@ -59,6 +59,7 @@ public sealed partial class StartViewModel : ObservableObject
             new CaptureModeOption(Strings.Mode_Text, CaptureMode.Text, FullScreenScope.CurrentMonitor),
             new CaptureModeOption(Strings.Mode_Scrolling, CaptureMode.Scrolling, FullScreenScope.CurrentMonitor),
             new CaptureModeOption(Strings.Mode_LastRegion, CaptureMode.LastRegion, FullScreenScope.CurrentMonitor),
+            new CaptureModeOption(Strings.Mode_FixedSize, CaptureMode.FixedSize, FullScreenScope.CurrentMonitor),
         ];
         TimerOptions =
         [

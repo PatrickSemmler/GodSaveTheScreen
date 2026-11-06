@@ -93,6 +93,7 @@ public static class CommandLineParser
         "text" => CaptureMode.Text,
         "scroll" => CaptureMode.Scrolling,
         "last" => CaptureMode.LastRegion,
+        "fixed" => CaptureMode.FixedSize,
         _ => null,
     };
 }

@@ -695,6 +695,22 @@ Tip: You can assign the Print Screen key to a capture mode in the settings. On W
   <data name="Mode_LastRegion" xml:space="preserve"><value>Capture last area again</value></data>
   <data name="Overlay_HintNoLastRegion" xml:space="preserve"><value>No area captured yet – drag the area to capture · Esc to cancel</value></data>
   <data name="Overlay_HintLastRegionGone" xml:space="preserve"><value>The last area is no longer fully on screen – drag a new area · Esc to cancel</value></data>
+  <data name="Mode_FixedSize" xml:space="preserve"><value>Capture fixed-size area</value></data>
+  <data name="Overlay_HintFixedSize" xml:space="preserve"><value>Move the frame · click or Enter to capture · arrow keys move by 1 px (Shift: 10 px) · Tab: enter a size · Esc to cancel</value></data>
+  <data name="SizeBar_Free" xml:space="preserve"><value>Free</value></data>
+  <data name="SizeBar_Width" xml:space="preserve"><value>Width</value></data>
+  <data name="SizeBar_Height" xml:space="preserve"><value>Height</value></data>
+  <data name="SizeBar_Pixels" xml:space="preserve"><value>px</value></data>
+  <data name="SizeBar_Remember" xml:space="preserve"><value>☆ Save</value></data>
+  <data name="SizeBar_RememberTip" xml:space="preserve"><value>Save this size as a favorite</value></data>
+  <data name="SizeBar_RemoveFavorite" xml:space="preserve"><value>Remove favorite</value></data>
+  <data name="SizeBar_TooLarge" xml:space="preserve"><value>Larger than the screen area</value></data>
+  <data name="SizeBar_Outside" xml:space="preserve"><value>Part of the area is outside all monitors – it stays black in the image</value></data>
+  <data name="SizeBar_Name" xml:space="preserve"><value>Capture size</value></data>
+  <data name="Settings_FixedSizes" xml:space="preserve"><value>Favorite sizes for fixed-size capture (pixels)</value></data>
+  <data name="Settings_FixedSizeAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="Settings_FixedSizeRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Settings_FixedSizeHint" xml:space="preserve"><value>The capture bar offers these sizes; you can also save or remove them there.</value></data>
   <data name="Overlay_HintScroll" xml:space="preserve"><value>Click a window or drag the area to scroll · Esc to cancel</value></data>
   <data name="Scroll_Preparing" xml:space="preserve"><value>Checking how to scroll…</value></data>
   <data name="Scroll_StatusAuto" xml:space="preserve"><value>Scrolling automatically…</value></data>

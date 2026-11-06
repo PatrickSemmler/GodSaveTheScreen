@@ -110,6 +110,7 @@
   <tr><td><b>Capture text</b></td><td><kbd>Ctrl+Shift+5</kbd></td><td>Drag an area; the text in it is recognized and shown in the result window (see <a href="#ocr">Recognizing text</a>). The editor does not open.</td></tr>
   <tr><td><b>Scrolling capture</b></td><td><kbd>Ctrl+Shift+6</kbd></td><td>Click a window or drag an area; long content is scrolled and joined into one image (see <a href="#capture-scroll">Scrolling capture</a>).</td></tr>
   <tr><td><b>Capture last area again</b></td><td><kbd>Ctrl+Shift+7</kbd></td><td>Captures the same screen area once more, without a new selection (see <a href="#capture-last-region">Capture the last area again</a>).</td></tr>
+  <tr><td><b>Capture fixed-size area</b></td><td><kbd>Ctrl+Shift+8</kbd></td><td>A frame with exactly the pixel size you set hangs at the pointer; a click captures (see <a href="#capture-fixed-size">Fixed capture size</a>).</td></tr>
 </table></div>
 
 <h3 id="capture-overlay">Selecting the area</h3>
@@ -181,6 +182,18 @@
   <li>The area is kept <b>across restarts</b>. Only coordinates are stored, never image content.</li>
   <li>If there is no area yet or it is no longer fully on the monitors (monitor unplugged, resolution changed), the normal rectangle selection opens with a note; the newly chosen area is then remembered.</li>
   <li>The default timer applies as for any capture, so you can open menus first.</li>
+</ul>
+
+<h3 id="capture-fixed-size">Fixed capture size</h3>
+<p>For documentation, presentations and consistent image series: you set the size of the area exactly, for example 1280 × 720, and only position it. <span class="ui">Capture fixed-size area</span> (default <kbd>Ctrl+Shift+8</kbd>, in the tray menu, in the start window, in <span class="ui">New</span> in the editor or with <code>--capture fixed</code>) starts with the size you used last (1280 × 720 at first). The frame hangs at the mouse pointer with the pointer as its centre; a click or <kbd>Enter</kbd> captures.</p>
+<p>The same bar also appears in the normal <span class="ui">Rectangle</span> capture. There the selection always starts as <span class="ui">Free</span>; pick a size and it becomes a frame at the pointer.</p>
+<ul>
+  <li><b>Bar:</b> at the top centre of the monitor with the pointer you find <span class="ui">Free</span>, the favorites (800×600, 1024×768, 1280×720, 1920×1080 preset) and the <span class="ui">Width</span> and <span class="ui">Height</span> fields. <span class="ui">Save</span> adds the current size as a favorite; right-click a favorite to remove it. You can also manage favorites under <a href="#settings-capture">Settings → Capture</a>. The bar never appears in the image and moves down when the frame covers it.</li>
+  <li><b>Pixels:</b> The size is in physical screen pixels, independent of scaling. 1280 × 720 gives an image of exactly 1280 × 720 pixels, even on a 150 % monitor.</li>
+  <li><b>Keys:</b> the arrow keys move the frame pixel by pixel (<kbd>Shift</kbd> = 10 pixels), <kbd>Tab</kbd> jumps to the <span class="ui">Width</span> field, <kbd>Enter</kbd> in a field applies the size, <kbd>Esc</kbd> cancels.</li>
+  <li><b>At the edge:</b> The frame is clamped to the desktop (moved, never shrunk). Input is limited to the size of the virtual desktop; a favorite that does not fit is disabled.</li>
+  <li><b>Several monitors:</b> The frame may span monitors. If part of it lies outside all monitors (offset arrangement), the frame turns red; capturing still works and that part is black in the image.</li>
+  <li>The magnifier is off in this mode: the pointer is the centre of the frame and the magnifier would cover it.</li>
 </ul>
 
 <h3 id="capture-after">What happens after a capture</h3>

@@ -15,4 +15,7 @@ public enum CaptureMode
 
     /// <summary>Letzten Bereich erneut aufnehmen (feste Bildschirmposition); steht am Ende, damit gespeicherte Werte gültig bleiben.</summary>
     LastRegion,
+
+    /// <summary>Bereich mit fester Pixelgröße, der nur noch positioniert wird; steht am Ende, damit gespeicherte Werte gültig bleiben.</summary>
+    FixedSize,
 }

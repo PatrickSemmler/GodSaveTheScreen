@@ -1,0 +1,75 @@
+<UserControl x:Class="GodSaveTheScreen.App.Capture.SelectionSizeBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:GodSaveTheScreen.App.Localization"
+             AutomationProperties.Name="{l:Loc SizeBar_Name}"
+             Cursor="Arrow"
+             Focusable="False">
+  <Border Background="#E6000000" BorderBrush="#66FFFFFF" BorderThickness="1" CornerRadius="6" Padding="8,6">
+    <Border.Resources>
+      <Style TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Background" Value="#33FFFFFF" />
+        <Setter Property="BorderBrush" Value="#66FFFFFF" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ToggleButton">
+              <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Chrome" Property="Background" Value="#FF0B5CAD" />
+                  <Setter TargetName="Chrome" Property="BorderBrush" Value="White" />
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Chrome" Property="BorderBrush" Value="White" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style TargetType="TextBlock">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="12" />
+      </Style>
+      <Style TargetType="TextBox">
+        <Setter Property="Width" Value="64" />
+        <Setter Property="Margin" Value="6,0" />
+        <Setter Property="Padding" Value="3,2" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MaxLength" Value="5" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="InputMethod.IsInputMethodEnabled" Value="False" />
+      </Style>
+    </Border.Resources>
+    <StackPanel>
+      <WrapPanel x:Name="Choices" Margin="0,0,0,6">
+        <ToggleButton x:Name="FreeButton" Content="{l:Loc SizeBar_Free}" Click="OnFreeClick" />
+      </WrapPanel>
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="{l:Loc SizeBar_Width}" />
+        <TextBox x:Name="WidthBox" AutomationProperties.Name="{l:Loc SizeBar_Width}"
+                 PreviewTextInput="OnBoxPreviewTextInput" PreviewKeyDown="OnBoxKeyDown" LostKeyboardFocus="OnBoxLostFocus"
+                 DataObject.Pasting="OnBoxPasting" />
+        <TextBlock Text="×" />
+        <TextBlock Text="{l:Loc SizeBar_Height}" Margin="6,0,0,0" />
+        <TextBox x:Name="HeightBox" AutomationProperties.Name="{l:Loc SizeBar_Height}"
+                 PreviewTextInput="OnBoxPreviewTextInput" PreviewKeyDown="OnBoxKeyDown" LostKeyboardFocus="OnBoxLostFocus"
+                 DataObject.Pasting="OnBoxPasting" />
+        <TextBlock Text="{l:Loc SizeBar_Pixels}" Margin="0,0,10,0" />
+        <ToggleButton x:Name="RememberButton" Content="{l:Loc SizeBar_Remember}" ToolTip="{l:Loc SizeBar_RememberTip}" Margin="0" Click="OnRememberClick" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

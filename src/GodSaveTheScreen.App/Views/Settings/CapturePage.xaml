@@ -27,6 +27,26 @@
                 AutomationProperties.Name="{l:Loc Settings_ScrollWait}" />
       <CheckBox Content="{l:Loc Settings_ScrollToStart}" IsChecked="{Binding ScrollCaptureToStart}" Margin="0,8,0,0" />
       <TextBlock Text="{l:Loc Settings_ScrollHint}" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,16" />
+      <TextBlock Style="{StaticResource Label}" Text="{l:Loc Settings_FixedSizes}" />
+      <ItemsControl ItemsSource="{Binding FixedSizes}" AutomationProperties.Name="{l:Loc Settings_FixedSizes}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <DockPanel Margin="0,0,0,4" MaxWidth="260" HorizontalAlignment="Left" LastChildFill="False">
+              <TextBlock Text="{Binding}" VerticalAlignment="Center" MinWidth="120" DockPanel.Dock="Left" />
+              <Button Content="{l:Loc Settings_FixedSizeRemove}" DockPanel.Dock="Right" Padding="8,2"
+                      Command="{Binding DataContext.RemoveFixedSizeCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                      CommandParameter="{Binding}" />
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+        <TextBox Text="{Binding NewFixedWidth, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="{l:Loc SizeBar_Width}" />
+        <TextBlock Text="×" VerticalAlignment="Center" Margin="6,0" />
+        <TextBox Text="{Binding NewFixedHeight, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="{l:Loc SizeBar_Height}" />
+        <Button Content="{l:Loc Settings_FixedSizeAdd}" Command="{Binding AddFixedSizeCommand}" Margin="8,0,0,0" Padding="10,3" />
+      </StackPanel>
+      <TextBlock Text="{l:Loc Settings_FixedSizeHint}" TextWrapping="Wrap" Opacity="0.7" Margin="0,4,0,16" />
       <CheckBox Content="{l:Loc Settings_CaptureCursor}" IsChecked="{Binding CaptureCursor}" />
       <CheckBox Content="{l:Loc Settings_RoundedCorners}" IsChecked="{Binding RoundedCornersTransparent}" />
       <CheckBox Content="{l:Loc Settings_FreeformAA}" IsChecked="{Binding FreeformAntiAlias}" />
