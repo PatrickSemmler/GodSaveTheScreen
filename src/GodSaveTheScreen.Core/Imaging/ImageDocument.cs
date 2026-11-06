@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GodSaveTheScreen.Core.Annotations;
@@ -47,10 +48,67 @@ public sealed partial class ImageDocument : ObservableObject
     /// </summary>
     public void MarkSaved(int revision) => Undo.MarkSaved(revision);
 
-    public PixelBuffer BaseImage { get; }
+    /// <summary>
+    /// Basisbild. Es ändert sich nur durch <see cref="ReplaceBase"/> (Schnitte, über <c>CutAction</c>/<c>UncutAction</c>); wer es
+    /// zwischenspeichert, muss auf <see cref="BaseImageChanged"/> reagieren.
+    /// </summary>
+    public PixelBuffer BaseImage { get; private set; }
 
     /// <summary>Nicht-destruktiv entfernte Bereiche des Basisbilds; Änderungen über <c>MaskEditAction</c>.</summary>
-    public AlphaMask Mask { get; }
+    public AlphaMask Mask { get; private set; }
+
+    /// <summary>Bild vor dem ersten Schnitt; <c>null</c>, solange es keine Schnitte gibt.</summary>
+    public PixelBuffer? OriginalImage { get; private set; }
+
+    /// <summary>Stapel der Schnitte, der älteste zuerst; jeder liegt in den Koordinaten des Bildes vor ihm.</summary>
+    public ImmutableArray<CutOperation> Cuts { get; private set; } = [];
+
+    /// <summary>Basisbild, Maske und Schnittstapel wurden ersetzt (Schnitt oder Rücknahme).</summary>
+    public event EventHandler<BaseImageChangedEventArgs>? BaseImageChanged;
+
+    /// <summary>
+    /// Ersetzt Basisbild, Maske und Schnittstapel (nur für <c>CutAction</c>/<c>UncutAction</c>). Zwischenspeicher für das maskierte und
+    /// das graue Bild werden verworfen, denn eine neue Maske beginnt mit eigener <see cref="AlphaMask.Version"/>.
+    /// </summary>
+    public void ReplaceBase(PixelBuffer image, AlphaMask mask, ImmutableArray<CutOperation> cuts, PixelBuffer? original)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentNullException.ThrowIfNull(mask);
+        if (mask.Width != image.Width || mask.Height != image.Height)
+        {
+            throw new ArgumentException("Maske und Bild haben unterschiedliche Größen.", nameof(mask));
+        }
+
+        var oldImage = BaseImage;
+        var oldMask = Mask;
+        BaseImage = image;
+        Mask = mask;
+        Cuts = cuts.IsDefault ? [] : cuts;
+        OriginalImage = Cuts.IsEmpty ? null : original ?? OriginalImage;
+        _maskedImage = null;
+        _maskedVersion = -1;
+        _grayImage = null;
+        _grayVersion = -1;
+        OnPropertyChanged(nameof(BaseImage));
+        OnPropertyChanged(nameof(Mask));
+        OnPropertyChanged(nameof(Cuts));
+        UpdateCanvasBounds();
+        OnPropertyChanged(nameof(EffectiveBounds));
+        OnPropertyChanged(nameof(OutputBounds));
+        BaseImageChanged?.Invoke(this, new BaseImageChangedEventArgs(oldImage, oldMask));
+    }
+
+    /// <summary>
+    /// Hängt beim Laden eines Projekts das Original und den Schnittstapel an, ohne das Bild zu ändern (das Basisbild ist bereits das
+    /// geschnittene). Kein Undo-Schritt.
+    /// </summary>
+    public void RestoreCuts(PixelBuffer original, ImmutableArray<CutOperation> cuts)
+    {
+        ArgumentNullException.ThrowIfNull(original);
+        OriginalImage = cuts.IsDefaultOrEmpty ? null : original;
+        Cuts = cuts.IsDefault ? [] : cuts;
+        OnPropertyChanged(nameof(Cuts));
+    }
 
     private PixelBuffer? _maskedImage;
     private int _maskedVersion = -1;
@@ -217,6 +275,14 @@ public sealed partial class ImageDocument : ObservableObject
             Undo.InvalidateSavePoint();
         }
     }
+}
+
+/// <summary>Das Basisbild wurde ersetzt; enthält die vorherigen Instanzen von Bild und Maske.</summary>
+public sealed class BaseImageChangedEventArgs(PixelBuffer oldImage, AlphaMask oldMask) : EventArgs
+{
+    public PixelBuffer OldImage { get; } = oldImage;
+
+    public AlphaMask OldMask { get; } = oldMask;
 }
 
 /// <summary>Herkunft einer Aufnahme (wird im Projekt gespeichert).</summary>

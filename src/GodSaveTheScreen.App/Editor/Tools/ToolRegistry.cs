@@ -110,6 +110,7 @@ public sealed class ToolRegistry
         new CalloutTool(context),
         new ImageTool(context),
         new FrameTool(context),
+        new CutTool(context),
         new CropTool(context),
         new PipetteTool(context),
     ]);

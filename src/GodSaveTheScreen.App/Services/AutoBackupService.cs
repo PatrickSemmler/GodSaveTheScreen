@@ -147,7 +147,13 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
             }
 
             state.Changed = false;
-            state.BasePng ??= await Task.Run(() => _projects.EncodeBase(document));
+            // Das Basisbild ändert sich nur durch einen Schnitt (neue Instanz): dann muss es neu kodiert werden.
+            if (state.BasePng is null || !ReferenceEquals(state.BaseImage, document.BaseImage))
+            {
+                var image = document.BaseImage;
+                state.BasePng = await Task.Run(() => _projects.EncodeBase(document));
+                state.BaseImage = image;
+            }
             var content = _projects.Snapshot(document, state.BasePng);
             await _projects.WriteAsync(content, BackupPath(document));
             state.HasBackup = true;
@@ -235,6 +241,7 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         state.Closed = true;
         state.Detach?.Invoke();
         state.BasePng = null;
+        state.BaseImage = null;
         _ = DeleteBackupAsync(document, state);
     }
 
@@ -395,6 +402,9 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         public bool HasBackup { get; set; }
 
         public byte[]? BasePng { get; set; }
+
+        /// <summary>Das Basisbild, zu dem <see cref="BasePng"/> gehört.</summary>
+        public Core.Imaging.PixelBuffer? BaseImage { get; set; }
 
         public SemaphoreSlim Gate { get; } = new(1, 1);
 

@@ -570,6 +570,66 @@
             <Button Content="{l:Loc Mask_Reset}" Command="{Binding ResetMaskCommand}" HorizontalAlignment="Stretch" Margin="0,6,0,0" />
           </StackPanel>
 
+          <!-- Streifen ausschneiden (Werkzeug „Ausschneiden“) -->
+          <StackPanel DataContext="{Binding CutProperties}" Visibility="{Binding IsApplicable, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{l:Loc Cut_Hint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
+
+            <controls:PanelSection Header="{l:Loc Cut_SectionStrip}" SectionKey="CutStrip">
+              <StackPanel>
+                <TextBlock Text="{l:Loc Cut_Direction}" Style="{StaticResource FieldLabel}" />
+                <ComboBox ItemsSource="{Binding AxisChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                          SelectedValue="{Binding Axis, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{l:Loc Cut_Direction}" />
+                <TextBlock Text="{Binding StripText}" Style="{StaticResource FieldLabel}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" Opacity="0.75" Margin="0,2,0,0" />
+                <TextBlock Text="{Binding Problem}" TextWrapping="Wrap" Foreground="#F5A623" Margin="0,4,0,0"
+                           Visibility="{Binding HasProblem, Converter={StaticResource BoolToVisibility}}" />
+                <Button Content="{l:Loc Cut_Apply}" Command="{Binding ApplyCommand}" HorizontalAlignment="Stretch" Margin="0,12,0,0" />
+                <Button Content="{l:Loc Cut_Discard}" Command="{Binding ClearStripCommand}" HorizontalAlignment="Stretch" Margin="0,6,0,0" />
+              </StackPanel>
+            </controls:PanelSection>
+
+            <controls:PanelSection Header="{l:Loc Cut_SectionEdge}" SectionKey="CutEdge">
+              <StackPanel>
+                <TextBlock Text="{l:Loc Cut_Edge}" Style="{StaticResource FieldLabel}" />
+                <ComboBox ItemsSource="{Binding EdgeChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                          SelectedValue="{Binding Edge, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{l:Loc Cut_Edge}" />
+                <Grid Visibility="{Binding ShowTooth, Converter={StaticResource BoolToVisibility}}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel>
+                    <TextBlock Text="{l:Loc Cut_ToothWidth}" Style="{StaticResource FieldLabel}" />
+                    <controls:SpinBox Minimum="2" Maximum="512" SmallChange="1" LargeChange="10" Unit="px"
+                                      Value="{Binding ToothWidth}" AutomationProperties.Name="{l:Loc Cut_ToothWidth}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Text="{l:Loc Cut_ToothHeight}" Style="{StaticResource FieldLabel}" />
+                    <controls:SpinBox Minimum="0" Maximum="512" SmallChange="1" LargeChange="10" Unit="px"
+                                      Value="{Binding ToothHeight}" AutomationProperties.Name="{l:Loc Cut_ToothHeight}" />
+                  </StackPanel>
+                </Grid>
+                <Button Content="{l:Loc Cut_Reroll}" Command="{Binding RerollCommand}" HorizontalAlignment="Stretch" Margin="0,8,0,0"
+                        Visibility="{Binding ShowReroll, Converter={StaticResource BoolToVisibility}}" />
+                <TextBlock Text="{l:Loc Cut_Gap}" Style="{StaticResource FieldLabel}" />
+                <controls:SpinBox Minimum="0" Maximum="512" SmallChange="1" LargeChange="10" Unit="px"
+                                  Value="{Binding Gap}" AutomationProperties.Name="{l:Loc Cut_Gap}" />
+              </StackPanel>
+            </controls:PanelSection>
+
+            <controls:PanelSection Header="{l:Loc Cut_SectionCuts}" SectionKey="CutHistory">
+              <StackPanel>
+                <TextBlock Text="{Binding CutsText}" TextWrapping="Wrap" />
+                <TextBlock Text="{l:Loc Cut_OriginalHint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,4,0,0" />
+                <Button Content="{l:Loc Cut_UncutLast}" Command="{Binding UncutLastCommand}" HorizontalAlignment="Stretch" Margin="0,8,0,0" />
+                <Button Content="{l:Loc Cut_UncutAll}" Command="{Binding UncutAllCommand}" HorizontalAlignment="Stretch" Margin="0,6,0,0" />
+              </StackPanel>
+            </controls:PanelSection>
+          </StackPanel>
+
           <!-- Emoji -->
           <StackPanel DataContext="{Binding EmojiProperties}" Visibility="{Binding IsApplicable, Converter={StaticResource BoolToVisibility}}">
             <controls:EmojiPicker Margin="0,0,0,8"

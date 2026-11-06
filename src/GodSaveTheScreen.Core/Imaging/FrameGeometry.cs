@@ -47,31 +47,54 @@ public static class FrameGeometry
             }
 
             var direction = new VectorD((to.X - from.X) / length, (to.Y - from.Y) / length);
-            var step = 0;
-            var position = 0.0;
-            while (true)
+            foreach (var (position, depth) in TornProfile(length, height, width, seed, side))
             {
-                position += width * (0.5 + Noise(seed, side, step, 0));
-                if (position >= length - (width * 0.25))
-                {
-                    break;
-                }
-
-                // Zacken wechseln zwischen tief und flach, damit die Kante gezahnt statt wellig wirkt.
-                var depth = height * (0.15 + (0.85 * Noise(seed, side, step, 1)));
-                if (step % 2 == 1)
-                {
-                    depth *= 0.35;
-                }
-
                 points.Add(new PointD(
                     from.X + (direction.X * position) + (inward[side].X * depth),
                     from.Y + (direction.Y * position) + (inward[side].Y * depth)));
-                step++;
             }
         }
 
         return points;
+    }
+
+    /// <summary>
+    /// Zufallsprofil einer ausgefransten Kante der Länge <paramref name="length"/>: Stützpunkte (Position entlang der Kante, Tiefe
+    /// 0 bis <paramref name="height"/>) ohne Anfang und Ende (dort ist die Tiefe 0). Allein durch die Eingaben bestimmt; gemeinsame
+    /// Grundlage der Risskante des Rahmens und des Ausschneidens.
+    /// </summary>
+    public static IReadOnlyList<(double Position, double Depth)> TornProfile(double length, double height, double width, int seed, int side)
+    {
+        var profile = new List<(double Position, double Depth)>();
+        height = Math.Max(0, height);
+        width = Math.Max(1, width);
+        if (height <= 0 || length <= width)
+        {
+            return profile;
+        }
+
+        var step = 0;
+        var position = 0.0;
+        while (true)
+        {
+            position += width * (0.5 + Noise(seed, side, step, 0));
+            if (position >= length - (width * 0.25))
+            {
+                break;
+            }
+
+            // Zacken wechseln zwischen tief und flach, damit die Kante gezahnt statt wellig wirkt.
+            var depth = height * (0.15 + (0.85 * Noise(seed, side, step, 1)));
+            if (step % 2 == 1)
+            {
+                depth *= 0.35;
+            }
+
+            profile.Add((position, depth));
+            step++;
+        }
+
+        return profile;
     }
 
     /// <summary>Eckenradius, höchstens die halbe kürzere Seite.</summary>

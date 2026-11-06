@@ -78,6 +78,7 @@ public sealed class AnnotationLayer : Canvas
         _context = context with { EmojiMaxPixels = MaxDisplayEmojiPixels };
         document.Annotations.CollectionChanged += OnCollectionChanged;
         document.PropertyChanged += OnDocumentChanged;
+        document.BaseImageChanged += OnBaseImageChanged;
         Rebuild();
     }
 
@@ -133,6 +134,7 @@ public sealed class AnnotationLayer : Canvas
         {
             _document.Annotations.CollectionChanged -= OnCollectionChanged;
             _document.PropertyChanged -= OnDocumentChanged;
+            _document.BaseImageChanged -= OnBaseImageChanged;
         }
 
         ClearChildren();
@@ -140,6 +142,9 @@ public sealed class AnnotationLayer : Canvas
     }
 
     private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Rebuild();
+
+    /// <summary>Nach einem Schnitt haben die Elemente die Größe des neuen Basisbilds.</summary>
+    private void OnBaseImageChanged(object? sender, BaseImageChangedEventArgs e) => Rebuild();
 
     private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
     {

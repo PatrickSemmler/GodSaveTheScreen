@@ -129,6 +129,7 @@ public partial class EditorCanvas : UserControl
         BaseImage.Source = _display;
         document.Mask.Changed += OnMaskChanged;
         document.Undo.Changed += OnUndoChanged;
+        document.BaseImageChanged += OnBaseImageChanged;
     }
 
     private void DetachDocument()
@@ -140,11 +141,43 @@ public partial class EditorCanvas : UserControl
 
         _document.Mask.Changed -= OnMaskChanged;
         _document.Undo.Changed -= OnUndoChanged;
+        _document.BaseImageChanged -= OnBaseImageChanged;
         _document = null;
         _display = null;
     }
 
     private void OnMaskChanged(object? sender, PixelRect region) => UpdateDisplay(region);
+
+    /// <summary>
+    /// Das Basisbild wurde ersetzt (Schnitt oder dessen Rücknahme): Anzeige, Fläche, Maske-Abo und die Bilder für Unschärfe und Lupe
+    /// stellen sich auf das neue Bild ein. Der Bildausschnitt folgt über <c>ViewRect</c> (Größe des Ergebnisbilds).
+    /// </summary>
+    private void OnBaseImageChanged(object? sender, BaseImageChangedEventArgs e)
+    {
+        if (_document is null)
+        {
+            return;
+        }
+
+        e.OldMask.Changed -= OnMaskChanged;
+        _document.Mask.Changed += OnMaskChanged;
+        Surface.Width = _document.BaseImage.Width;
+        Surface.Height = _document.BaseImage.Height;
+        _display = new WriteableBitmap(_document.BaseImage.Width, _document.BaseImage.Height, 96, 96, PixelFormats.Bgra32, null);
+        UpdateDisplay(_document.Mask.Bounds);
+        BaseImage.Source = _display;
+
+        var effective = _document.EffectiveImage;
+        _contextMaskVersion = _document.Mask.Version;
+        _contextGray = _document.Frame?.Grayscale == true;
+        var source = effective.ToBitmapSource();
+        Annotations.SetBaseImage(source, effective);
+        Interaction.RenderContext = Interaction.RenderContext with { BaseImage = source, BasePixels = effective };
+        EffectCache.Shared.RemoveImage(BaseImageIdentity.Get(e.OldImage));
+
+        ApplyViewRectKeepingImage();
+        ScheduleShadowUpdate();
+    }
 
     private void UpdateDisplay(PixelRect region)
     {

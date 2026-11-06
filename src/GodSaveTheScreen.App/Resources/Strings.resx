@@ -711,6 +711,39 @@ Tip: You can assign the Print Screen key to a capture mode in the settings. On W
   <data name="Settings_FixedSizeAdd" xml:space="preserve"><value>Add</value></data>
   <data name="Settings_FixedSizeRemove" xml:space="preserve"><value>Remove</value></data>
   <data name="Settings_FixedSizeHint" xml:space="preserve"><value>The capture bar offers these sizes; you can also save or remove them there.</value></data>
+  <data name="Tool_Cut" xml:space="preserve"><value>Cut out strip</value></data>
+  <data name="Cut_Hint" xml:space="preserve"><value>Drag a strip across the image, adjust its edges, then press Enter or “Cut out”. The ends move together. Esc discards the strip.</value></data>
+  <data name="Cut_SectionStrip" xml:space="preserve"><value>Strip</value></data>
+  <data name="Cut_SectionEdge" xml:space="preserve"><value>Edge</value></data>
+  <data name="Cut_SectionCuts" xml:space="preserve"><value>Cuts</value></data>
+  <data name="Cut_Direction" xml:space="preserve"><value>Direction</value></data>
+  <data name="Cut_Horizontal" xml:space="preserve"><value>Horizontal strip (remove rows)</value></data>
+  <data name="Cut_Vertical" xml:space="preserve"><value>Vertical strip (remove columns)</value></data>
+  <data name="Cut_Edge" xml:space="preserve"><value>Edge shape</value></data>
+  <data name="Cut_EdgeStraight" xml:space="preserve"><value>Straight</value></data>
+  <data name="Cut_EdgeTorn" xml:space="preserve"><value>Torn</value></data>
+  <data name="Cut_EdgeSawtooth" xml:space="preserve"><value>Sawtooth</value></data>
+  <data name="Cut_EdgeWave" xml:space="preserve"><value>Wave</value></data>
+  <data name="Cut_ToothWidth" xml:space="preserve"><value>Tooth width</value></data>
+  <data name="Cut_ToothHeight" xml:space="preserve"><value>Depth</value></data>
+  <data name="Cut_Gap" xml:space="preserve"><value>Gap (transparent)</value></data>
+  <data name="Cut_Reroll" xml:space="preserve"><value>Reroll pattern</value></data>
+  <data name="Cut_Apply" xml:space="preserve"><value>Cut out</value></data>
+  <data name="Cut_Discard" xml:space="preserve"><value>Discard strip</value></data>
+  <data name="Cut_UncutLast" xml:space="preserve"><value>Undo last cut</value></data>
+  <data name="Cut_UncutAll" xml:space="preserve"><value>Remove all cuts</value></data>
+  <data name="Cut_OriginalHint" xml:space="preserve"><value>The original stays in the project file (.gsts), so cuts can be removed later. Exports contain only the cut image.</value></data>
+  <data name="Cut_StripFormat" xml:space="preserve"><value>Strip: {0} – {1} ({2} px)</value></data>
+  <data name="Cut_NoStrip" xml:space="preserve"><value>No strip yet – drag one across the image.</value></data>
+  <data name="Cut_NewSizeFormat" xml:space="preserve"><value>New size: {0} × {1} px</value></data>
+  <data name="Cut_CountFormat" xml:space="preserve"><value>Cuts in this image: {0}</value></data>
+  <data name="Cut_ProblemTooSmall" xml:space="preserve"><value>The image would become too small.</value></data>
+  <data name="Cut_ProblemOutside" xml:space="preserve"><value>The strip is not inside the image.</value></data>
+  <data name="Cut_ProblemCrop" xml:space="preserve"><value>The crop lies entirely inside the strip.</value></data>
+  <data name="Cut_UndoCut" xml:space="preserve"><value>Cut out strip</value></data>
+  <data name="Cut_UndoUncut" xml:space="preserve"><value>Undo cut</value></data>
+  <data name="Cut_UndoUncutAll" xml:space="preserve"><value>Remove all cuts</value></data>
+  <data name="Cut_ObjectsMovedToEdge" xml:space="preserve"><value>{0} object(s) moved to the cut edge</value></data>
   <data name="Overlay_HintScroll" xml:space="preserve"><value>Click a window or drag the area to scroll · Esc to cancel</value></data>
   <data name="Scroll_Preparing" xml:space="preserve"><value>Checking how to scroll…</value></data>
   <data name="Scroll_StatusAuto" xml:space="preserve"><value>Scrolling automatically…</value></data>

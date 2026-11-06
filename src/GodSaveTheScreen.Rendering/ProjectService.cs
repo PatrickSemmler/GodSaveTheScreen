@@ -34,7 +34,15 @@ public sealed class ProjectService : IProjectService
 
         // Rendern und Kopieren der Objekte braucht den UI-Thread; Kodieren und Schreiben laufen im Hintergrund.
         var preview = BuildPreview(document);
-        var basePng = await Task.Run(() => EncodeBase(document), cancellationToken);
+        // Schneidet der Benutzer während des Kodierens, passt das Ergebnis nicht mehr zum Dokument: dann noch einmal.
+        byte[] basePng;
+        PixelBuffer encoded;
+        do
+        {
+            encoded = document.BaseImage;
+            basePng = await Task.Run(() => EncodeBaseImage(document, encoded), cancellationToken);
+        }
+        while (!ReferenceEquals(encoded, document.BaseImage));
         var content = Snapshot(document, basePng) with { PreviewPng = preview };
         await WriteAsync(content, path, cancellationToken);
     }
@@ -43,6 +51,12 @@ public sealed class ProjectService : IProjectService
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(basePng);
+        if (ProjectSerializer.ReadPngSize(basePng) is not { } pngSize || pngSize.Width != document.BaseImage.Width || pngSize.Height != document.BaseImage.Height)
+        {
+            // Das Basisbild hat sich seit dem Kodieren geändert (Schnitt): ein Zwischenstand wäre inkonsistent.
+            throw new InvalidOperationException("Das Basisbild hat sich seit dem Kodieren geändert.");
+        }
+
         return new ProjectContent
         {
             AppVersion = AppVersion,
@@ -59,11 +73,31 @@ public sealed class ProjectService : IProjectService
             Annotations = [.. document.Annotations.Select(a => a.Snapshot())],
             BasePng = basePng,
             Mask = document.Mask.IsOpaque ? null : (byte[])document.Mask.Values.Clone(),
+            OriginalPng = EncodeOriginal(document),
+            Cuts = document.Cuts.IsDefaultOrEmpty ? [] : [.. document.Cuts],
         };
     }
 
-    public byte[] EncodeBase(ImageDocument document) =>
-        _codec.Encode(document.BaseImage, document.DpiX, document.DpiY, new ImageSaveOptions(ImageFormatSetting.Png));
+    public byte[] EncodeBase(ImageDocument document) => EncodeBaseImage(document, document.BaseImage);
+
+    private byte[] EncodeBaseImage(ImageDocument document, PixelBuffer image)
+    {
+        // Das Original eines Schnitts ist unveränderlich; es wird je Instanz einmal kodiert und für Sicherungen wiederverwendet.
+        EncodeOriginal(document);
+        return _codec.Encode(image, document.DpiX, document.DpiY, new ImageSaveOptions(ImageFormatSetting.Png));
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PixelBuffer, byte[]> OriginalPngCache = [];
+
+    private byte[]? EncodeOriginal(ImageDocument document)
+    {
+        if (document.OriginalImage is not { } original || document.Cuts.IsDefaultOrEmpty)
+        {
+            return null;
+        }
+
+        return OriginalPngCache.GetValue(original, o => _codec.Encode(o, document.DpiX, document.DpiY, new ImageSaveOptions(ImageFormatSetting.Png)));
+    }
 
     public async Task WriteAsync(ProjectContent content, string path, CancellationToken cancellationToken = default)
     {
@@ -146,7 +180,55 @@ public sealed class ProjectService : IProjectService
             document.Annotations.Add(annotation);
         }
 
-        return new LoadedProject(document, content.Warnings);
+        IReadOnlyList<string> warnings = content.Warnings;
+        if (content.Cuts.Count > 0 && content.OriginalPng is { } originalPng)
+        {
+            warnings = [.. warnings, .. RestoreCuts(document, content, originalPng)];
+        }
+
+        return new LoadedProject(document, warnings);
+    }
+
+    /// <summary>
+    /// Hängt Original und Schnittstapel an das geladene Dokument. Ist das Original defekt oder passt es nicht zu den Schnitten,
+    /// bleibt es beim geschnittenen Bild (die Schnitte gelten dann als endgültig) und es gibt eine Warnung.
+    /// </summary>
+    private IEnumerable<string> RestoreCuts(ImageDocument document, ProjectContent content, byte[] originalPng)
+    {
+        var size = ProjectSerializer.ReadPngSize(originalPng);
+        if (size is not { } s || s.Width < 1 || s.Height < 1 || s.Width > ProjectSerializer.MaxDimension || s.Height > ProjectSerializer.MaxDimension
+            || (long)s.Width * s.Height > ProjectSerializer.MaxPixels)
+        {
+            return ["Das Originalbild der Schnitte ist ungültig; die Schnitte lassen sich nicht zurücknehmen."];
+        }
+
+        // Die Schnitte müssen vom Original genau zum Basisbild führen.
+        var current = new GodSaveTheScreen.Core.Geometry.SizeI(s.Width, s.Height);
+        foreach (var cut in content.Cuts)
+        {
+            if (CutComposer.Validate(cut, current.Width, current.Height) is not null)
+            {
+                return ["Die Schnitte passen nicht zum Originalbild und lassen sich nicht zurücknehmen."];
+            }
+
+            current = CutComposer.ResultSize(cut, current.Width, current.Height);
+        }
+
+        if (current.Width != document.BaseImage.Width || current.Height != document.BaseImage.Height)
+        {
+            return ["Die Schnitte passen nicht zum Bild und lassen sich nicht zurücknehmen."];
+        }
+
+        try
+        {
+            var original = _codec.Decode(originalPng).Image;
+            document.RestoreCuts(original, [.. content.Cuts]);
+            return [];
+        }
+        catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or FileFormatException or System.Runtime.InteropServices.COMException or ArgumentException)
+        {
+            return ["Das Originalbild der Schnitte konnte nicht gelesen werden; die Schnitte lassen sich nicht zurücknehmen."];
+        }
     }
 
     public async Task<byte[]?> ReadPreviewAsync(string path, CancellationToken cancellationToken = default)

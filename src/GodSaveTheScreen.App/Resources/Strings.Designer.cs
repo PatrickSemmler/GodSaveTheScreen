@@ -1357,6 +1357,72 @@ public static class Strings
 
     public static string Mode_LastRegion => ResourceManager.GetString("Mode_LastRegion", Culture) ?? "Mode_LastRegion";
 
+    public static string Tool_Cut => ResourceManager.GetString("Tool_Cut", Culture) ?? "Tool_Cut";
+
+    public static string Cut_Hint => ResourceManager.GetString("Cut_Hint", Culture) ?? "Cut_Hint";
+
+    public static string Cut_SectionStrip => ResourceManager.GetString("Cut_SectionStrip", Culture) ?? "Cut_SectionStrip";
+
+    public static string Cut_SectionEdge => ResourceManager.GetString("Cut_SectionEdge", Culture) ?? "Cut_SectionEdge";
+
+    public static string Cut_SectionCuts => ResourceManager.GetString("Cut_SectionCuts", Culture) ?? "Cut_SectionCuts";
+
+    public static string Cut_Direction => ResourceManager.GetString("Cut_Direction", Culture) ?? "Cut_Direction";
+
+    public static string Cut_Horizontal => ResourceManager.GetString("Cut_Horizontal", Culture) ?? "Cut_Horizontal";
+
+    public static string Cut_Vertical => ResourceManager.GetString("Cut_Vertical", Culture) ?? "Cut_Vertical";
+
+    public static string Cut_Edge => ResourceManager.GetString("Cut_Edge", Culture) ?? "Cut_Edge";
+
+    public static string Cut_EdgeStraight => ResourceManager.GetString("Cut_EdgeStraight", Culture) ?? "Cut_EdgeStraight";
+
+    public static string Cut_EdgeTorn => ResourceManager.GetString("Cut_EdgeTorn", Culture) ?? "Cut_EdgeTorn";
+
+    public static string Cut_EdgeSawtooth => ResourceManager.GetString("Cut_EdgeSawtooth", Culture) ?? "Cut_EdgeSawtooth";
+
+    public static string Cut_EdgeWave => ResourceManager.GetString("Cut_EdgeWave", Culture) ?? "Cut_EdgeWave";
+
+    public static string Cut_ToothWidth => ResourceManager.GetString("Cut_ToothWidth", Culture) ?? "Cut_ToothWidth";
+
+    public static string Cut_ToothHeight => ResourceManager.GetString("Cut_ToothHeight", Culture) ?? "Cut_ToothHeight";
+
+    public static string Cut_Gap => ResourceManager.GetString("Cut_Gap", Culture) ?? "Cut_Gap";
+
+    public static string Cut_Reroll => ResourceManager.GetString("Cut_Reroll", Culture) ?? "Cut_Reroll";
+
+    public static string Cut_Apply => ResourceManager.GetString("Cut_Apply", Culture) ?? "Cut_Apply";
+
+    public static string Cut_Discard => ResourceManager.GetString("Cut_Discard", Culture) ?? "Cut_Discard";
+
+    public static string Cut_UncutLast => ResourceManager.GetString("Cut_UncutLast", Culture) ?? "Cut_UncutLast";
+
+    public static string Cut_UncutAll => ResourceManager.GetString("Cut_UncutAll", Culture) ?? "Cut_UncutAll";
+
+    public static string Cut_OriginalHint => ResourceManager.GetString("Cut_OriginalHint", Culture) ?? "Cut_OriginalHint";
+
+    public static string Cut_StripFormat => ResourceManager.GetString("Cut_StripFormat", Culture) ?? "Cut_StripFormat";
+
+    public static string Cut_NoStrip => ResourceManager.GetString("Cut_NoStrip", Culture) ?? "Cut_NoStrip";
+
+    public static string Cut_NewSizeFormat => ResourceManager.GetString("Cut_NewSizeFormat", Culture) ?? "Cut_NewSizeFormat";
+
+    public static string Cut_CountFormat => ResourceManager.GetString("Cut_CountFormat", Culture) ?? "Cut_CountFormat";
+
+    public static string Cut_ProblemTooSmall => ResourceManager.GetString("Cut_ProblemTooSmall", Culture) ?? "Cut_ProblemTooSmall";
+
+    public static string Cut_ProblemOutside => ResourceManager.GetString("Cut_ProblemOutside", Culture) ?? "Cut_ProblemOutside";
+
+    public static string Cut_ProblemCrop => ResourceManager.GetString("Cut_ProblemCrop", Culture) ?? "Cut_ProblemCrop";
+
+    public static string Cut_UndoCut => ResourceManager.GetString("Cut_UndoCut", Culture) ?? "Cut_UndoCut";
+
+    public static string Cut_UndoUncut => ResourceManager.GetString("Cut_UndoUncut", Culture) ?? "Cut_UndoUncut";
+
+    public static string Cut_UndoUncutAll => ResourceManager.GetString("Cut_UndoUncutAll", Culture) ?? "Cut_UndoUncutAll";
+
+    public static string Cut_ObjectsMovedToEdge => ResourceManager.GetString("Cut_ObjectsMovedToEdge", Culture) ?? "Cut_ObjectsMovedToEdge";
+
     public static string Mode_FixedSize => ResourceManager.GetString("Mode_FixedSize", Culture) ?? "Mode_FixedSize";
 
     public static string Overlay_HintFixedSize => ResourceManager.GetString("Overlay_HintFixedSize", Culture) ?? "Overlay_HintFixedSize";

@@ -72,6 +72,15 @@ public sealed record ProjectContent
     /// <summary>Transparenzmaske des Basisbilds (je Pixel ein Byte, zeilenweise); <c>null</c> = nichts entfernt.</summary>
     public byte[]? Mask { get; init; }
 
+    /// <summary>
+    /// Bild vor dem ersten Schnitt als PNG; nur zusammen mit <see cref="Cuts"/>. <see cref="BasePng"/> ist dann das geschnittene Bild,
+    /// Objekte und Maske liegen in dessen Koordinaten (ältere Programmversionen zeigen es korrekt und ignorieren den Rest).
+    /// </summary>
+    public byte[]? OriginalPng { get; init; }
+
+    /// <summary>Schnittstapel, der älteste zuerst (leer = keine Schnitte).</summary>
+    public IReadOnlyList<CutOperation> Cuts { get; init; } = [];
+
     /// <summary>Beim Lesen: übersprungene Objekte, neuere Version u. Ä.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
 }
@@ -94,6 +103,9 @@ public static class ProjectSerializer
 
     /// <summary>Optional: Transparenzmaske, ein Byte je Pixel (Breite × Höhe des Basisbilds), ZIP-komprimiert.</summary>
     public const string MaskEntry = "mask.bin";
+
+    /// <summary>Optional, nur mit Schnitten: das Bild vor dem ersten Schnitt (PNG).</summary>
+    public const string OriginalEntry = "original.png";
 
     public const long MaxManifestBytes = 64 * 1024;
     public const long MaxDocumentBytes = 128L * 1024 * 1024;
@@ -265,6 +277,13 @@ public static class ProjectSerializer
             assets = [.. scope.Written];
         }
 
+        // Nur mit Original schreiben (ohne es ließen sich die Schnitte nicht zurücknehmen); ältere Versionen ignorieren das Feld.
+        var withCuts = content.Cuts.Count > 0 && content.OriginalPng is { Length: > 0 };
+        if (withCuts)
+        {
+            document["cuts"] = WriteCuts(content.Cuts);
+        }
+
         WriteText(zip, DocumentEntry, document.ToJsonString(Options));
 
         // PNG ist bereits komprimiert: kein weiteres Deflate.
@@ -279,10 +298,113 @@ public static class ProjectSerializer
             WriteBytes(zip, MaskEntry, mask, CompressionLevel.Optimal);
         }
 
+        if (withCuts)
+        {
+            WriteBytes(zip, OriginalEntry, content.OriginalPng!, CompressionLevel.NoCompression);
+        }
+
         foreach (var asset in assets)
         {
             WriteBytes(zip, asset.EntryName, asset.Data, asset.Format == ImageAssetFormat.Svg ? CompressionLevel.Optimal : CompressionLevel.NoCompression);
         }
+    }
+
+    private static JsonArray WriteCuts(IReadOnlyList<CutOperation> cuts)
+    {
+        var array = new JsonArray();
+        foreach (var cut in cuts)
+        {
+            var shifts = new JsonArray();
+            foreach (var shift in cut.ObjectShifts)
+            {
+                shifts.Add(new JsonObject { ["id"] = shift.Id.ToString(), ["dx"] = shift.Dx, ["dy"] = shift.Dy });
+            }
+
+            array.Add(new JsonObject
+            {
+                ["axis"] = cut.Axis == CutAxis.Horizontal ? "horizontal" : "vertical",
+                ["start"] = cut.Start,
+                ["length"] = cut.Length,
+                ["edge"] = cut.Style.Edge.ToString().ToLowerInvariant(),
+                ["toothWidth"] = cut.Style.ToothWidth,
+                ["toothHeight"] = cut.Style.ToothHeight,
+                ["gap"] = cut.Style.Gap,
+                ["seed"] = cut.Style.Seed,
+                ["shifts"] = shifts,
+            });
+        }
+
+        return array;
+    }
+
+    /// <summary>
+    /// Liest den Schnittstapel streng: Ein ungültiger Eintrag macht den ganzen Stapel unbrauchbar (spätere Schnitte liegen in den
+    /// Koordinaten der früheren), er wird dann mit Warnung ganz ignoriert. Das geschnittene Bild bleibt unversehrt.
+    /// </summary>
+    private static List<CutOperation> ReadCuts(JsonNode? node, List<string> warnings)
+    {
+        var result = new List<CutOperation>();
+        if (node is not JsonArray array)
+        {
+            return result;
+        }
+
+        try
+        {
+            foreach (var item in array)
+            {
+                if (item is not JsonObject o)
+                {
+                    throw new FormatException("Eintrag ist kein Objekt.");
+                }
+
+                var axis = o["axis"]?.GetValue<string>() switch
+                {
+                    "horizontal" => CutAxis.Horizontal,
+                    "vertical" => CutAxis.Vertical,
+                    _ => throw new FormatException("Unbekannte Richtung."),
+                };
+                var edge = Enum.TryParse<CutEdgeStyle>(o["edge"]?.GetValue<string>(), ignoreCase: true, out var parsedEdge) && Enum.IsDefined(parsedEdge)
+                    ? parsedEdge
+                    : throw new FormatException("Unbekannte Kantenform.");
+                var style = new CutStyle
+                {
+                    Axis = axis,
+                    Edge = edge,
+                    ToothWidth = o["toothWidth"]?.GetValue<int>() ?? 24,
+                    ToothHeight = o["toothHeight"]?.GetValue<int>() ?? 6,
+                    Gap = o["gap"]?.GetValue<int>() ?? 0,
+                    Seed = o["seed"]?.GetValue<int>() ?? 1,
+                }.Clamped();
+                var shifts = new List<CutObjectShift>();
+                if (o["shifts"] is JsonArray shiftArray)
+                {
+                    foreach (var s in shiftArray)
+                    {
+                        if (s is JsonObject so && Guid.TryParse(so["id"]?.GetValue<string>(), out var id))
+                        {
+                            shifts.Add(new CutObjectShift(id, so["dx"]?.GetValue<double>() ?? 0, so["dy"]?.GetValue<double>() ?? 0));
+                        }
+                    }
+                }
+
+                var start = o["start"]?.GetValue<int>() ?? throw new FormatException("Start fehlt.");
+                var length = o["length"]?.GetValue<int>() ?? throw new FormatException("Länge fehlt.");
+                if (start < 0 || length < 1 || (long)start + length > MaxDimension)
+                {
+                    throw new FormatException("Ungültiger Streifen.");
+                }
+
+                result.Add(new CutOperation(style, start, length) { ObjectShifts = shifts });
+            }
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidOperationException or JsonException)
+        {
+            warnings.Add($"Die Schnitte im Projekt sind beschädigt und wurden ignoriert: {ex.Message}");
+            return [];
+        }
+
+        return result;
     }
 
     private static void WriteText(ZipArchive zip, string name, string text) =>
@@ -340,6 +462,14 @@ public static class ProjectSerializer
                 maskBytes = null;
             }
 
+            // Ohne Original lassen sich Schnitte nicht zurücknehmen: dann gelten sie als endgültig.
+            var originalBytes = ReadEntry(zip, OriginalEntry, MaxBaseBytes, required: false);
+            var cuts = originalBytes is null ? new List<CutOperation>() : ReadCuts(document["cuts"], warnings);
+            if (cuts.Count == 0)
+            {
+                originalBytes = null;
+            }
+
             var crop = document["cropRect"] is { } cropNode ? cropNode.Deserialize<PixelRect>(Options) : (PixelRect?)null;
             if (crop is { } c)
             {
@@ -395,6 +525,8 @@ public static class ProjectSerializer
                 BasePng = baseBytes,
                 PreviewPng = previewBytes,
                 Mask = maskBytes,
+                OriginalPng = originalBytes,
+                Cuts = cuts,
                 Warnings = warnings,
             };
         }

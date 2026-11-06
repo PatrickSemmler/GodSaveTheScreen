@@ -66,6 +66,9 @@ public static class ToolDefaultsReset
             case FrameTool:
                 context.Frame.Defaults = new Core.Imaging.FrameStyle();
                 break;
+            case CutTool:
+                context.Cut.Style = new Core.Imaging.CutStyle();
+                break;
             default:
                 if (tool.UsesShapeStyle)
                 {

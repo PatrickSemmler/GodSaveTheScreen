@@ -136,10 +136,13 @@ public sealed class EditorContext : IDisposable
         Callout = new CalloutToolState(settings);
         Image = new ImageToolState(settings);
         Frame = new FrameToolState(this, settings);
+        Cut = new CutToolState(this);
         Document.HighlightersBehind = settings.Current.HighlighterBehind;
         Document.Annotations.CollectionChanged += OnAnnotationsChanged;
         Crop = new CropState(document);
         AreaSelection = new AreaSelection(document.BaseImage.Width, document.BaseImage.Height);
+        // Nach einem Schnitt (oder dessen Rücknahme) hat das Basisbild eine andere Größe: die Pixelauswahl wird verworfen.
+        Document.BaseImageChanged += OnBaseImageChanged;
         BlurTemplate.Apply(defaults.GetBlur());
         MagnifierTemplate.Apply(defaults.GetMagnifier());
     }
@@ -161,6 +164,12 @@ public sealed class EditorContext : IDisposable
 
     /// <summary>Rahmen und Kanteneffekte des Dokuments sowie die zuletzt genutzten Werte (in den Einstellungen gespeichert).</summary>
     public FrameToolState Frame { get; }
+
+    /// <summary>Streifen, Werte und Befehle des Werkzeugs „Ausschneiden“.</summary>
+    public CutToolState Cut { get; }
+
+    private void OnBaseImageChanged(object? sender, BaseImageChangedEventArgs e) =>
+        AreaSelection.Resize(Document.BaseImage.Width, Document.BaseImage.Height);
 
     /// <summary>Wird vom Editor gesetzt: Bilddatei wählen und um den Punkt bzw. in den Bereich einfügen.</summary>
     public Action<PointD, RectD?>? ImageInsertHandler { get; set; }
@@ -383,7 +392,11 @@ public sealed class EditorContext : IDisposable
         return null;
     }
 
-    public void Dispose() => Document.Annotations.CollectionChanged -= OnAnnotationsChanged;
+    public void Dispose()
+    {
+        Document.Annotations.CollectionChanged -= OnAnnotationsChanged;
+        Document.BaseImageChanged -= OnBaseImageChanged;
+    }
 
     private void OnAnnotationsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {

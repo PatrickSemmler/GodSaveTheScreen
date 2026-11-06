@@ -109,6 +109,7 @@ public sealed class InteractionLayer : FrameworkElement
             return;
         }
 
+        DrawCut(drawingContext, unit);
         DrawMarked(drawingContext, unit);
         DrawAreaSelection(drawingContext, unit);
         DrawAreaPreview(drawingContext, unit);
@@ -253,6 +254,71 @@ public sealed class InteractionLayer : FrameworkElement
         dc.DrawLine(thick, new Point(midX - (bar / 2), bottom), new Point(midX + (bar / 2), bottom));
         dc.DrawLine(thick, new Point(left, midY - (bar / 2)), new Point(left, midY + (bar / 2)));
         dc.DrawLine(thick, new Point(right, midY - (bar / 2)), new Point(right, midY + (bar / 2)));
+    }
+
+    /// <summary>
+    /// Werkzeug „Ausschneiden“: der Streifen, der entfernt wird, abgedunkelt und mit den Kantenprofilen der beiden Nähte
+    /// (vordere und hintere Seite) als Vorschau. Wird nie exportiert.
+    /// </summary>
+    private void DrawCut(DrawingContext dc, double unit)
+    {
+        var cut = _context!.Cut;
+        if (!cut.IsActive || !cut.HasStrip)
+        {
+            return;
+        }
+
+        var style = cut.Style;
+        var horizontal = style.Axis == CutAxis.Horizontal;
+        var cross = cut.CrossLength;
+        var front = CutEdgeProfile.Offsets(style, cut.Length, cross, 0);
+        var back = style.Gap == 0 ? front : CutEdgeProfile.Offsets(style, cut.Length, cross, 1);
+
+        var step = Math.Max(1, cross / 1500);
+        var near = new List<Point>();
+        var far = new List<Point>();
+        for (var i = 0; ; i += step)
+        {
+            var index = Math.Min(i, cross - 1);
+            var a = cut.Start + front[index];
+            var b = cut.End + back[index];
+            var x = Math.Min(i, cross);
+            near.Add(horizontal ? new Point(x, a) : new Point(a, x));
+            far.Add(horizontal ? new Point(x, b) : new Point(b, x));
+            if (i >= cross)
+            {
+                break;
+            }
+        }
+
+        var geometry = new StreamGeometry();
+        using (var context = geometry.Open())
+        {
+            context.BeginFigure(near[0], true, true);
+            context.PolyLineTo(near.Skip(1).ToList(), true, false);
+            far.Reverse();
+            context.PolyLineTo(far, true, false);
+            far.Reverse();
+        }
+
+        geometry.Freeze();
+        dc.DrawGeometry(CropDim, null, geometry);
+
+        var shadow = new Pen(Brushes.Black, unit * 3) { LineJoin = PenLineJoin.Round };
+        var line = new Pen(Brushes.White, unit * 1.5) { LineJoin = PenLineJoin.Round };
+        foreach (var edge in new[] { near, far })
+        {
+            var path = new StreamGeometry();
+            using (var context = path.Open())
+            {
+                context.BeginFigure(edge[0], false, false);
+                context.PolyLineTo(edge.Skip(1).ToList(), true, false);
+            }
+
+            path.Freeze();
+            dc.DrawGeometry(null, shadow, path);
+            dc.DrawGeometry(null, line, path);
+        }
     }
 
     /// <summary>Bereichsauswahl: halbtransparent eingefärbt und mit gestricheltem Umriss (schwarz/weiß).</summary>

@@ -711,6 +711,39 @@ Tipp: In den Einstellungen können Sie die Taste Druck einem Aufnahmemodus zuwei
   <data name="Settings_FixedSizeAdd" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="Settings_FixedSizeRemove" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Settings_FixedSizeHint" xml:space="preserve"><value>Die Leiste bei der Bereichsauswahl bietet diese Größen an; dort lassen sie sich auch merken und entfernen.</value></data>
+  <data name="Tool_Cut" xml:space="preserve"><value>Streifen ausschneiden</value></data>
+  <data name="Cut_Hint" xml:space="preserve"><value>Streifen quer über das Bild aufziehen, Kanten anpassen, dann Eingabe drücken oder „Ausschneiden“ wählen. Die Enden rücken zusammen. Esc verwirft den Streifen.</value></data>
+  <data name="Cut_SectionStrip" xml:space="preserve"><value>Streifen</value></data>
+  <data name="Cut_SectionEdge" xml:space="preserve"><value>Kante</value></data>
+  <data name="Cut_SectionCuts" xml:space="preserve"><value>Schnitte</value></data>
+  <data name="Cut_Direction" xml:space="preserve"><value>Richtung</value></data>
+  <data name="Cut_Horizontal" xml:space="preserve"><value>Waagerechter Streifen (Zeilen entfernen)</value></data>
+  <data name="Cut_Vertical" xml:space="preserve"><value>Senkrechter Streifen (Spalten entfernen)</value></data>
+  <data name="Cut_Edge" xml:space="preserve"><value>Kantenform</value></data>
+  <data name="Cut_EdgeStraight" xml:space="preserve"><value>Gerade</value></data>
+  <data name="Cut_EdgeTorn" xml:space="preserve"><value>Riss</value></data>
+  <data name="Cut_EdgeSawtooth" xml:space="preserve"><value>Sägezahn</value></data>
+  <data name="Cut_EdgeWave" xml:space="preserve"><value>Welle</value></data>
+  <data name="Cut_ToothWidth" xml:space="preserve"><value>Zackenbreite</value></data>
+  <data name="Cut_ToothHeight" xml:space="preserve"><value>Tiefe</value></data>
+  <data name="Cut_Gap" xml:space="preserve"><value>Lücke (transparent)</value></data>
+  <data name="Cut_Reroll" xml:space="preserve"><value>Muster neu würfeln</value></data>
+  <data name="Cut_Apply" xml:space="preserve"><value>Ausschneiden</value></data>
+  <data name="Cut_Discard" xml:space="preserve"><value>Streifen verwerfen</value></data>
+  <data name="Cut_UncutLast" xml:space="preserve"><value>Letzten Schnitt zurücknehmen</value></data>
+  <data name="Cut_UncutAll" xml:space="preserve"><value>Alle Schnitte entfernen</value></data>
+  <data name="Cut_OriginalHint" xml:space="preserve"><value>Das Original bleibt in der Projektdatei (.gsts), Schnitte lassen sich also später entfernen. Exporte enthalten nur das geschnittene Bild.</value></data>
+  <data name="Cut_StripFormat" xml:space="preserve"><value>Streifen: {0} – {1} ({2} px)</value></data>
+  <data name="Cut_NoStrip" xml:space="preserve"><value>Noch kein Streifen – quer über das Bild aufziehen.</value></data>
+  <data name="Cut_NewSizeFormat" xml:space="preserve"><value>Neue Größe: {0} × {1} px</value></data>
+  <data name="Cut_CountFormat" xml:space="preserve"><value>Schnitte in diesem Bild: {0}</value></data>
+  <data name="Cut_ProblemTooSmall" xml:space="preserve"><value>Das Bild würde zu klein.</value></data>
+  <data name="Cut_ProblemOutside" xml:space="preserve"><value>Der Streifen liegt nicht im Bild.</value></data>
+  <data name="Cut_ProblemCrop" xml:space="preserve"><value>Der Zuschnitt liegt ganz im Streifen.</value></data>
+  <data name="Cut_UndoCut" xml:space="preserve"><value>Streifen ausschneiden</value></data>
+  <data name="Cut_UndoUncut" xml:space="preserve"><value>Schnitt zurücknehmen</value></data>
+  <data name="Cut_UndoUncutAll" xml:space="preserve"><value>Alle Schnitte entfernen</value></data>
+  <data name="Cut_ObjectsMovedToEdge" xml:space="preserve"><value>{0} Objekt(e) an die Schnittkante verschoben</value></data>
   <data name="Overlay_HintScroll" xml:space="preserve"><value>Fenster anklicken oder den Bereich aufziehen, der gescrollt werden soll · Esc zum Abbrechen</value></data>
   <data name="Scroll_Preparing" xml:space="preserve"><value>Scrollmethode wird geprüft …</value></data>
   <data name="Scroll_StatusAuto" xml:space="preserve"><value>Scrollt automatisch …</value></data>

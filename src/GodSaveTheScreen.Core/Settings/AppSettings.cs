@@ -206,6 +206,9 @@ public sealed record AppSettings
     /// </summary>
     public FrameStyle FrameDefaults { get; init; } = new();
 
+    /// <summary>Letzte Konfiguration des Werkzeugs „Ausschneiden“ (Richtung, Kantenform, Zackenmaß, Lücke, Muster).</summary>
+    public CutStyle CutDefaults { get; init; } = new();
+
     /// <summary>Zuletzt verwendete Emojis (Sequenz), neueste zuerst, höchstens <see cref="MaxRecentEmojis"/>.</summary>
     public StringList EmojiRecent { get; init; } = [];
 
@@ -317,6 +320,7 @@ public sealed record AppSettings
             CalloutDefaults = callout.Normalized(),
             ImageDefaults = (ImageDefaults ?? new ImageStyle()).Normalized(),
             FrameDefaults = (FrameDefaults ?? new FrameStyle()).WithoutImage().Clamped(),
+            CutDefaults = (CutDefaults ?? new CutStyle()).Clamped(),
             EmojiRecent = EmojiRecent ?? [],
             EmojiFavorites = EmojiFavorites ?? [],
             RecentColors = RecentColors ?? [],

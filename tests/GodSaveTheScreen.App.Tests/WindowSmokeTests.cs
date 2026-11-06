@@ -303,6 +303,26 @@ public sealed class WindowSmokeTests
             Idle(window);
             h.Document.Annotations.OfType<GodSaveTheScreen.Core.Annotations.MarkerAnnotation>().Count().ShouldBe(1);
 
+            // Ausschneiden: Zeichenfläche, Anzeige und Panel folgen dem neuen Basisbild; die Rücknahme stellt alles wieder her.
+            var heightBefore = h.Document.BaseImage.Height;
+            var surface = (FrameworkElement)canvas.FindName("Surface");
+            h.ViewModel.Activate(h.Tools.Get<CutTool>());
+            Idle(window);
+            h.ViewModel.CutProperties.IsApplicable.ShouldBeTrue();
+            var cutTool = h.ViewModel.ActiveTool;
+            cutTool.OnPointerDown(EditorHarness.Pointer(50, 40));
+            cutTool.OnPointerMove(EditorHarness.Pointer(50, 90));
+            cutTool.OnPointerUp(EditorHarness.Pointer(50, 90));
+            Idle(window);
+            h.Context.Cut.HasStrip.ShouldBeTrue();
+            cutTool.OnKeyDown(System.Windows.Input.Key.Enter, System.Windows.Input.ModifierKeys.None);
+            Idle(window);
+            h.Document.BaseImage.Height.ShouldBe(heightBefore - 50 + 12);
+            surface.Height.ShouldBe(h.Document.BaseImage.Height);
+            h.ViewModel.UndoCommand.Execute(null);
+            Idle(window);
+            surface.Height.ShouldBe(heightBefore);
+
             // Emoji: Auswahl lädt im Hintergrund, Emoji lässt sich einfügen, drehen und im Panel bearbeiten.
             h.ViewModel.Activate(h.Tools.Get<EmojiTool>());
             Idle(window);

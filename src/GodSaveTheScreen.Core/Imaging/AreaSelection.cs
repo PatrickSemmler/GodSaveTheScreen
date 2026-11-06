@@ -39,19 +39,30 @@ public sealed class AreaSelection
         _bounds = PixelRect.Empty;
     }
 
-    public int Width { get; }
+    public int Width { get; private set; }
 
-    public int Height { get; }
+    public int Height { get; private set; }
 
     public PixelRect Area => new(0, 0, Width, Height);
 
     /// <summary>Deckung zeilenweise (Index <c>y * Width + x</c>); nur über die Methoden ändern.</summary>
-    public byte[] Values { get; }
+    public byte[] Values { get; private set; }
 
     /// <summary>Wird bei jeder Änderung erhöht (Cache-Schlüssel der Anzeige).</summary>
     public int Version { get; private set; }
 
     public event EventHandler? Changed;
+
+    /// <summary>Verwirft die Auswahl und stellt sie auf eine neue Bildgröße ein (das Basisbild hat sich durch einen Schnitt geändert).</summary>
+    public void Resize(int width, int height)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(width);
+        ArgumentOutOfRangeException.ThrowIfNegative(height);
+        Width = width;
+        Height = height;
+        Values = new byte[checked(width * height)];
+        OnChanged();
+    }
 
     /// <summary>Umschließendes Rechteck aller ausgewählten Pixel (leer, wenn nichts ausgewählt ist).</summary>
     public PixelRect Bounds => _bounds ??= ComputeBounds();

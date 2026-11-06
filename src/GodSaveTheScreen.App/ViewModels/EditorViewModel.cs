@@ -99,6 +99,8 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         ShadowProperties = new ShadowPropertiesViewModel(context, () => ActiveTool);
         FrameProperties = new FramePropertiesViewModel(context, () => ActiveTool, PickBackgroundImage);
         RotationProperties = new RotationPropertiesViewModel(context);
+        CutProperties = new CutPropertiesViewModel(context, () => ActiveTool);
+        context.Cut.Notice += OnCutNotice;
         MaskTools = new MaskToolsViewModel(context, () => ActiveTool, tools.Tools.OfType<BackgroundEraserTool>().FirstOrDefault());
         EmojiPicker = new EmojiPickerViewModel(context);
         Presets = new PresetListViewModel(context, tools, () => ActiveTool, dialogs, RefreshProperties);
@@ -161,6 +163,11 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
 
     public RotationPropertiesViewModel RotationProperties { get; }
 
+    /// <summary>Streifen ausschneiden: Richtung, Kantenform, Lücke und der Schnittstapel.</summary>
+    public CutPropertiesViewModel CutProperties { get; }
+
+    private void OnCutNotice(string? message) => InfoMessage = message;
+
     /// <summary>Emoji-Auswahl mit Suche, Kategorien und Hautton.</summary>
     public EmojiPickerViewModel EmojiPicker { get; }
 
@@ -213,7 +220,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
                 return string.Format(CultureInfo.CurrentUICulture, Strings.Props_Objects, items.Count);
             }
 
-            if (ActiveTool is FrameTool)
+            if (ActiveTool is FrameTool or CutTool)
             {
                 return ActiveTool.DisplayName;
             }
@@ -226,7 +233,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
 
     /// <summary>Im Eigenschaftenbereich gibt es etwas zu bearbeiten.</summary>
     public bool HasPanelContent =>
-        Properties.IsApplicable || TextProperties.IsApplicable || MarkerProperties.IsApplicable || ToolOptions.IsApplicable || EmojiProperties.IsApplicable || StampProperties.IsApplicable || CalloutProperties.IsApplicable || ImageProperties.IsApplicable || FrameProperties.IsApplicable || ShadowProperties.IsApplicable || RotationProperties.IsApplicable || MaskTools.IsApplicable || Properties.ShowOpacity || Presets.IsApplicable;
+        Properties.IsApplicable || TextProperties.IsApplicable || MarkerProperties.IsApplicable || ToolOptions.IsApplicable || EmojiProperties.IsApplicable || StampProperties.IsApplicable || CalloutProperties.IsApplicable || ImageProperties.IsApplicable || FrameProperties.IsApplicable || ShadowProperties.IsApplicable || RotationProperties.IsApplicable || CutProperties.IsApplicable || MaskTools.IsApplicable || Properties.ShowOpacity || Presets.IsApplicable;
 
     /// <summary>Das Panel zeigt die Einstellungen des aktiven Werkzeugs (keine Auswahl) und sie lassen sich zurücksetzen.</summary>
     public bool CanResetToolDefaults =>
@@ -424,6 +431,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         FrameProperties.Refresh();
         ShadowProperties.Refresh();
         RotationProperties.Refresh();
+        CutProperties.Refresh();
         MaskTools.Refresh();
         if (EmojiProperties.IsApplicable)
         {
@@ -1159,6 +1167,8 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         FrameProperties.Dispose();
         ShadowProperties.Dispose();
         RotationProperties.Dispose();
+        Context.Cut.Notice -= OnCutNotice;
+        CutProperties.Dispose();
         MaskTools.Dispose();
         EmojiPicker.Dispose();
         Presets.Dispose();
