@@ -1357,6 +1357,44 @@ public static class Strings
 
     public static string Mode_LastRegion => ResourceManager.GetString("Mode_LastRegion", Culture) ?? "Mode_LastRegion";
 
+    public static string Update_AskTitle => ResourceManager.GetString("Update_AskTitle", Culture) ?? "Update_AskTitle";
+
+    public static string Update_AskMessage => ResourceManager.GetString("Update_AskMessage", Culture) ?? "Update_AskMessage";
+
+    public static string Update_TrayTitle => ResourceManager.GetString("Update_TrayTitle", Culture) ?? "Update_TrayTitle";
+
+    public static string Update_TrayMessage => ResourceManager.GetString("Update_TrayMessage", Culture) ?? "Update_TrayMessage";
+
+    public static string Update_BannerFormat => ResourceManager.GetString("Update_BannerFormat", Culture) ?? "Update_BannerFormat";
+
+    public static string Update_Download => ResourceManager.GetString("Update_Download", Culture) ?? "Update_Download";
+
+    public static string Update_Skip => ResourceManager.GetString("Update_Skip", Culture) ?? "Update_Skip";
+
+    public static string Update_Section => ResourceManager.GetString("Update_Section", Culture) ?? "Update_Section";
+
+    public static string Update_Auto => ResourceManager.GetString("Update_Auto", Culture) ?? "Update_Auto";
+
+    public static string Update_CheckNow => ResourceManager.GetString("Update_CheckNow", Culture) ?? "Update_CheckNow";
+
+    public static string Update_Checking => ResourceManager.GetString("Update_Checking", Culture) ?? "Update_Checking";
+
+    public static string Update_StatusUpToDate => ResourceManager.GetString("Update_StatusUpToDate", Culture) ?? "Update_StatusUpToDate";
+
+    public static string Update_StatusAvailable => ResourceManager.GetString("Update_StatusAvailable", Culture) ?? "Update_StatusAvailable";
+
+    public static string Update_StatusNotChecked => ResourceManager.GetString("Update_StatusNotChecked", Culture) ?? "Update_StatusNotChecked";
+
+    public static string Update_StatusFailed => ResourceManager.GetString("Update_StatusFailed", Culture) ?? "Update_StatusFailed";
+
+    public static string Update_StatusLocked => ResourceManager.GetString("Update_StatusLocked", Culture) ?? "Update_StatusLocked";
+
+    public static string Update_StatusUnavailable => ResourceManager.GetString("Update_StatusUnavailable", Culture) ?? "Update_StatusUnavailable";
+
+    public static string Update_StatusSkipped => ResourceManager.GetString("Update_StatusSkipped", Culture) ?? "Update_StatusSkipped";
+
+    public static string Update_LastChecked => ResourceManager.GetString("Update_LastChecked", Culture) ?? "Update_LastChecked";
+
     public static string Tool_Cut => ResourceManager.GetString("Tool_Cut", Culture) ?? "Tool_Cut";
 
     public static string Cut_Hint => ResourceManager.GetString("Cut_Hint", Culture) ?? "Cut_Hint";

@@ -26,8 +26,8 @@ public sealed class TrayService : IHostedService, INotificationService, IDisposa
     private readonly IAppShell _shell;
     private readonly IServiceProvider _services;
     private readonly ILogger<TrayService> _logger;
+    private readonly TrayNoticeRouter _notice;
     private TaskbarIcon? _icon;
-    private string? _lastSavedPath;
 
     public TrayService(ISettingsService settings, IAppShell shell, IServiceProvider services, ILogger<TrayService> logger)
     {
@@ -35,6 +35,7 @@ public sealed class TrayService : IHostedService, INotificationService, IDisposa
         _shell = shell;
         _services = services;
         _logger = logger;
+        _notice = new TrayNoticeRouter(OpenSavedFolder, OpenUpdatePage);
     }
 
     public Task StartAsync(CancellationToken cancellationToken)
@@ -55,7 +56,7 @@ public sealed class TrayService : IHostedService, INotificationService, IDisposa
 
     public void ShowSaved(string path)
     {
-        _lastSavedPath = path;
+        _notice.Remember(TrayNoticeKind.Saved, path);
         RunOnUi(() => _icon?.ShowNotification(
             Strings.Tray_SavedTitle,
             string.Format(CultureInfo.CurrentUICulture, Strings.Tray_SavedMessage, path),
@@ -94,7 +95,7 @@ public sealed class TrayService : IHostedService, INotificationService, IDisposa
             MenuActivation = PopupActivationMode.RightClick,
         };
         _icon.TrayLeftMouseUp += (_, _) => OnLeftClick();
-        _icon.TrayBalloonTipClicked += (_, _) => OpenSavedFolder();
+        _icon.TrayBalloonTipClicked += (_, _) => _notice.Click();
         _icon.ForceCreate(enablesEfficiencyMode: false);
     }
 
@@ -269,13 +270,35 @@ public sealed class TrayService : IHostedService, INotificationService, IDisposa
         }
     }
 
-    private void OpenSavedFolder()
+    public void ShowUpdateAvailable(string version, string url)
     {
-        if (_lastSavedPath is not { } path)
+        _notice.Remember(TrayNoticeKind.Update, url);
+        RunOnUi(() => _icon?.ShowNotification(
+            Strings.Update_TrayTitle,
+            string.Format(CultureInfo.CurrentUICulture, Strings.Update_TrayMessage, version),
+            NotificationIcon.Info));
+    }
+
+    /// <summary>Öffnet die Release-Seite; nur eine bereits geprüfte <c>https</c>-Adresse des eigenen Repositorys.</summary>
+    private void OpenUpdatePage(string url)
+    {
+        if (UpdateLinks.SafeReleaseUrl(url, AppInfo.RepositoryUrl) is not { Length: > 0 } safe)
         {
             return;
         }
 
+        try
+        {
+            Process.Start(new ProcessStartInfo(safe) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            _logger.LogWarning(ex, "Release-Seite konnte nicht geöffnet werden");
+        }
+    }
+
+    private void OpenSavedFolder(string path)
+    {
         try
         {
             var arguments = File.Exists(path) ? $"/select,\"{path}\"" : $"\"{Path.GetDirectoryName(path)}\"";

@@ -6,6 +6,7 @@
     GodSaveTheScreen-…-Setup.exe /quiet InstallScope=PerMachine      für alle Benutzer (Adminrechte nötig)
     zusätzlich InstallFolder="D:\Tools\GodSaveTheScreen"             abweichender Zielordner
     zusätzlich StartMenuShortcut=0                                   keine Verknüpfung im Startmenü
+    zusätzlich DisableUpdateCheck=1                                  sperrt die Update-Prüfung der App (bleibt bei Updates erhalten)
   /permachine und /peruser von Burn wirken hier nicht: WixStdBA gibt die Installationsart immer selbst vor (WixStdBAScope).
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
@@ -42,6 +43,8 @@
     <Variable Name="InstallFolderPerMachine" Type="formatted" Value="[ProgramFiles64Folder]GodSaveTheScreen" />
     <!-- Startmenü: 1/0 von der Kommandozeile, sonst bisherige Wahl (Installation ohne Wert StartMenuShortcut = abgewählt), sonst 1. -->
     <Variable Name="StartMenuShortcut" Type="string" Value="" bal:Overridable="yes" />
+    <!-- Update-Prüfung sperren: 1 von der Kommandozeile; leer = nicht gesetzt (das MSI übernimmt bei Updates die frühere Sperre). -->
+    <Variable Name="DisableUpdateCheck" Type="string" Value="" bal:Overridable="yes" />
 
     <util:RegistrySearch Id="FindPrevUserFolder" Root="HKCU" Key="Software\GodSaveTheScreen\Installer" Value="InstallFolder" Result="value" Variable="PrevUserFolder" />
     <util:RegistrySearch Id="FindPrevUserShortcut" After="FindPrevUserFolder" Root="HKCU" Key="Software\GodSaveTheScreen\Installer" Value="StartMenuShortcut" Result="exists" Variable="PrevUserShortcut" />
@@ -61,6 +64,7 @@
         <MsiProperty Name="PERUSERFOLDER" Value="[InstallFolderPerUser]" />
         <MsiProperty Name="PERMACHINEFOLDER" Value="[InstallFolderPerMachine]" />
         <MsiProperty Name="STARTMENUSHORTCUT" Value="[StartMenuShortcut]" />
+        <MsiProperty Name="DISABLEUPDATECHECK" Value="[DisableUpdateCheck]" />
       </MsiPackage>
     </Chain>
   </Bundle>

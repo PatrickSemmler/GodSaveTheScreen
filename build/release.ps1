@@ -16,6 +16,10 @@
   Erzeugt THIRD-PARTY-NOTICES.txt nicht neu.
 .PARAMETER SkipInstaller
   Baut nur die ZIP-Dateien, kein MSI und keine Setup-EXE.
+.PARAMETER Tag
+  Git-Tag des Releases (z. B. v1.18.0.0). Der Update-Hinweis der App erkennt neue Versionen nur an Tags im Format v<Version>;
+  ein anderer Tag würde stillschweigend nie erkannt, deshalb bricht das Skript bei einer Abweichung ab. Ohne Angabe werden die
+  Tags geprüft, die auf dem aktuellen Commit liegen.
 #>
 [CmdletBinding()]
 param(
@@ -23,7 +27,8 @@ param(
     [string[]]$Runtime = @('win-x64', 'win-arm64'),
     [switch]$SkipTests,
     [switch]$SkipNotices,
-    [switch]$SkipInstaller
+    [switch]$SkipInstaller,
+    [string]$Tag = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,6 +52,16 @@ function Write-Sha256([string]$File) {
 $version = ($props.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
 if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw "Ungültige Version in Directory.Build.props: '$version' (erwartet: Major.Minor.Patch.Fix)" }
 Write-Host "GodSaveTheScreen $version ($($Runtime -join ', '))" -ForegroundColor Green
+
+# Tag-Format v<Version> (Update-Hinweis der App, siehe UpdateCheckService)
+$expectedTag = "v$version"
+if ($Tag -and $Tag -cne $expectedTag) { throw "Der Tag '$Tag' passt nicht zur Version: erwartet '$expectedTag' (sonst erkennt der Update-Hinweis das Release nie)." }
+if (-not $Tag) {
+    $headTags = @(git tag --points-at HEAD 2>$null) | Where-Object { $_ -match '^[vV]?\d+\.\d+' }
+    foreach ($headTag in $headTags) {
+        if ($headTag -cne $expectedTag) { throw "Der Tag '$headTag' auf diesem Commit passt nicht zur Version: erwartet '$expectedTag' (sonst erkennt der Update-Hinweis das Release nie)." }
+    }
+}
 
 if (-not $SkipNotices) {
     Invoke-Step 'Lizenzhinweise erzeugen' { & (Join-Path $PSScriptRoot 'generate-notices.ps1') }

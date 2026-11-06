@@ -7,6 +7,7 @@
       Title="AboutPage">
   <Page.Resources>
     <Style x:Key="Label" TargetType="TextBlock"><Setter Property="Margin" Value="0,8,0,4" /></Style>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
   </Page.Resources>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="24,8,24,24" MaxWidth="640" HorizontalAlignment="Left">
@@ -48,6 +49,18 @@
       <TextBlock Style="{StaticResource Label}" Text="{l:Loc Settings_Licenses}" Margin="0,16,0,4" />
       <TextBlock Text="{l:Loc Settings_LicenseInfo}" TextWrapping="Wrap" />
       <ui:Button Margin="0,8,0,0" Icon="{ui:SymbolIcon DocumentText24}" Content="{l:Loc Settings_ShowLicense}" Command="{Binding ShowLicenseCommand}" />
+      <StackPanel Visibility="{Binding ShowUpdates, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Style="{StaticResource Label}" Text="{l:Loc Update_Section}" Margin="0,16,0,4" />
+        <CheckBox Content="{l:Loc Update_Auto}" IsChecked="{Binding UpdateAutoEnabled, Mode=TwoWay}" IsEnabled="{Binding CanChangeUpdates}" />
+        <TextBlock Text="{Binding UpdateStatusText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+          <ui:Button Content="{l:Loc Update_CheckNow}" Icon="{ui:SymbolIcon ArrowSync24}" Command="{Binding CheckUpdateNowCommand}" />
+          <ui:Button Margin="8,0,0,0" Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload24}" Content="{l:Loc Update_Download}" Command="{Binding OpenUpdateCommand}"
+                     Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisibility}}" />
+          <ui:Button Margin="8,0,0,0" Content="{l:Loc Update_Skip}" Command="{Binding SkipUpdateCommand}"
+                     Visibility="{Binding HasUpdateAvailable, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </Page>

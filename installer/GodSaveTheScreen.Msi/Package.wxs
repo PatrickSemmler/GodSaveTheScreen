@@ -7,6 +7,7 @@
     INSTALLFOLDER       abweichender Installationsordner (Standard bei Updates: bisheriger Ordner derselben Installationsart)
     STARTMENUSHORTCUT=0 keine Verknüpfung im Startmenü (Standard 1; bei Updates bleibt die bisherige Wahl erhalten)
     PERUSERFOLDER, PERMACHINEFOLDER  Ordner je Installationsart, von der Setup-EXE übergeben; INSTALLFOLDER hat Vorrang
+    DISABLEUPDATECHECK=1 sperrt die Update-Prüfung der App (Registry DisableUpdateCheck = 1; bleibt bei Updates erhalten, Deinstallation entfernt sie)
   "Mit Windows starten" legt jeder Benutzer in der App fest (AutostartService), nicht das Setup.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
@@ -42,7 +43,19 @@
       <RegistrySearch Root="HKCU" Key="Software\GodSaveTheScreen\Installer" Name="StartMenuShortcut" Type="raw" />
     </Property>
 
+    <Property Id="GSTS_MACHINE_NOUPDATE">
+      <RegistrySearch Root="HKLM" Key="Software\GodSaveTheScreen\Installer" Name="DisableUpdateCheck" Type="raw" />
+    </Property>
+    <Property Id="GSTS_USER_NOUPDATE">
+      <RegistrySearch Root="HKCU" Key="Software\GodSaveTheScreen\Installer" Name="DisableUpdateCheck" Type="raw" />
+    </Property>
+
     <Property Id="STARTMENUSHORTCUT" Secure="yes" />
+    <Property Id="DISABLEUPDATECHECK" Secure="yes" />
+
+    <!-- Update-Prüfung: Eine frühere Sperre (DisableUpdateCheck = 1, ein Integer-Wert liest die Suche als #1) bleibt beim Update erhalten. -->
+    <SetProperty Action="SetNoUpdateFromPrevious" Id="DISABLEUPDATECHECK" Value="1" After="AppSearch" Sequence="both"
+                 Condition="NOT Installed AND DISABLEUPDATECHECK = &quot;&quot; AND (GSTS_USER_NOUPDATE = &quot;#1&quot; OR GSTS_MACHINE_NOUPDATE = &quot;#1&quot;)" />
     <Property Id="PERUSERFOLDER" Secure="yes" />
     <Property Id="PERMACHINEFOLDER" Secure="yes" />
 
@@ -100,6 +113,11 @@
         <RegistryValue Root="HKMU" Key="Software\GodSaveTheScreen\Installer" Name="Version" Type="string" Value="$(ProductVersion)" />
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\GodSaveTheScreen.exe" Type="string" Value="[INSTALLFOLDER]GodSaveTheScreen.exe" />
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\GodSaveTheScreen.exe" Name="Path" Type="string" Value="[INSTALLFOLDER]" />
+      </Component>
+
+      <!-- Sperre der Update-Prüfung: die App liest diesen Wert (zusätzlich zur Richtlinie unter Software\Policies). -->
+      <Component Id="UpdateCheckLock" Condition="DISABLEUPDATECHECK = 1">
+        <RegistryValue Root="HKMU" Key="Software\GodSaveTheScreen\Installer" Name="DisableUpdateCheck" Type="integer" Value="1" KeyPath="yes" />
       </Component>
 
       <!-- Projektdateien (.gsts) mit dem Editor öffnen. -->

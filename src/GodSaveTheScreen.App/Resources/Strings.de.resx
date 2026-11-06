@@ -744,6 +744,29 @@ Tipp: In den Einstellungen können Sie die Taste Druck einem Aufnahmemodus zuwei
   <data name="Cut_UndoUncut" xml:space="preserve"><value>Schnitt zurücknehmen</value></data>
   <data name="Cut_UndoUncutAll" xml:space="preserve"><value>Alle Schnitte entfernen</value></data>
   <data name="Cut_ObjectsMovedToEdge" xml:space="preserve"><value>{0} Objekt(e) an die Schnittkante verschoben</value></data>
+  <data name="Update_AskTitle" xml:space="preserve"><value>Nach Updates suchen?</value></data>
+  <data name="Update_AskMessage" xml:space="preserve"><value>GodSaveTheScreen kann einmal täglich prüfen, ob eine neue Version erschienen ist. Dazu wird die öffentliche Release-Liste auf GitHub (api.github.com) abgefragt.
+
+GitHub erfährt dabei Ihre IP-Adresse sowie Programmname und -version – sonst wird nichts übermittelt. Es wird nichts heruntergeladen oder installiert; Sie erfahren nur, dass eine neuere Version existiert, mit einem Link zur Downloadseite.
+
+Sie können das jederzeit unter Einstellungen → Info ändern. Nach Updates suchen?</value></data>
+  <data name="Update_TrayTitle" xml:space="preserve"><value>Neue Version verfügbar</value></data>
+  <data name="Update_TrayMessage" xml:space="preserve"><value>GodSaveTheScreen {0} ist verfügbar. Klicken öffnet die Downloadseite.</value></data>
+  <data name="Update_BannerFormat" xml:space="preserve"><value>Version {0} ist verfügbar.</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Zur Downloadseite</value></data>
+  <data name="Update_Skip" xml:space="preserve"><value>Diese Version überspringen</value></data>
+  <data name="Update_Section" xml:space="preserve"><value>Updates</value></data>
+  <data name="Update_Auto" xml:space="preserve"><value>Automatisch nach Updates suchen (einmal täglich)</value></data>
+  <data name="Update_CheckNow" xml:space="preserve"><value>Jetzt prüfen</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Prüfe …</value></data>
+  <data name="Update_StatusUpToDate" xml:space="preserve"><value>Sie verwenden die neueste Version.</value></data>
+  <data name="Update_StatusAvailable" xml:space="preserve"><value>Version {0} ist verfügbar.</value></data>
+  <data name="Update_StatusNotChecked" xml:space="preserve"><value>Noch nicht geprüft. Ohne Ihre Zustimmung wird keine Verbindung aufgebaut.</value></data>
+  <data name="Update_StatusFailed" xml:space="preserve"><value>Die Prüfung hat nicht funktioniert (keine Verbindung oder GitHub nicht erreichbar).</value></data>
+  <data name="Update_StatusLocked" xml:space="preserve"><value>Vom Administrator deaktiviert.</value></data>
+  <data name="Update_StatusUnavailable" xml:space="preserve"><value>In dieser Version nicht verfügbar.</value></data>
+  <data name="Update_StatusSkipped" xml:space="preserve"><value>Version {0} wird übersprungen.</value></data>
+  <data name="Update_LastChecked" xml:space="preserve"><value>Zuletzt geprüft: {0}</value></data>
   <data name="Overlay_HintScroll" xml:space="preserve"><value>Fenster anklicken oder den Bereich aufziehen, der gescrollt werden soll · Esc zum Abbrechen</value></data>
   <data name="Scroll_Preparing" xml:space="preserve"><value>Scrollmethode wird geprüft …</value></data>
   <data name="Scroll_StatusAuto" xml:space="preserve"><value>Scrollt automatisch …</value></data>

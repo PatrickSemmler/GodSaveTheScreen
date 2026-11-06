@@ -58,6 +58,9 @@ public interface INotificationService
 {
     /// <summary>„Gespeichert unter …“; Klick öffnet den Ordner.</summary>
     void ShowSaved(string path);
+
+    /// <summary>Weist auf eine neuere Version hin (einmal je Version); Klick öffnet die Release-Seite.</summary>
+    void ShowUpdateAvailable(string version, string url);
 }
 
 /// <summary>Oberfläche der Anwendung (Fenster öffnen, beenden).</summary>

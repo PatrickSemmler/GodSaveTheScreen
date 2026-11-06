@@ -20,6 +20,14 @@
       <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </StackPanel.Resources>
     <ui:TitleBar Title="{l:Loc Start_Title}" />
+    <Border Margin="16,8,16,0" Padding="12,6" CornerRadius="4" Background="{DynamicResource ControlFillColorSecondaryBrush}"
+            Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVisibility}}">
+      <DockPanel>
+        <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{l:Loc Update_Skip}" Command="{Binding SkipUpdateCommand}" />
+        <ui:Button DockPanel.Dock="Right" Margin="8,0,0,0" Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload24}" Content="{l:Loc Update_Download}" Command="{Binding OpenUpdateCommand}" />
+        <TextBlock Text="{Binding UpdateText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </DockPanel>
+    </Border>
     <Grid Margin="16,8,16,8">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />

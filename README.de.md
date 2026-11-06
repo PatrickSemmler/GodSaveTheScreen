@@ -115,8 +115,8 @@ msiexec /i GodSaveTheScreen-1.10.1.0-win-x64.msi /qn              # nur aktuelle
 GodSaveTheScreen-1.10.1.0-win-x64-Setup.exe /quiet InstallScope=PerMachine
 ```
 
-- MSI-Properties: `ALLUSERS=1` (für alle Benutzer), `MSIINSTALLPERUSER=1` (nur Benutzer, Standard), `INSTALLFOLDER`, `STARTMENUSHORTCUT=0`
-- Setup-EXE: `InstallScope=PerMachine|PerUser`, `InstallFolder=<Ordner>`, `StartMenuShortcut=0`. Burns eigene Schalter `/permachine`/`/peruser` wirken nicht.
+- MSI-Properties: `ALLUSERS=1` (für alle Benutzer), `MSIINSTALLPERUSER=1` (nur Benutzer, Standard), `INSTALLFOLDER`, `STARTMENUSHORTCUT=0`, `DISABLEUPDATECHECK=1` (siehe [Datenschutz und Netzwerk](#datenschutz-und-netzwerk))
+- Setup-EXE: `InstallScope=PerMachine|PerUser`, `InstallFolder=<Ordner>`, `StartMenuShortcut=0`, `DisableUpdateCheck=1`. Burns eigene Schalter `/permachine`/`/peruser` wirken nicht.
 - Updates ersetzen eine Installation derselben Art und übernehmen Ordner und Startmenü-Wahl; ein Wechsel zwischen „Benutzer“ und „alle Benutzer“ ergibt zwei Installationen.
 - „Mit Windows starten“ stellt jeder Benutzer in der App ein, nicht das Setup.
 
@@ -125,6 +125,14 @@ GodSaveTheScreen-1.10.1.0-win-x64-Setup.exe /quiet InstallScope=PerMachine
 **SmartScreen:** EXE und Installer sind noch nicht signiert. Beim ersten Start zeigt Windows deshalb unter Umständen „Der Computer wurde durch Windows geschützt“: *Weitere Informationen → Trotzdem ausführen*.
 
 **Taste `Druck`:** Unter Windows 11 kann sie vom System belegt sein (*Einstellungen → Barrierefreiheit → Tastatur → „Schaltfläche ‚Druck‘ zum Öffnen der Bildschirmaufnahme verwenden“*). Erst nach dem Ausschalten lässt sie sich in GodSaveTheScreen einem Aufnahmemodus zuweisen.
+
+## Datenschutz und Netzwerk
+
+GodSaveTheScreen arbeitet lokal: Bildschirmfotos, Texterkennung und Projekte verlassen Ihren Rechner nie. Der einzige Netzwerkzugriff ist ein optionaler **Update-Hinweis**, und er findet nur mit Ihrer Zustimmung statt:
+
+- Beim ersten Start fragt das Programm einmal, ob es nach neuen Versionen suchen darf. **Ohne Ihre Zustimmung wird keine Verbindung aufgebaut.** Ändern können Sie das unter *Einstellungen → Info*.
+- Bei Zustimmung fragt es höchstens einmal täglich die öffentliche Release-Liste auf GitHub (`api.github.com`) ab. GitHub erfährt Ihre IP-Adresse sowie Programmname und -version – sonst wird nichts gesendet. Es wird nie etwas heruntergeladen oder installiert; Sie erfahren nur, dass eine neuere Version existiert, mit einem Link zur Downloadseite.
+- Administratoren können die Prüfung ganz sperren: DWORD-Wert `DisableUpdateCheck` = 1 unter `HKLM\Software\Policies\GodSaveTheScreen` (oder `HKCU`) oder Installation mit `DISABLEUPDATECHECK=1` / `DisableUpdateCheck=1`. Dann gibt es weder Frage noch Verbindung.
 
 ## Aus dem Quelltext bauen
 

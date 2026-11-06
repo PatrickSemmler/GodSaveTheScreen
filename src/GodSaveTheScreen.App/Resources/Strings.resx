@@ -744,6 +744,29 @@ Tip: You can assign the Print Screen key to a capture mode in the settings. On W
   <data name="Cut_UndoUncut" xml:space="preserve"><value>Undo cut</value></data>
   <data name="Cut_UndoUncutAll" xml:space="preserve"><value>Remove all cuts</value></data>
   <data name="Cut_ObjectsMovedToEdge" xml:space="preserve"><value>{0} object(s) moved to the cut edge</value></data>
+  <data name="Update_AskTitle" xml:space="preserve"><value>Check for updates?</value></data>
+  <data name="Update_AskMessage" xml:space="preserve"><value>GodSaveTheScreen can check once a day whether a new version is available. For this it asks the public release list on GitHub (api.github.com).
+
+GitHub learns your IP address and the program name and version – nothing else is sent. Nothing is downloaded or installed; you are only told when a newer version exists, with a link to the download page.
+
+You can change this at any time under Settings → About. Check for updates?</value></data>
+  <data name="Update_TrayTitle" xml:space="preserve"><value>New version available</value></data>
+  <data name="Update_TrayMessage" xml:space="preserve"><value>GodSaveTheScreen {0} is available. Click to open the download page.</value></data>
+  <data name="Update_BannerFormat" xml:space="preserve"><value>Version {0} is available.</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Go to download page</value></data>
+  <data name="Update_Skip" xml:space="preserve"><value>Skip this version</value></data>
+  <data name="Update_Section" xml:space="preserve"><value>Updates</value></data>
+  <data name="Update_Auto" xml:space="preserve"><value>Check for updates automatically (once a day)</value></data>
+  <data name="Update_CheckNow" xml:space="preserve"><value>Check now</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Checking …</value></data>
+  <data name="Update_StatusUpToDate" xml:space="preserve"><value>You are using the latest version.</value></data>
+  <data name="Update_StatusAvailable" xml:space="preserve"><value>Version {0} is available.</value></data>
+  <data name="Update_StatusNotChecked" xml:space="preserve"><value>Not checked yet. Without your consent, no connection is made.</value></data>
+  <data name="Update_StatusFailed" xml:space="preserve"><value>The check did not work (no connection or GitHub unavailable).</value></data>
+  <data name="Update_StatusLocked" xml:space="preserve"><value>Disabled by the administrator.</value></data>
+  <data name="Update_StatusUnavailable" xml:space="preserve"><value>Not available in this build.</value></data>
+  <data name="Update_StatusSkipped" xml:space="preserve"><value>Version {0} is skipped.</value></data>
+  <data name="Update_LastChecked" xml:space="preserve"><value>Last checked: {0}</value></data>
   <data name="Overlay_HintScroll" xml:space="preserve"><value>Click a window or drag the area to scroll · Esc to cancel</value></data>
   <data name="Scroll_Preparing" xml:space="preserve"><value>Checking how to scroll…</value></data>
   <data name="Scroll_StatusAuto" xml:space="preserve"><value>Scrolling automatically…</value></data>

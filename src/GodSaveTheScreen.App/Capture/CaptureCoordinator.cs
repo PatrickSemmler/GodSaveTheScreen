@@ -31,6 +31,9 @@ public sealed record CaptureRequest(CaptureMode Mode, TimeSpan Delay = default, 
 /// <summary>Startet Aufnahmen (vom Editor aus nutzbar, ohne den Koordinator zu kennen).</summary>
 public interface ICaptureLauncher
 {
+    /// <summary>Eine Aufnahme läuft gerade (Timer, Auswahl oder Ergebnis).</summary>
+    bool IsCapturing { get; }
+
     Task StartAsync(CaptureRequest request, CancellationToken cancellationToken = default);
 }
 

@@ -34,6 +34,14 @@ public static class AppServiceCollectionExtensions
         services.AddSingleton<IHelpService, HelpService>();
         services.AddSingleton<IAppShell, AppShell>();
         services.AddSingleton<ISessionState, SessionState>();
+
+        // Update-Hinweis: erster Netzwerkzugriff der Anwendung, nur mit Zustimmung und ohne Sperre.
+        services.AddSingleton<IPolicyValueReader, RegistryPolicyValueReader>();
+        services.AddSingleton<GodSaveTheScreen.Core.Updates.IUpdateCheckLock, UpdateCheckLock>();
+        services.AddSingleton<IGitHubReleaseClient>(_ => new GitHubReleaseClient(AppInfo.RepositoryUrl, AppInfo.Version.ToString()));
+        services.AddSingleton<UpdateCheckService>();
+        services.AddSingleton<IUpdateCheckService>(sp => sp.GetRequiredService<UpdateCheckService>());
+        services.AddSingleton<IHostedService>(sp => sp.GetRequiredService<UpdateCheckService>());
         services.AddSingleton<FirstRunHint>();
 
         // Ziele eines aufgenommenen Bildes (Hinweis, Menü); die Reihenfolge ist die der Anzeige.

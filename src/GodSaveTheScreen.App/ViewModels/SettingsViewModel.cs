@@ -77,6 +77,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IHelpService _help;
     private readonly string _startLanguage;
     private readonly IOcrService? _ocr;
+    private readonly IUpdateCheckService? _updates;
+    private UpdateCheckOutcome? _lastUpdateOutcome;
 
     public SettingsViewModel(
         ISettingsService settings,
@@ -86,7 +88,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         IAppPaths paths,
         IDialogService dialogs,
         IHelpService help,
-        IOcrService? ocr = null)
+        IOcrService? ocr = null,
+        IUpdateCheckService? updates = null)
     {
         _settings = settings;
         _autostart = autostart;
@@ -96,6 +99,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         _dialogs = dialogs;
         _help = help;
         _ocr = ocr;
+        _updates = updates;
+        if (_updates is not null)
+        {
+            _updates.Changed += OnUpdatesChanged;
+        }
+
         _startLanguage = settings.Current.Language;
 
         Languages =
@@ -473,6 +482,115 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string Copyright { get; } =
         typeof(SettingsViewModel).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyCopyrightAttribute), false)
             is [System.Reflection.AssemblyCopyrightAttribute { Copyright: { Length: > 0 } text }, ..] ? text : string.Empty;
+
+    // Updates (nur Hinweis mit Link; es wird nichts heruntergeladen oder installiert)
+
+    /// <summary>Der Abschnitt „Updates“ wird gezeigt.</summary>
+    public bool ShowUpdates => _updates is not null;
+
+    /// <summary>Ein Administrator hat die Prüfung gesperrt: Schalter und „Jetzt prüfen“ sind aus, es entsteht nie eine Verbindung.</summary>
+    public bool IsUpdateLocked => _updates?.IsLocked ?? false;
+
+    public bool CanChangeUpdates => _updates is { IsLocked: false, IsSupported: true };
+
+    /// <summary>Schalter „Automatisch nach Updates suchen“; Einschalten gilt als Zustimmung und prüft sofort.</summary>
+    public bool UpdateAutoEnabled
+    {
+        get => _updates?.Setting == Core.Updates.UpdateCheckSetting.Enabled;
+        set
+        {
+            if (_updates is null || !CanChangeUpdates || UpdateAutoEnabled == value)
+            {
+                return;
+            }
+
+            _updates.SetEnabled(value);
+            if (value)
+            {
+                _ = CheckUpdateNowAsync();
+            }
+        }
+    }
+
+    public bool HasUpdateAvailable => _updates?.Available is not null;
+
+    public string UpdateStatusText
+    {
+        get
+        {
+            if (_updates is null)
+            {
+                return string.Empty;
+            }
+
+            if (_updates.IsLocked)
+            {
+                return Strings.Update_StatusLocked;
+            }
+
+            if (!_updates.IsSupported)
+            {
+                return Strings.Update_StatusUnavailable;
+            }
+
+            if (_updates.IsChecking)
+            {
+                return Strings.Update_Checking;
+            }
+
+            var settings = _settings.Current;
+            if (_updates.Available is { } update)
+            {
+                return string.Format(CultureInfo.CurrentUICulture, Strings.Update_StatusAvailable, update.Version);
+            }
+
+            if (_lastUpdateOutcome == UpdateCheckOutcome.Failed)
+            {
+                return Strings.Update_StatusFailed;
+            }
+
+            if (Core.Updates.UpdatePolicy.IsNewer(settings.LatestKnownVersion, AppInfo.Version) && settings.SkippedUpdateVersion is { } skipped)
+            {
+                return string.Format(CultureInfo.CurrentUICulture, Strings.Update_StatusSkipped, skipped);
+            }
+
+            return settings.LastUpdateCheckUtc is { } last
+                ? Strings.Update_StatusUpToDate + " " + string.Format(CultureInfo.CurrentUICulture, Strings.Update_LastChecked, last.ToLocalTime().ToString("g", CultureInfo.CurrentUICulture))
+                : Strings.Update_StatusNotChecked;
+        }
+    }
+
+    private bool CanCheckUpdateNow => CanChangeUpdates && _updates is { IsChecking: false };
+
+    [RelayCommand(CanExecute = nameof(CanCheckUpdateNow))]
+    private async Task CheckUpdateNowAsync()
+    {
+        if (_updates is null)
+        {
+            return;
+        }
+
+        _lastUpdateOutcome = await _updates.CheckNowAsync();
+        RefreshUpdates();
+    }
+
+    [RelayCommand]
+    private void OpenUpdate() => _updates?.OpenReleasePage();
+
+    [RelayCommand]
+    private void SkipUpdate() => _updates?.SkipAvailable();
+
+    private void OnUpdatesChanged(object? sender, EventArgs e) => RefreshUpdates();
+
+    private void RefreshUpdates()
+    {
+        OnPropertyChanged(nameof(UpdateAutoEnabled));
+        OnPropertyChanged(nameof(UpdateStatusText));
+        OnPropertyChanged(nameof(HasUpdateAvailable));
+        OnPropertyChanged(nameof(IsUpdateLocked));
+        OnPropertyChanged(nameof(CanChangeUpdates));
+        CheckUpdateNowCommand.NotifyCanExecuteChanged();
+    }
 
     /// <summary>Entwickler aus <c>Directory.Build.props</c> (<c>&lt;Authors&gt;</c>).</summary>
     public string Author { get; } = AssemblyMetadata("Authors");

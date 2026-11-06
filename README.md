@@ -115,8 +115,8 @@ msiexec /i GodSaveTheScreen-1.10.1.0-win-x64.msi /qn              # current user
 GodSaveTheScreen-1.10.1.0-win-x64-Setup.exe /quiet InstallScope=PerMachine
 ```
 
-- MSI properties: `ALLUSERS=1` (all users), `MSIINSTALLPERUSER=1` (current user, default), `INSTALLFOLDER`, `STARTMENUSHORTCUT=0`
-- Setup EXE: `InstallScope=PerMachine|PerUser`, `InstallFolder=<folder>`, `StartMenuShortcut=0`. Burn's own `/permachine` and `/peruser` switches have no effect.
+- MSI properties: `ALLUSERS=1` (all users), `MSIINSTALLPERUSER=1` (current user, default), `INSTALLFOLDER`, `STARTMENUSHORTCUT=0`, `DISABLEUPDATECHECK=1` (see [Privacy and network](#privacy-and-network))
+- Setup EXE: `InstallScope=PerMachine|PerUser`, `InstallFolder=<folder>`, `StartMenuShortcut=0`, `DisableUpdateCheck=1`. Burn's own `/permachine` and `/peruser` switches have no effect.
 - Updates replace an installation of the same kind and keep its folder and Start menu choice. Switching between “current user” and “all users” results in two installations.
 - “Start with Windows” is set by each user in the app, not by the setup.
 
@@ -125,6 +125,14 @@ GodSaveTheScreen-1.10.1.0-win-x64-Setup.exe /quiet InstallScope=PerMachine
 **SmartScreen:** the EXE and installers are not signed yet, so Windows may show “Windows protected your PC” on first start. Choose *More info → Run anyway*.
 
 **Print Screen key:** on Windows 11 the key may be taken by the system (*Settings → Accessibility → Keyboard → “Use the Print screen key to open screen capture”*). Turn that option off before assigning the key in GodSaveTheScreen.
+
+## Privacy and network
+
+GodSaveTheScreen works locally: screenshots, text recognition and projects never leave your computer. The only network access is an optional **update notice**, and it only happens if you agree:
+
+- At the first start the program asks once whether it may check for new versions. **Without your consent no connection is made.** You can change it in *Settings → About*.
+- If you agree, it asks the public release list on GitHub (`api.github.com`) at most once a day. GitHub learns your IP address and the program name and version – nothing else is sent. It never downloads or installs anything; it only tells you that a newer version exists, with a link to the download page.
+- Administrators can switch the check off completely: set the DWORD value `DisableUpdateCheck` = 1 under `HKLM\Software\Policies\GodSaveTheScreen` (or `HKCU`), or install with `DISABLEUPDATECHECK=1` / `DisableUpdateCheck=1`. Then there is no question and no connection.
 
 ## Building from source
 

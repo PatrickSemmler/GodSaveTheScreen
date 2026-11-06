@@ -3,6 +3,7 @@ using GodSaveTheScreen.Core.Capture;
 using GodSaveTheScreen.Core.Emoji;
 using GodSaveTheScreen.Core.Geometry;
 using GodSaveTheScreen.Core.Imaging;
+using GodSaveTheScreen.Core.Updates;
 
 namespace GodSaveTheScreen.Core.Settings;
 
@@ -276,6 +277,29 @@ public sealed record AppSettings
     /// <summary>Sprache der Texterkennung (BCP-47, z. B. <c>de-DE</c>); leer = automatisch (Profilsprachen von Windows).</summary>
     public string OcrLanguage { get; init; } = string.Empty;
 
+    // Update-Hinweis (nur Hinweis mit Link; die App lädt und installiert nichts)
+
+    /// <summary>Zustimmung zur täglichen Prüfung der GitHub-Releases; ohne Zustimmung (<c>NotAsked</c>, <c>Disabled</c>) gibt es keine Verbindung.</summary>
+    public UpdateCheckSetting UpdateCheck { get; init; } = UpdateCheckSetting.NotAsked;
+
+    /// <summary>Zeitpunkt der letzten erfolgreichen Prüfung (UTC); <c>null</c> = noch nie.</summary>
+    public DateTimeOffset? LastUpdateCheckUtc { get; init; }
+
+    /// <summary>ETag der letzten Antwort (für <c>If-None-Match</c>, schont den Grenzwert von GitHub).</summary>
+    public string? UpdateEtag { get; init; }
+
+    /// <summary>Neueste bekannte Version (Tag der letzten Antwort), auch ohne neue Abfrage anzeigbar.</summary>
+    public string? LatestKnownVersion { get; init; }
+
+    /// <summary>Seite des neuesten Releases (bereits auf das eigene Repository geprüft).</summary>
+    public string? LatestReleaseUrl { get; init; }
+
+    /// <summary>Version, für die der Hinweis unterdrückt wird („Diese Version überspringen“); eine neuere meldet sich wieder.</summary>
+    public string? SkippedUpdateVersion { get; init; }
+
+    /// <summary>Version, für die die Tray-Meldung schon erschien (je Version einmal).</summary>
+    public string? NotifiedUpdateVersion { get; init; }
+
     /// <summary>
     /// Ersetzt Werte, die beim Lesen einer älteren Datei als <c>null</c> ankommen (der JSON-Deserialisierer
     /// übernimmt die Standardwerte fehlender Felder nicht in jedem Fall), durch Standardwerte.
@@ -321,6 +345,7 @@ public sealed record AppSettings
             ImageDefaults = (ImageDefaults ?? new ImageStyle()).Normalized(),
             FrameDefaults = (FrameDefaults ?? new FrameStyle()).WithoutImage().Clamped(),
             CutDefaults = (CutDefaults ?? new CutStyle()).Clamped(),
+            UpdateCheck = Enum.IsDefined(UpdateCheck) ? UpdateCheck : UpdateCheckSetting.NotAsked,
             EmojiRecent = EmojiRecent ?? [],
             EmojiFavorites = EmojiFavorites ?? [],
             RecentColors = RecentColors ?? [],

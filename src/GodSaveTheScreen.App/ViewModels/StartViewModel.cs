@@ -22,6 +22,25 @@ public sealed partial class StartViewModel : ObservableObject
 {
     public const int MaxTimerSeconds = 3600;
 
+    /// <summary>Eine neuere Version ist bekannt (und nicht übersprungen): dezenter Balken im Startfenster.</summary>
+    public bool HasUpdate => _updates?.Available is not null;
+
+    public string UpdateText => _updates?.Available is { } update
+        ? string.Format(CultureInfo.CurrentUICulture, Strings.Update_BannerFormat, update.Version)
+        : string.Empty;
+
+    [RelayCommand]
+    private void OpenUpdate() => _updates?.OpenReleasePage();
+
+    [RelayCommand]
+    private void SkipUpdate() => _updates?.SkipAvailable();
+
+    private void OnUpdatesChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(HasUpdate));
+        OnPropertyChanged(nameof(UpdateText));
+    }
+
     private readonly CaptureCoordinator _coordinator;
     private readonly ISettingsService _settings;
     private readonly IAppShell _shell;
@@ -29,6 +48,7 @@ public sealed partial class StartViewModel : ObservableObject
     private readonly IDialogService _dialogs;
     private readonly IRecentFilesService _recents;
     private readonly IProjectService _projects;
+    private readonly IUpdateCheckService? _updates;
 
     public StartViewModel(
         CaptureCoordinator coordinator,
@@ -37,7 +57,8 @@ public sealed partial class StartViewModel : ObservableObject
         IEditorService editors,
         IDialogService dialogs,
         IRecentFilesService recents,
-        IProjectService projects)
+        IProjectService projects,
+        IUpdateCheckService? updates = null)
     {
         _coordinator = coordinator;
         _settings = settings;
@@ -46,6 +67,12 @@ public sealed partial class StartViewModel : ObservableObject
         _dialogs = dialogs;
         _recents = recents;
         _projects = projects;
+        _updates = updates;
+        if (_updates is not null)
+        {
+            _updates.Changed += OnUpdatesChanged;
+        }
+
         _recents.Changed += OnRecentsChanged;
         RefreshRecents();
 
