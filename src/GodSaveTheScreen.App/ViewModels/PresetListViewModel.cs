@@ -23,15 +23,22 @@ public sealed class PresetItem
         FillBrush = ToBrush(fill);
         LineBrush = ToBrush(line);
         ShowSample = preset.Text is not null || preset.Callout is not null;
-        HasThumbnail = preset.Frame is not null;
+        HasThumbnail = preset.Frame is not null || preset.Stamp is not null;
     }
 
-    /// <summary>Rahmenvorlagen zeigen statt des Farbfelds ein Vorschaubild des Rahmens um ein Musterfenster.</summary>
+    /// <summary>
+    /// Rahmen- und Stempelvorlagen zeigen statt des Farbfelds ein Vorschaubild (Rahmen um ein Musterfenster bzw. den Stempel selbst).
+    /// </summary>
     public bool HasThumbnail { get; }
 
     public bool IsListEntry => !HasThumbnail;
 
-    public ImageSource? Thumbnail => Preset.Frame is { } frame ? FramePresetThumbnails.Get(frame) : null;
+    public ImageSource? Thumbnail => Preset switch
+    {
+        { Frame: { } frame } => FramePresetThumbnails.Get(frame),
+        { Stamp: { } stamp } => StampPresetThumbnails.Get(stamp),
+        _ => null,
+    };
 
     public ToolPreset Preset { get; }
 
@@ -80,6 +87,11 @@ public sealed class PresetItem
         if (preset.Magnifier is { } magnifier)
         {
             return (ArgbColor.Transparent, magnifier.Border.Color);
+        }
+
+        if (preset.Stamp is { } stamp)
+        {
+            return (ArgbColor.Transparent, stamp.Color);
         }
 
         if (preset.Frame is { } frame)
@@ -137,8 +149,8 @@ public sealed partial class PresetListViewModel : ObservableObject, IDisposable
 
     public bool HasItems => Items.Count > 0;
 
-    /// <summary>Die Vorlagen werden als Raster mit Vorschaubildern gezeigt (Rahmen-Werkzeug).</summary>
-    public bool ShowGrid => ToolId == FrameTool.ToolId;
+    /// <summary>Die Vorlagen werden als Raster mit Vorschaubildern gezeigt (Rahmen- und Stempel-Werkzeug).</summary>
+    public bool ShowGrid => ToolId is FrameTool.ToolId or StampTool.ToolId;
 
     public bool IsEmpty => IsApplicable && !HasItems;
 
@@ -156,7 +168,7 @@ public sealed partial class PresetListViewModel : ObservableObject, IDisposable
 
             if (_items is null || _itemsToolId != id)
             {
-                IEnumerable<PresetItem> builtIn = id == FrameTool.ToolId ? FramePresets.BuiltIn.Select(p => new PresetItem(p, isBuiltIn: true)) : [];
+                var builtIn = PresetStyles.BuiltIn(id).Select(p => new PresetItem(p, isBuiltIn: true));
                 _items = [.. builtIn, .. _context.Presets.GetPresets(id).Select(p => new PresetItem(p))];
                 _itemsToolId = id;
             }
@@ -210,7 +222,7 @@ public sealed partial class PresetListViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (id == FrameTool.ToolId && FramePresets.IsBuiltInName(name))
+        if (PresetStyles.IsBuiltInName(id, name))
         {
             _dialogs.ShowInfo(Strings.Preset_SaveTitle, Strings.Preset_BuiltInName);
             return;

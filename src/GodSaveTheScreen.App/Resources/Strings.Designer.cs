@@ -1001,7 +1001,6 @@ public static class Strings
 
     public static string Stamp_Hint => ResourceManager.GetString("Stamp_Hint", Culture) ?? "Stamp_Hint";
 
-    public static string Stamp_QuickText => ResourceManager.GetString("Stamp_QuickText", Culture) ?? "Stamp_QuickText";
 
     public static string Stamp_Text => ResourceManager.GetString("Stamp_Text", Culture) ?? "Stamp_Text";
 

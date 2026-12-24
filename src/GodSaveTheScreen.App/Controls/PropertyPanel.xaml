@@ -716,24 +716,6 @@
             <TextBlock Text="{l:Loc Stamp_Hint}" TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8"
                        Visibility="{Binding ShowDefaults, Converter={StaticResource BoolToVisibility}}" />
 
-            <controls:PanelSection Header="{l:Loc Stamp_QuickText}" SectionKey="StampQuickText">
-              <ItemsControl ItemsSource="{Binding QuickTexts}" Focusable="False" Margin="0,4,0,0">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <UniformGrid Columns="2" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Button Content="{Binding}" Margin="0,0,3,3" Padding="4,4" HorizontalAlignment="Stretch" FontSize="11"
-                            Command="{Binding DataContext.ApplyTextCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                            CommandParameter="{Binding}"
-                            AutomationProperties.Name="{Binding}" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </controls:PanelSection>
-
             <controls:PanelSection Header="{l:Loc Section_Style}" SectionKey="Style">
               <controls:PanelSection.Summary>
                 <Border Style="{StaticResource SummarySwatch}" Background="{Binding Color, Converter={StaticResource ColorBrush}}" />

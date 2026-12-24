@@ -33,24 +33,12 @@ public sealed partial class StampPropertiesViewModel : ObservableObject, IDispos
             new Choice<StampFrameShape>(Strings.Stamp_Frame_Double, StampFrameShape.DoubleLine),
             new Choice<StampFrameShape>(Strings.Stamp_Frame_Oval, StampFrameShape.Oval),
         ];
-        QuickTexts =
-        [
-            Strings.Stamp_Text_Approved,
-            Strings.Stamp_Text_Done,
-            Strings.Stamp_Text_Confidential,
-            Strings.Stamp_Text_Draft,
-            Strings.Stamp_Text_Rejected,
-            Strings.Stamp_Text_Important,
-        ];
         _context.Selection.Changed += OnStateChanged;
         _context.Undo.Changed += OnStateChanged;
         _context.Stamp.Changed += OnStateChanged;
     }
 
     public IReadOnlyList<Choice<StampFrameShape>> FrameChoices { get; }
-
-    /// <summary>Schnellauswahl häufiger Stempeltexte (Sprache der Oberfläche).</summary>
-    public IReadOnlyList<string> QuickTexts { get; }
 
     private IReadOnlyList<StampAnnotation> Stamps => [.. _context.Selection.Items.OfType<StampAnnotation>()];
 
@@ -95,7 +83,7 @@ public sealed partial class StampPropertiesViewModel : ObservableObject, IDispos
 
     public bool IsFontMissing => FontFamilyName is { } name && !FontCatalog.Exists(name);
 
-    /// <summary>Text der Auswahl bzw. des nächsten Stempels (Bearbeitung direkt im Objekt; hier nur zur Anzeige der Schnellauswahl).</summary>
+    /// <summary>Text der Auswahl bzw. des nächsten Stempels (Bearbeitung direkt im Objekt oder über Vorlagen).</summary>
     public string? Text => IsDefaultsMode ? _context.Stamp.Text : StyleEditing.TryCommon(Stamps, s => s.Text, out var v) ? v : null;
 
     public string? FontFamilyName
@@ -314,25 +302,6 @@ public sealed partial class StampPropertiesViewModel : ObservableObject, IDispos
         _context.Selection.Changed -= OnStateChanged;
         _context.Undo.Changed -= OnStateChanged;
         _context.Stamp.Changed -= OnStateChanged;
-    }
-
-    /// <summary>Setzt den Text der ausgewählten Stempel bzw. des nächsten Stempels.</summary>
-    [RelayCommand]
-    private void ApplyText(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return;
-        }
-
-        if (!IsDefaultsMode)
-        {
-            StyleEditing.Apply(_context, nameof(Text), Stamps, text, s => s.Text, (s, v) => s.Text = v, Strings.Stamp_Text);
-        }
-
-        _context.Stamp.Text = text;
-
-        Refresh();
     }
 
     /// <summary>Neues Abnutzungsmuster für die ausgewählten Stempel (ein Undo-Schritt).</summary>

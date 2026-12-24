@@ -281,7 +281,7 @@
 <ul>
   <li><b>Save:</b> disk icon – saves the current settings under a name (same name = overwrite, after asking).</li>
   <li><b>Apply:</b> click a preset – without a selection it becomes the tool's default, with a selection it is applied to the selected objects.</li>
-  <li><b>Rename</b> and <b>Delete</b> with the buttons next to it. Text comes with built-in presets (Label, Warning, Note, Hint) that can be restored.</li>
+  <li><b>Rename</b> and <b>Delete</b> with the buttons next to it. Text comes with built-in presets (Label, Warning, Note, Hint) that can be restored. Frame and stamp have fixed built-in presets that cannot be renamed or deleted.</li>
 </ul>
 <p><span class="ui">Restore defaults</span> (visible only when nothing is selected) resets all settings of the tool to the built-in values. Presets are kept.</p>
 
@@ -467,7 +467,7 @@
 <p>A stamp is a single-colour frame with text that looks like a real rubber stamp – ideal for “APPROVED”, “DRAFT” or “CONFIDENTIAL”.</p>
 <ol class="steps">
   <li>Click on the canvas – the stamp appears with its text selected.</li>
-  <li>Type your own text (multiple lines possible) or pick one from <span class="ui">Quick text</span> in the panel.</li>
+  <li>Type your own text (multiple lines possible), or pick a <a href="#presets">preset</a> in the panel beforehand.</li>
   <li><kbd>Ctrl+Enter</kbd> or <kbd>Esc</kbd> finishes.</li>
 </ol>
 <ul>
@@ -478,6 +478,7 @@
   <li><b>Opacity</b></li>
 </ul>
 <p>A stamp adapts to the length of its text. Dragging a corner handle scales frame and font together. The text stamped last becomes the default text.</p>
+<p><b>Presets</b> store all settings of a stamp <em>including its text</em> and are shown as a grid with previews. Built in are <span class="ui">APPROVED</span>, <span class="ui">DONE</span>, <span class="ui">CONFIDENTIAL</span>, <span class="ui">DRAFT</span>, <span class="ui">REJECTED</span> and <span class="ui">IMPORTANT</span>, each with its own colour and frame shape. Applied to selected stamps, a preset replaces their text too; the wear pattern stays, and every new stamp gets its own.</p>
 </div>
 <figure class="shot"><img src="images/panel-stamp.png" alt="Stamp properties"><figcaption>Stamp</figcaption></figure>
 </div>

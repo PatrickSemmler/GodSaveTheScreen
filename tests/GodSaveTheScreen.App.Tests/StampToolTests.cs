@@ -182,7 +182,7 @@ public sealed class StampToolTests
         panel.FrameShape = StampFrameShape.Oval;
         panel.InkBlend = true;
         panel.DefaultOpacityPercent = 60;
-        panel.ApplyTextCommand.Execute("WICHTIG");
+        h.Context.Stamp.Text = "WICHTIG";
 
         var style = h.Settings.Current.StampDefaults;
         style.Wear.ShouldBe(90);
@@ -248,13 +248,11 @@ public sealed class StampToolTests
 
         panel.Color = ArgbColor.FromRgb(0, 0, 255);
         panel.Rotation = -20;
-        panel.ApplyTextCommand.Execute("ENTWURF");
         var seed = stamp.Seed;
         panel.RerollCommand.Execute(null);
 
         stamp.Color.ShouldBe(ArgbColor.FromRgb(0, 0, 255));
         stamp.SignedRotation.ShouldBe(-20, 1e-9);
-        stamp.Text.ShouldBe("ENTWURF");
         stamp.Seed.ShouldNotBe(seed);
         panel.Rotation.ShouldBe(-20);
         h.Settings.Current.StampDefaults.Color.ShouldBe(ArgbColor.FromRgb(0, 0, 255));

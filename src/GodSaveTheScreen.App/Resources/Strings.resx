@@ -513,7 +513,6 @@ Tip: You can assign the Print Screen key to a capture mode in the settings. On W
   <data name="Tool_Stamp" xml:space="preserve"><value>Stamp (S)</value></data>
   <data name="Shape_Stamp" xml:space="preserve"><value>Stamp</value></data>
   <data name="Stamp_Hint" xml:space="preserve"><value>Click the canvas to place a stamp, then type its text right in the object (Ctrl+Enter or Esc finishes).</value></data>
-  <data name="Stamp_QuickText" xml:space="preserve"><value>Quick text</value></data>
   <data name="Stamp_Text" xml:space="preserve"><value>Stamp text</value></data>
   <data name="Stamp_Text_Approved" xml:space="preserve"><value>APPROVED</value></data>
   <data name="Stamp_Text_Done" xml:space="preserve"><value>DONE</value></data>

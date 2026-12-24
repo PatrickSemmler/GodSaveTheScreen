@@ -78,7 +78,8 @@ public sealed record MagnifierStyle
 /// <summary>
 /// Benannte Vorlage eines Werkzeugs. Genau der zur Werkzeugart passende Stil ist gesetzt:
 /// <see cref="Shape"/> (Formen, Stift, Textmarker; Stift/Textmarker zusätzlich <see cref="Smoothing"/> und <see cref="UsePressure"/>),
-/// <see cref="Text"/>, <see cref="Marker"/>, <see cref="Blur"/>, <see cref="Magnifier"/>, <see cref="Callout"/>, <see cref="Image"/> oder <see cref="Frame"/>.
+/// <see cref="Text"/>, <see cref="Marker"/>, <see cref="Blur"/>, <see cref="Magnifier"/>, <see cref="Callout"/>, <see cref="Image"/>,
+/// <see cref="Stamp"/> oder <see cref="Frame"/>.
 /// </summary>
 public sealed record ToolPreset
 {
@@ -101,6 +102,9 @@ public sealed record ToolPreset
     public CalloutStyle? Callout { get; init; }
 
     public ImageStyle? Image { get; init; }
+
+    /// <summary>Stempel samt Text (Abnutzungsmuster nicht: jeder Stempel bekommt ein eigenes).</summary>
+    public StampStyle? Stamp { get; init; }
 
     /// <summary>Rahmen und Kanteneffekte (Rahmen-Werkzeug).</summary>
     public FrameStyle? Frame { get; init; }

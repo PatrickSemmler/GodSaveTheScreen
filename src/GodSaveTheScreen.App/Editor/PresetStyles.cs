@@ -16,6 +16,7 @@ public enum PresetKind
     Magnifier,
     Callout,
     Image,
+    Stamp,
     Frame,
 }
 
@@ -35,6 +36,7 @@ public static class PresetStyles
         MagnifierTool.ToolId => PresetKind.Magnifier,
         CalloutTool.ToolId => PresetKind.Callout,
         ImageTool.ToolId => PresetKind.Image,
+        StampTool.ToolId => PresetKind.Stamp,
         FrameTool.ToolId => PresetKind.Frame,
         _ => null,
     };
@@ -54,8 +56,20 @@ public static class PresetStyles
         MagnifierAnnotation => MagnifierTool.ToolId,
         CalloutAnnotation => CalloutTool.ToolId,
         ImageAnnotation => ImageTool.ToolId,
+        StampAnnotation => StampTool.ToolId,
         _ => null,
     };
+
+    /// <summary>Mitgelieferte, nicht änderbare Vorlagen des Werkzeugs (Rahmen, Stempel); stehen vor den eigenen Vorlagen.</summary>
+    public static IReadOnlyList<ToolPreset> BuiltIn(string toolId) => toolId switch
+    {
+        FrameTool.ToolId => FramePresets.BuiltIn,
+        StampTool.ToolId => StampPresets.BuiltIn,
+        _ => [],
+    };
+
+    /// <summary>Der Name gehört zu einer eingebauten Vorlage des Werkzeugs (eigene Vorlagen dürfen ihn nicht verwenden).</summary>
+    public static bool IsBuiltInName(string toolId, string? name) => BuiltIn(toolId).Any(p => PresetNames.AreSame(p.Name, name));
 
     /// <summary>Werkzeug, dessen Vorlagen das Panel zeigt: ohne Auswahl das aktive Werkzeug, sonst das der (einheitlichen) Auswahl.</summary>
     public static string? Resolve(IReadOnlyList<Annotation> selection, ToolBase? active)
@@ -105,6 +119,8 @@ public static class PresetStyles
                 return new ToolPreset { Name = name, Callout = CaptureCallout(context.Callout.Style, selection.OfType<CalloutAnnotation>().ToList()) };
             case PresetKind.Image:
                 return new ToolPreset { Name = name, Image = CaptureImage(context.Image.Style, selection.OfType<ImageAnnotation>().ToList()) };
+            case PresetKind.Stamp:
+                return new ToolPreset { Name = name, Stamp = CaptureStamp(context.Stamp.Style with { Text = context.Stamp.Text }, selection.OfType<StampAnnotation>().ToList()) };
             case PresetKind.Frame:
                 return new ToolPreset { Name = name, Frame = (context.Document.Frame ?? new Core.Imaging.FrameStyle()).WithoutImage() };
             default:
@@ -158,6 +174,12 @@ public static class PresetStyles
             context.Undo.Execute(new ReplaceGeometryAction(changes, preset.Name));
         }
 
+        if (changes.Count > 0 && preset.Stamp is not null)
+        {
+            // Wie bei Änderungen im Stempel-Panel wird die angewendete Vorlage auch Vorgabe neuer Stempel.
+            ApplyToDefaults(context, toolId, preset);
+        }
+
         return changes.Count;
     }
 
@@ -201,6 +223,9 @@ public static class PresetStyles
             case ImageAnnotation image when preset.Image is { } style:
                 ImageToolState.Apply(image, style);
                 break;
+            case StampAnnotation stamp when preset.Stamp is { } style:
+                StampToolState.Apply(stamp, style);
+                break;
         }
     }
 
@@ -234,6 +259,10 @@ public static class PresetStyles
                 break;
             case PresetKind.Image when preset.Image is { } image:
                 context.Image.Style = image.Normalized();
+                break;
+            case PresetKind.Stamp when preset.Stamp is { } stamp:
+                var normalized = StampToolState.Normalize(stamp);
+                context.Stamp.Style = string.IsNullOrWhiteSpace(normalized.Text) ? normalized with { Text = context.Stamp.Style.Text } : normalized;
                 break;
         }
     }
@@ -365,6 +394,26 @@ public static class PresetStyles
             Shadow = Common(images, i => i.Shadow, fallback.Shadow),
             Outline = CommonStroke(images, i => i.Outline, fallback.Outline),
             OutlineBlur = Common(images, i => i.OutlineBlur, fallback.OutlineBlur),
+        };
+
+    private static StampStyle CaptureStamp(StampStyle fallback, List<StampAnnotation> stamps) => stamps.Count == 0
+        ? fallback
+        : new StampStyle
+        {
+            Text = Common(stamps, s => s.Text, fallback.Text),
+            FontFamilyName = Common(stamps, s => s.FontFamilyName, fallback.FontFamilyName),
+            FontWeight = Common(stamps, s => s.FontWeight, fallback.FontWeight),
+            FontStyle = Common(stamps, s => s.FontStyle, fallback.FontStyle),
+            FontStretch = Common(stamps, s => s.FontStretch, fallback.FontStretch),
+            FontSize = Common(stamps, s => s.FontSize, fallback.FontSize),
+            Decorations = Common(stamps, s => s.Decorations, fallback.Decorations),
+            Color = Common(stamps, s => s.Color, fallback.Color),
+            FrameShape = Common(stamps, s => s.FrameShape, fallback.FrameShape),
+            FrameThickness = Common(stamps, s => s.FrameThickness, fallback.FrameThickness),
+            Wear = Common(stamps, s => s.Wear, fallback.Wear),
+            Rotation = Common(stamps, s => s.SignedRotation, fallback.Rotation),
+            InkBlend = Common(stamps, s => s.InkBlend, fallback.InkBlend),
+            Opacity = Common(stamps, s => s.Opacity, fallback.Opacity),
         };
 
     private static MagnifierStyle CaptureMagnifier(MagnifierStyle fallback, List<MagnifierAnnotation> magnifiers) => magnifiers.Count == 0

@@ -50,7 +50,7 @@ public sealed class HelpScreenshotGenerator
     private static readonly string[] SectionKeys =
     [
         "Style", "Font", "Colors", "Drawing", "Effect", "Geometry", "Magnifier", "MaskBrush", "MaskSelection", "Numbering",
-        "StampQuickText", "CalloutShape", "FrameBackground", "FrameLayout", "FrameBorder", "FrameShadow", "FrameCorners", "FrameTorn", "FrameVignette", "FrameGrayscale",
+        "CalloutShape", "FrameBackground", "FrameLayout", "FrameBorder", "FrameShadow", "FrameCorners", "FrameTorn", "FrameVignette", "FrameGrayscale",
     ];
 
     [StaFact]
