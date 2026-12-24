@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Security.Principal;
@@ -15,28 +16,50 @@ public sealed class SingleInstanceService : IDisposable
 {
     private const int ConnectTimeoutMs = 3000;
 
-    private readonly string _sid = WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName;
+    /// <summary>Erste Wartezeit nach einem Fehler der Pipe; sie verdoppelt sich bis <see cref="MaxRetryDelay"/>.</summary>
+    private static readonly TimeSpan FirstRetryDelay = TimeSpan.FromMilliseconds(250);
+
+    private static readonly TimeSpan MaxRetryDelay = TimeSpan.FromSeconds(30);
+
+    private readonly string _id;
     private readonly CancellationTokenSource _cts = new();
     private Mutex? _mutex;
     private Task? _serverTask;
 
-    private string MutexName => $"Local\\GodSaveTheScreen-{_sid}";
+    /// <param name="id">Kennung der Instanzgruppe (nur für Tests); ohne Angabe der angemeldete Benutzer.</param>
+    public SingleInstanceService(string? id = null)
+    {
+        _id = id ?? WindowsIdentity.GetCurrent().User?.Value ?? Environment.UserName;
+        using var process = Process.GetCurrentProcess();
+        // Pipe-Namen gelten rechnerweit, der Mutex nur je Windows-Sitzung: die Sitzung gehört deshalb in den Namen.
+        PipeName = $"GodSaveTheScreen-{_id}-{process.SessionId}";
+    }
 
-    private string PipeName => $"GodSaveTheScreen-{_sid}";
+    private string MutexName => $"Local\\GodSaveTheScreen-{_id}";
+
+    public string PipeName { get; }
 
     /// <summary>
     /// <c>true</c>: erste Instanz. <c>false</c>: es läuft bereits eine Instanz; die Argumente wurden an sie gesendet.
     /// </summary>
     public bool TryAcquire(string[] args)
     {
-        _mutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
-        if (createdNew)
+        try
         {
-            return true;
+            _mutex = new Mutex(initiallyOwned: true, MutexName, out var createdNew);
+            if (createdNew)
+            {
+                return true;
+            }
+
+            _mutex.Dispose();
+            _mutex = null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Der Mutex gehört einer Instanz mit höheren Rechten: auch sie zählt als laufend.
         }
 
-        _mutex.Dispose();
-        _mutex = null;
         SendToRunningInstance(args);
         return false;
     }
@@ -88,7 +111,7 @@ public sealed class SingleInstanceService : IDisposable
                 writer.WriteLine(arg);
             }
         }
-        catch (Exception ex) when (ex is TimeoutException or IOException)
+        catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException)
         {
             // Die erste Instanz ist nicht erreichbar (z. B. gerade am Beenden); der zweite Start beendet sich trotzdem.
         }
@@ -96,6 +119,7 @@ public sealed class SingleInstanceService : IDisposable
 
     private async Task ServerLoopAsync(ILogger logger, CancellationToken token)
     {
+        var retryDelay = TimeSpan.Zero;
         while (!token.IsCancellationRequested)
         {
             try
@@ -112,14 +136,26 @@ public sealed class SingleInstanceService : IDisposable
                 }
 
                 WeakReferenceMessenger.Default.Send(new CommandLineReceivedMessage([.. args]));
+                retryDelay = TimeSpan.Zero;
             }
             catch (OperationCanceledException)
             {
                 break;
             }
-            catch (IOException ex)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                logger.LogWarning(ex, "Fehler in der Single-Instance-Pipe");
+                // Bleibt die Pipe belegt, weder die CPU auslasten noch das Protokoll fluten.
+                var first = retryDelay == TimeSpan.Zero;
+                retryDelay = first ? FirstRetryDelay : TimeSpan.FromTicks(Math.Min(retryDelay.Ticks * 2, MaxRetryDelay.Ticks));
+                logger.Log(first ? LogLevel.Warning : LogLevel.Debug, ex, "Fehler in der Single-Instance-Pipe, neuer Versuch in {Delay}", retryDelay);
+                try
+                {
+                    await Task.Delay(retryDelay, token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
             }
         }
     }

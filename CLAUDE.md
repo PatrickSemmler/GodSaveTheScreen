@@ -549,3 +549,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Ein gemeinsamer Ausnahmefilter `ImageReadErrors.IsExpected` für Öffnen, „Neu aus Zwischenablage“, Einfügen und „Als Bild einfügen“
 - **Warum**: Lesefehler liefen bis zum globalen Fehlerhandler
 - **Seiteneffekte / Hinweise**: Auch ein Lesefehler beim Holen kopierter Objekte (`Strg+V`) wird jetzt gemeldet
+
+### Einzelinstanz läuft auch bei zwei Sitzungen desselben Benutzers ruhig – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #28
+- **Version**: 1.19.1.10
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Hosting/SingleInstanceService.cs`, `tests/GodSaveTheScreen.App.Tests/SingleInstanceTests.cs` (neu), `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: Sitzungs-ID im Pipe-Namen, wachsende Wartezeit, `UnauthorizedAccessException` an Mutex, Client und Server behandelt
+- **Warum**: Die Schleife lief ohne Pause und füllte das Protokoll
+- **Seiteneffekte / Hinweise**: Eine laufende ältere Version nutzt den alten Pipe-Namen: bis zu ihrem Beenden erreichen neue Argumente sie nicht. Terminalserver und Instanz mit Adminrechten nicht praktisch geprüft

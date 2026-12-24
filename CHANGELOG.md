@@ -2,9 +2,10 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionen sind vierstellig (`Major.Minor.Patch.Fix`): neue Funktion → 2. Stelle, erweiterte Funktion → 3. Stelle, Fehlerbehebung → 4. Stelle.
 
-## [1.19.1.9] – 2026-12-24
+## [1.19.1.10] – 2026-12-24
 
 ### Behoben
+- **Zwei Sitzungen desselben Benutzers konnten eine Endlosschleife auslösen (1.19.1.10):** Der Name der Verbindung zwischen den Instanzen enthält jetzt die Windows-Sitzung; ist sie dennoch belegt, wird mit wachsendem Abstand erneut versucht (bis 30 s) und nur der erste Fehler als Warnung protokolliert. Zugriffsfehler (Instanz mit Administratorrechten) werden abgefangen.
 - **Defekte oder gesperrte Bilddatei beim Einfügen erschien als „unerwarteter Fehler“ (1.19.1.9):** Beim Einfügen einer kopierten Bilddatei, die defekt, gesperrt oder nicht mehr vorhanden ist, erscheint jetzt die normale Fehlermeldung.
 - **Strg+X entfernte Objekte, obwohl das Kopieren fehlschlug (1.19.1.8):** War die Zwischenablage durch ein anderes Programm belegt, verschwanden die Objekte trotz Fehlermeldung. Sie bleiben jetzt stehen.
 - **Gerade getippter Text fehlte beim Speichern und Schließen (1.19.1.7):** Bei Strg+S fehlte der noch offene Text (Textfeld, Stempel, Sprechblase) in der Datei, und beim Schließen eines sonst unveränderten Dokuments ging er ohne Rückfrage verloren. Er wird jetzt vor Speichern, Exportieren, Kopieren, Schließen und beim Abmelden von Windows übernommen.
