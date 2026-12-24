@@ -513,3 +513,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `IModalDialogProbe` erkennt WPF-Dialoge (`ComponentDispatcher.IsThreadModal`) und Windows-Dialoge (Fensterklasse `#32770`); `CaptureCoordinator` startet dann keine Aufnahme
 - **Warum**: Ein Hotkey zur falschen Zeit beantwortete Fragen im Namen des Benutzers
 - **Seiteneffekte / Hinweise**: Gilt für alle Startwege (Hotkey, Tray, `--capture`). Die Windows-Dialoge (Speichern unter, Ordnerwahl) sind nicht automatisiert geprüft
+
+### Aufnahmen bleiben nach einem Fehler beim Aus- oder Einblenden nicht gesperrt – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #22
+- **Version**: 1.19.1.6
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Capture/CaptureCoordinator.cs`, `Services/WindowVisibilityService.cs`, `tests/GodSaveTheScreen.App.Tests/CaptureRobustnessTests.cs` (neu), `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `DemoteMenu` und `HideAll` liegen im `try`; `IsCapturing` wird in einem eigenen `finally` zurückgesetzt. Das Einblenden fängt Fehler je Fenster ab
+- **Warum**: Ein einzelner Fehler legte die Hauptfunktion lahm
+- **Seiteneffekte / Hinweise**: Fehler aus `DemoteMenu`/`HideAll` erscheinen jetzt als normale Aufnahme-Fehlermeldung

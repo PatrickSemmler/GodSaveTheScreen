@@ -124,19 +124,20 @@ public sealed class CaptureCoordinator : ICaptureLauncher
 
         IsCapturing = true;
 
-        // Ein offenes Menü würde das Auswahl-Overlay stören: es wird zum Hinweis.
-        _presenter?.DemoteMenu();
-
-        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        _cancellation = cancellation;
-        var token = cancellation.Token;
-
         CaptureResultContext? result = null;
         PixelBuffer? textImage = null;
         string? notice = null;
-        var hidden = _visibility.HideAll();
+        IDisposable? hidden = null;
         try
         {
+            // Ein offenes Menü würde das Auswahl-Overlay stören: es wird zum Hinweis.
+            _presenter?.DemoteMenu();
+
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            _cancellation = cancellation;
+            var token = cancellation.Token;
+            hidden = _visibility.HideAll();
+
             if (request.Delay > TimeSpan.Zero && !await _countdown.RunAsync(request.Delay, token))
             {
                 _logger.LogInformation("Aufnahme während des Countdowns abgebrochen");
@@ -176,9 +177,20 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         }
         finally
         {
-            hidden.Dispose();
-            _cancellation = null;
-            IsCapturing = false;
+            // IsCapturing muss in jedem Fall zurückgehen, sonst startet bis zum Neustart keine Aufnahme mehr.
+            try
+            {
+                hidden?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Fenster konnten nach der Aufnahme nicht eingeblendet werden");
+            }
+            finally
+            {
+                _cancellation = null;
+                IsCapturing = false;
+            }
         }
 
         if (textImage is not null)
