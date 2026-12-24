@@ -504,3 +504,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `ImageDocument.MultiFrameSourcePath` merkt das Original mit mehreren Bildern; `TrySaveAsync` fragt dann nach dem Ziel und schlägt den bisherigen Dateinamen vor
 - **Warum**: Seiten und Animationen gingen durch einen gewohnten Tastendruck verloren
 - **Seiteneffekte / Hinweise**: Wer im Dialog dieselbe Datei wählt und das Überschreiben bestätigt, ersetzt sie weiterhin
+
+### Aufnahme-Hotkey bricht offene Dialoge nicht mehr ab – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #21
+- **Version**: 1.19.1.5
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Services/ModalDialogProbe.cs` (neu), `Capture/CaptureCoordinator.cs`, `Hosting/AppServiceCollectionExtensions.cs`, `NativeMethods.txt`, `tests/GodSaveTheScreen.App.Tests/ModalDialogTests.cs` (neu), `docs/help/{de,en}/index.html`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `IModalDialogProbe` erkennt WPF-Dialoge (`ComponentDispatcher.IsThreadModal`) und Windows-Dialoge (Fensterklasse `#32770`); `CaptureCoordinator` startet dann keine Aufnahme
+- **Warum**: Ein Hotkey zur falschen Zeit beantwortete Fragen im Namen des Benutzers
+- **Seiteneffekte / Hinweise**: Gilt für alle Startwege (Hotkey, Tray, `--capture`). Die Windows-Dialoge (Speichern unter, Ordnerwahl) sind nicht automatisiert geprüft

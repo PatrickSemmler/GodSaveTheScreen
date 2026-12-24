@@ -6,3 +6,10 @@ GetAsyncKeyState
 GetWindowLong
 SetWindowLong
 GetCursorPos
+EnumThreadWindows
+GetCurrentThreadId
+IsWindowVisible
+IsWindowEnabled
+GetClassName
+SetForegroundWindow
+FlashWindowEx

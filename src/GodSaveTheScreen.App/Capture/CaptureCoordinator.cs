@@ -65,6 +65,7 @@ public sealed class CaptureCoordinator : ICaptureLauncher
     private readonly IScrollCaptureSession? _scroll;
     private readonly ILastRegionStore? _lastRegion;
     private readonly ICaptureResultPresenter? _presenter;
+    private readonly IModalDialogProbe? _modalDialogs;
     private CancellationTokenSource? _cancellation;
 
     public CaptureCoordinator(
@@ -81,8 +82,10 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         IOcrResultPresenter? ocr = null,
         IScrollCaptureSession? scroll = null,
         ILastRegionStore? lastRegion = null,
-        ICaptureResultPresenter? presenter = null)
+        ICaptureResultPresenter? presenter = null,
+        IModalDialogProbe? modalDialogs = null)
     {
+        _modalDialogs = modalDialogs;
         _lastRegion = lastRegion;
         _presenter = presenter;
         _capture = capture;
@@ -109,6 +112,13 @@ public sealed class CaptureCoordinator : ICaptureLauncher
         ArgumentNullException.ThrowIfNull(request);
         if (IsCapturing)
         {
+            return;
+        }
+
+        // Das Ausblenden würde offene Dialoge mit ihrer Abbruch-Antwort beenden: erst beantworten lassen.
+        if (_modalDialogs?.ActivateOpenDialog() == true)
+        {
+            _logger.LogInformation("Aufnahme {Mode} nicht gestartet: ein Dialog ist offen", request.Mode);
             return;
         }
 

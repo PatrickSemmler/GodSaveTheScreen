@@ -2,9 +2,10 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionen sind vierstellig (`Major.Minor.Patch.Fix`): neue Funktion → 2. Stelle, erweiterte Funktion → 3. Stelle, Fehlerbehebung → 4. Stelle.
 
-## [1.19.1.4] – 2026-12-24
+## [1.19.1.5] – 2026-12-24
 
 ### Behoben
+- **Ein Aufnahme-Hotkey beantwortete offene Dialoge mit „Abbrechen“ (1.19.1.5):** Vor der Aufnahme wurden alle Fenster ausgeblendet, auch Dialoge – sie endeten sofort mit der Abbruch-Antwort (z. B. Nein bei der Update-Frage). Jetzt startet bei offenem Dialog keine Aufnahme; er kommt nach vorn und blinkt.
 - **Strg+S überschrieb mehrseitige TIFFs und animierte GIFs mit einem Bild (1.19.1.4):** Von solchen Dateien wird nur das erste Bild geladen; „Speichern“ öffnet jetzt den Speichern-Dialog statt die Datei zu ersetzen. Erst ein ausdrücklich gewähltes Ziel wird danach wieder direkt beschrieben.
 - **„Verwerfen“ im Aufnahmemenü sperrte die Anwendung (1.19.1.3):** Die Rückfrage nahm dem Menü den Fokus, das Menü wurde zum Hinweis und schloss die unsichtbare Rückfrage mit; offene Fenster blieben gesperrt. Während der Rückfrage bleibt das Menü jetzt bestehen.
 - **Abmelden oder Neustarten verwarf ungespeicherte Arbeit (1.19.1.2):** Beim Sitzungsende schließt Windows die Editorfenster ohne Rückfrage, dabei wurde auch die automatische Sicherung gelöscht. Jetzt wird jedes ungespeicherte Dokument vorher gesichert (höchstens 4 s) und beim nächsten Start zur Wiederherstellung angeboten.

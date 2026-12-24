@@ -23,6 +23,7 @@ public static class AppServiceCollectionExtensions
         services.AddSingleton<GlobalExceptionHandler>();
         services.AddSingleton<IWindowExclusionService, WindowExclusionService>();
         services.AddSingleton<IWindowVisibilityService, WindowVisibilityService>();
+        services.AddSingleton<IModalDialogProbe, ModalDialogProbe>();
         services.AddSingleton<ICountdownService, CountdownService>();
         services.AddSingleton<ISelectionService, SelectionService>();
         services.AddSingleton<IScrollCaptureKeys, ScrollCaptureKeys>();
