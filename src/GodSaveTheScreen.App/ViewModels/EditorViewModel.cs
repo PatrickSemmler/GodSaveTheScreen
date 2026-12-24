@@ -818,24 +818,23 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         RunClipboard(() => _clipboard.SetImage(_exporter.Render(Document)));
     }
 
-    private void CopyObjects()
+    private bool CopyObjects()
     {
         var items = Context.Selection.Items.ToList();
-        RunClipboard(() => _clipboard.SetAnnotations(items, _exporter.RenderObjects(items)));
+        var copied = RunClipboard(() => _clipboard.SetAnnotations(items, _exporter.RenderObjects(items)));
         _pasteCount = 0;
         _lastPasted = null;
+        return copied;
     }
 
     [RelayCommand]
     private void Cut()
     {
-        if (!HasSelection)
+        // Nur entfernen, was wirklich in der Zwischenablage liegt.
+        if (HasSelection && CopyObjects())
         {
-            return;
+            DeleteSelection();
         }
-
-        CopyObjects();
-        DeleteSelection();
     }
 
     [RelayCommand]
@@ -1010,16 +1009,18 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void RunClipboard(Action action)
+    private bool RunClipboard(Action action)
     {
         try
         {
             action();
+            return true;
         }
         catch (System.Runtime.InteropServices.COMException ex)
         {
             _logger.LogError(ex, "Kopieren in die Zwischenablage fehlgeschlagen");
             _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_CopyFailed, ex.Message));
+            return false;
         }
     }
 

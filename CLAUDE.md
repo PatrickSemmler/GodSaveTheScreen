@@ -531,3 +531,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `EditorContext.CommitPendingText` als zentrale Stelle; die Zeichenfläche liefert den Inhalt des Eingabefelds
 - **Warum**: Was auf dem Bildschirm steht, muss auch in der Datei stehen
 - **Seiteneffekte / Hinweise**: `Esc` verhält sich wie bisher – es **übernimmt** den Text (die Verbesserungsliste ging irrtümlich von Verwerfen aus)
+
+### Ausschneiden löscht nur, wenn das Kopieren gelungen ist – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #24
+- **Version**: 1.19.1.8
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/ViewModels/EditorViewModel.cs`, `tests/GodSaveTheScreen.App.Tests/M4Tests.cs`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `RunClipboard` und `CopyObjects` melden den Erfolg; `Cut` löscht nur dann
+- **Warum**: Objekte gingen verloren (nur noch per Rückgängig)
+- **Seiteneffekte / Hinweise**: –

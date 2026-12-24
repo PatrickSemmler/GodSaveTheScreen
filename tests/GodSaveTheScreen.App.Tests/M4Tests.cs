@@ -100,6 +100,30 @@ internal sealed class EditorHarness
         new(new PointD(x, y), modifiers, 1, clicks);
 }
 
+/// <summary>Ausschneiden darf nichts verlieren, wenn die Zwischenablage belegt ist.</summary>
+public sealed class CutSelectionTests
+{
+    [StaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Ausschneiden_EntferntNurBeiGelungenemKopieren(bool clipboardBusy)
+    {
+        var h = new EditorHarness();
+        var rectangle = h.AddRectangle(5, 5, 20, 20);
+        h.Context.Selection.Set(rectangle);
+        if (clipboardBusy)
+        {
+            h.Clipboard.When(c => c.SetAnnotations(Arg.Any<IReadOnlyList<Annotation>>(), Arg.Any<PixelBuffer>()))
+                .Do(_ => System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(unchecked((int)0x800401D0))); // CLIPBRD_E_CANT_OPEN
+        }
+
+        h.ViewModel.CutCommand.Execute(null);
+
+        h.Document.Annotations.Contains(rectangle).ShouldBe(clipboardBusy);
+        h.Dialogs.ReceivedWithAnyArgs(clipboardBusy ? 1 : 0).ShowError(default!, default!);
+    }
+}
+
 /// <summary>Dateien mit mehreren Bildern dürfen nicht ohne Dialog durch ein Einzelbild ersetzt werden.</summary>
 public sealed class MultiFrameSaveTests
 {

@@ -2,9 +2,10 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionen sind vierstellig (`Major.Minor.Patch.Fix`): neue Funktion → 2. Stelle, erweiterte Funktion → 3. Stelle, Fehlerbehebung → 4. Stelle.
 
-## [1.19.1.7] – 2026-12-24
+## [1.19.1.8] – 2026-12-24
 
 ### Behoben
+- **Strg+X entfernte Objekte, obwohl das Kopieren fehlschlug (1.19.1.8):** War die Zwischenablage durch ein anderes Programm belegt, verschwanden die Objekte trotz Fehlermeldung. Sie bleiben jetzt stehen.
 - **Gerade getippter Text fehlte beim Speichern und Schließen (1.19.1.7):** Bei Strg+S fehlte der noch offene Text (Textfeld, Stempel, Sprechblase) in der Datei, und beim Schließen eines sonst unveränderten Dokuments ging er ohne Rückfrage verloren. Er wird jetzt vor Speichern, Exportieren, Kopieren, Schließen und beim Abmelden von Windows übernommen.
 - **Nach einem Fehler beim Aus- oder Einblenden der Fenster startete keine Aufnahme mehr (1.19.1.6):** Ein Fehler dort ließ die Anwendung bis zum Neustart glauben, es laufe noch eine Aufnahme. Der Zustand wird jetzt immer zurückgesetzt, und ein inzwischen geschlossenes Fenster hält das Einblenden der übrigen nicht auf.
 - **Ein Aufnahme-Hotkey beantwortete offene Dialoge mit „Abbrechen“ (1.19.1.5):** Vor der Aufnahme wurden alle Fenster ausgeblendet, auch Dialoge – sie endeten sofort mit der Abbruch-Antwort (z. B. Nein bei der Update-Frage). Jetzt startet bei offenem Dialog keine Aufnahme; er kommt nach vorn und blinkt.
