@@ -366,6 +366,7 @@
   <data name="Dialog_SaveAsProject" xml:space="preserve"><value>Als Projekt speichern</value></data>
   <data name="Dialog_Recover" xml:space="preserve"><value>Wiederherstellen</value></data>
   <data name="Dialog_Discard" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="Dialog_Later" xml:space="preserve"><value>Später</value></data>
   <data name="Open_Projects" xml:space="preserve"><value>GodSaveTheScreen-Projekt (Objekte bearbeitbar)</value></data>
   <data name="Open_AllSupported" xml:space="preserve"><value>Alle unterstützten Dateien</value></data>
   <data name="Project_Warnings" xml:space="preserve"><value>{0} Objekt(e) im Projekt konnten nicht gelesen werden und wurden übersprungen. {1}</value></data>

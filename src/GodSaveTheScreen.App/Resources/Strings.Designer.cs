@@ -721,6 +721,8 @@ public static class Strings
 
     public static string Dialog_Discard => ResourceManager.GetString("Dialog_Discard", Culture) ?? "Dialog_Discard";
 
+    public static string Dialog_Later => ResourceManager.GetString("Dialog_Later", Culture) ?? "Dialog_Later";
+
     public static string Open_Projects => ResourceManager.GetString("Open_Projects", Culture) ?? "Open_Projects";
 
     public static string Open_AllSupported => ResourceManager.GetString("Open_AllSupported", Culture) ?? "Open_AllSupported";

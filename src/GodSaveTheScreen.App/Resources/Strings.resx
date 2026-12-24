@@ -366,6 +366,7 @@
   <data name="Dialog_SaveAsProject" xml:space="preserve"><value>Save as project</value></data>
   <data name="Dialog_Recover" xml:space="preserve"><value>Recover</value></data>
   <data name="Dialog_Discard" xml:space="preserve"><value>Discard</value></data>
+  <data name="Dialog_Later" xml:space="preserve"><value>Later</value></data>
   <data name="Open_Projects" xml:space="preserve"><value>GodSaveTheScreen project (objects stay editable)</value></data>
   <data name="Open_AllSupported" xml:space="preserve"><value>All supported files</value></data>
   <data name="Project_Warnings" xml:space="preserve"><value>{0} object(s) in the project could not be read and were skipped. {1}</value></data>

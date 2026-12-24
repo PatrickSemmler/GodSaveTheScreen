@@ -14,6 +14,15 @@ public enum SaveChangesAnswer
     SaveAsProject,
 }
 
+/// <summary>Antwort auf das Wiederherstellungsangebot nach einem Absturz.</summary>
+public enum RecoveryAnswer
+{
+    /// <summary>Abgebrochen (Esc, Schließen, „Später“): die Sicherungen bleiben für den nächsten Start liegen.</summary>
+    Later,
+    Recover,
+    Discard,
+}
+
 public interface IDialogService
 {
     void ShowError(string title, string message);
@@ -33,8 +42,11 @@ public interface IDialogService
     /// </summary>
     SaveChangesAnswer AskSaveChanges(string title, string message, bool offerProject = false);
 
-    /// <summary>Wiederherstellen (<c>true</c>) oder Verwerfen (<c>false</c>) nicht gespeicherter Dokumente nach einem Absturz.</summary>
-    bool AskRecovery(string title, string message);
+    /// <summary>
+    /// Wiederherstellen, Verwerfen oder Später für nicht gespeicherte Dokumente nach einem Absturz.
+    /// Nur <see cref="RecoveryAnswer.Discard"/> erlaubt das Löschen.
+    /// </summary>
+    RecoveryAnswer AskRecovery(string title, string message);
 
     /// <summary>
     /// Fragt einen Vorlagennamen ab; <paramref name="existingNames"/> dienen der Autovervollständigung.

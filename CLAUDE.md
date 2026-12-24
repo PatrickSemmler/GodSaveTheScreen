@@ -468,3 +468,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Vorlagen für das Stempel-Werkzeug (`PresetKind.Stamp`, `ToolPreset.Stamp` = `StampStyle`) mit allen Attributen inkl. Text: Schrift, Schnitt, Auszeichnungen, Größe, Farbe, Rahmenform/-stärke, Stempel-Look, Neigung, Tinten-Look, Deckkraft. Ohne Auswahl wird die Vorlage Vorgabe neuer Stempel, mit Auswahl ersetzt sie alle Werte samt Text (ein Undo-Schritt) und wird zugleich Vorgabe. Anzeige als Raster mit Vorschaubildern (`StampPresetThumbnails`). Sechs eingebaute Vorlagen (`StampPresets.BuiltIn`: GENEHMIGT, ERLEDIGT, VERTRAULICH, ENTWURF, ABGELEHNT, WICHTIG mit eigener Farbe/Rahmenform, nicht umbenenn- oder löschbar) ersetzen die Schnellauswahl der Texte
 - **Warum**: Nutzerwunsch. Entscheidungen nach Rückfrage: Vorlage ersetzt auch den Text ausgewählter Stempel; Abnutzungsmuster (`Seed`) wird nicht gespeichert (jeder Stempel bekommt ein eigenes); eingebaute Vorlagen statt Schnellauswahl; Raster mit Vorschau
 - **Seiteneffekte / Hinweise**: Eingebaute Vorlagen sind lokalisiert (Name = Text in der Programmsprache); eigene Vorlagen dürfen deren Namen nicht verwenden (`PresetStyles.IsBuiltInName`, gilt jetzt allgemein für Rahmen und Stempel). Die Vorschau zeigt jeden Stempel mit einheitlicher Schriftgröße und festem Muster, ohne Tinten-Look. Einstellungsformat abwärtskompatibel (neues optionales Feld). Hilfe-Bildschirmfoto `panel-stamp.png` neu erzeugt; die übrigen bei diesem Lauf veränderten Bilder (u. a. `settings-*`, `icon-cut` neu) wurden nicht übernommen. Tests: gesamt 1688 grün; manuelle Prüfung im laufenden Editor steht noch aus
+
+### Esc im Wiederherstellungsdialog löscht keine Sicherungen mehr – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #17
+- **Version**: 1.19.1.1
+- **Geänderte Dateien**: `src/GodSaveTheScreen.Core/Services/Interfaces.cs`, `src/GodSaveTheScreen.App/Services/AppServices.cs`, `AutoBackupService.cs`, `Resources/Strings*.resx`, `Strings.Designer.cs`, `tests/GodSaveTheScreen.App.Tests/M10Tests.cs`, `docs/help/{de,en}/index.html`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `IDialogService.AskRecovery` liefert `RecoveryAnswer` (Wiederherstellen, Verwerfen, Später). „Später“ ist die Abbruch-Antwort; `RecoverAsync` lässt die Dateien dann unberührt
+- **Warum**: Wer den Dialog wegklickte, verlor die einzige Kopie ungespeicherter Arbeit
+- **Seiteneffekte / Hinweise**: Zurückgestellte Sicherungen werden beim nächsten Start erneut angeboten

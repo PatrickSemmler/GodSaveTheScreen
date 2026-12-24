@@ -97,9 +97,18 @@ public sealed class DialogService : IDialogService
         };
     }
 
-    public bool AskRecovery(string title, string message) =>
+    public RecoveryAnswer AskRecovery(string title, string message) =>
         Show(title, message, DialogKind.Question,
-            [new DialogButton(Strings.Dialog_Recover, Primary, IsPrimary: true), new DialogButton(Strings.Dialog_Discard, Secondary, IsCancel: true)]) == Primary;
+            [
+                new DialogButton(Strings.Dialog_Recover, Primary, IsPrimary: true),
+                new DialogButton(Strings.Dialog_Discard, Secondary),
+                new DialogButton(Strings.Dialog_Later, Cancelled, IsCancel: true),
+            ]) switch
+        {
+            Primary => RecoveryAnswer.Recover,
+            Secondary => RecoveryAnswer.Discard,
+            _ => RecoveryAnswer.Later,
+        };
 
     /// <summary>Zeigt den themenkonformen Dialog modal; Besitzer ist das aktive App-Fenster.</summary>
     private static int Show(string title, string message, DialogKind kind, IReadOnlyList<DialogButton> buttons)

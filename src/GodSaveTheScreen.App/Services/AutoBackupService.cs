@@ -298,14 +298,19 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
             return 0;
         }
 
-        var recover = _dialogs.AskRecovery(
+        var answer = _dialogs.AskRecovery(
             Strings.Recovery_Title,
             string.Format(CultureInfo.CurrentUICulture, Strings.Recovery_Message, files.Length));
+        if (answer == RecoveryAnswer.Later)
+        {
+            return 0;
+        }
+
         var opened = 0;
         var failed = 0;
         foreach (var file in files)
         {
-            if (!recover)
+            if (answer == RecoveryAnswer.Discard)
             {
                 // Ausdrücklich verworfen.
                 TryDelete(file);

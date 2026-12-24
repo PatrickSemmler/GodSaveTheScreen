@@ -467,7 +467,7 @@ public sealed class AutoBackupServiceTests : IDisposable
         var document = Dirty();
         await _service.BackupAllAsync();
         _documents.Clear();
-        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(true);
+        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(RecoveryAnswer.Recover);
         ImageDocument? opened = null;
         _editors.Open(Arg.Do<ImageDocument>(d => opened = d), Arg.Any<string?>()).Returns((GodSaveTheScreen.App.Views.EditorWindow)null!);
 
@@ -487,13 +487,31 @@ public sealed class AutoBackupServiceTests : IDisposable
     {
         Dirty();
         await _service.BackupAllAsync();
-        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(false);
+        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(RecoveryAnswer.Discard);
 
         var count = await _service.RecoverAsync();
 
         count.ShouldBe(0);
         Directory.GetFiles(_directory).ShouldBeEmpty();
         _editors.DidNotReceiveWithAnyArgs().Open(default!, default);
+    }
+
+    [StaFact]
+    public async Task Spaeter_LaesstDieSicherungenUnveraendertUndBietetSieErneutAn()
+    {
+        var document = Dirty();
+        await _service.BackupAllAsync();
+        _documents.Clear();
+        var path = Path.Combine(_directory, $"{document.DocumentId}.gsts");
+        var bytes = await File.ReadAllBytesAsync(path);
+        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(RecoveryAnswer.Later);
+
+        (await _service.RecoverAsync()).ShouldBe(0);
+        (await _service.RecoverAsync()).ShouldBe(0);
+
+        (await File.ReadAllBytesAsync(path)).ShouldBe(bytes);
+        _editors.DidNotReceiveWithAnyArgs().Open(default!, default);
+        _dialogs.ReceivedWithAnyArgs(2).AskRecovery(default!, default!);
     }
 
     [StaFact]
@@ -510,7 +528,7 @@ public sealed class AutoBackupServiceTests : IDisposable
         Directory.CreateDirectory(_directory);
         var bad = Path.Combine(_directory, "kaputt.gsts");
         await File.WriteAllTextAsync(bad, "kein zip");
-        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(true);
+        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(RecoveryAnswer.Recover);
 
         (await _service.RecoverAsync()).ShouldBe(0);
 
@@ -530,7 +548,7 @@ public sealed class AutoBackupServiceTests : IDisposable
         var locked = Path.Combine(_directory, "gesperrt.gsts");
         File.Copy(good, locked);
         var bytes = await File.ReadAllBytesAsync(locked);
-        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(true);
+        _dialogs.AskRecovery(default!, default!).ReturnsForAnyArgs(RecoveryAnswer.Recover);
         _editors.Open(Arg.Any<ImageDocument>(), Arg.Any<string?>()).Returns((GodSaveTheScreen.App.Views.EditorWindow)null!);
 
         int count;

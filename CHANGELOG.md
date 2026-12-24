@@ -2,6 +2,11 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionen sind vierstellig (`Major.Minor.Patch.Fix`): neue Funktion → 2. Stelle, erweiterte Funktion → 3. Stelle, Fehlerbehebung → 4. Stelle.
 
+## [1.19.1.1] – 2026-12-24
+
+### Behoben
+- **Wiederherstellungsdialog löschte bei Esc die Sicherungen (1.19.1.1):** Esc, X und Alt+F4 galten als „Verwerfen“ und löschten alle Sicherungen endgültig. Der Dialog hat jetzt zusätzlich „Später“ (auch die Antwort beim Abbrechen); gelöscht wird nur nach ausdrücklichem „Verwerfen“.
+
 ## [1.19.1.0] – 2026-12-10
 
 - **Stempel-Vorlagen (1.19.1.0):** Stempel lassen sich als Vorlage speichern – mit allen Einstellungen einschließlich Text (Schrift, Auszeichnungen, Größe, Farbe, Rahmenform und -stärke, Stempel-Look, Neigung, Tinten-Look, Deckkraft). Das Abnutzungsmuster wird nicht gespeichert, jeder Stempel bekommt ein eigenes. Ohne Auswahl wird eine Vorlage zur Vorgabe neuer Stempel, mit Auswahl ersetzt sie alle Werte samt Text der ausgewählten Stempel (ein Undo-Schritt). Die Vorlagen erscheinen als Raster mit Vorschaubildern. Die bisherige Schnellauswahl der sechs Texte wird durch eingebaute Vorlagen ersetzt (GENEHMIGT grün mit Doppelrahmen, ERLEDIGT blau abgerundet, VERTRAULICH rot, ENTWURF grau, ABGELEHNT rot mit Doppelrahmen, WICHTIG orange oval); sie lassen sich nicht umbenennen oder löschen.
