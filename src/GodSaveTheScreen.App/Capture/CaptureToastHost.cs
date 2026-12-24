@@ -189,7 +189,24 @@ public sealed class CaptureToastHost : ICaptureResultPresenter
 
     private void OnMenuDiscard(ICaptureMenuView menu)
     {
-        if (!ReferenceEquals(_menu, menu) || !ConfirmDiscard(menu.Session))
+        if (!ReferenceEquals(_menu, menu) || _busyMenu is not null)
+        {
+            return;
+        }
+
+        // Die Rückfrage gehört dem Menü und nimmt ihm den Fokus: ohne die Sperre würde es zum Hinweis und schlösse sie mit.
+        bool discard;
+        _busyMenu = menu;
+        try
+        {
+            discard = ConfirmDiscard(menu.Session);
+        }
+        finally
+        {
+            _busyMenu = null;
+        }
+
+        if (!discard || !ReferenceEquals(_menu, menu))
         {
             return;
         }

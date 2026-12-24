@@ -424,6 +424,37 @@ public sealed class CaptureToastHostTests
         first.Rect.Bottom.ShouldBeLessThan(second.Rect.Y);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Menue_VerwerfenRueckfrage_FokusverlustWaehrendderFrageLaesstDasMenueBestehen(bool confirm)
+    {
+        var rig = new Rig();
+        await rig.Host.PresentAsync(AfterCaptureSamples.Session(), CaptureSurface.Menu);
+        var menu = rig.Views.Menus[0];
+        var closedDuringQuestion = true;
+        rig.Dialogs.Confirm(Arg.Any<string>(), Arg.Any<string>()).Returns(_ =>
+        {
+            menu.Lose();
+            closedDuringQuestion = menu.Closed;
+            return confirm;
+        });
+
+        menu.Discard();
+
+        closedDuringQuestion.ShouldBeFalse();
+        menu.Closed.ShouldBe(confirm);
+        rig.Host.Toasts.ShouldBeEmpty();
+        (rig.Host.Menu is null).ShouldBe(confirm);
+
+        if (!confirm)
+        {
+            // Danach wandelt ein Klick daneben das Menü weiterhin in einen Hinweis um.
+            menu.Lose();
+            rig.Host.Toasts.Count.ShouldBe(1);
+        }
+    }
+
     [Fact]
     public async Task Ueberlauf_SpeichertNurUngesicherteUndSchliesstDenAeltesten()
     {

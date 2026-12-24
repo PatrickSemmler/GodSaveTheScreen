@@ -486,3 +486,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `App.OnSessionEnding` ruft `IAutoBackupService.SecureForSessionEnd`: Sicherungen werden synchron (zeitlich begrenzt) geschrieben und beim anschließenden Schließen nicht gelöscht. Text der Wiederherstellungsfrage angepasst
 - **Warum**: Nach einem Neustart durch Windows Update war offene Arbeit verloren
 - **Seiteneffekte / Hinweise**: Reicht die Zeit (4 s) bei sehr großen, noch nie gesicherten Bildern nicht, fehlt deren Sicherung (Protokolleintrag). Mit einer echten Windows-Abmeldung nicht geprüft
+
+### „Verwerfen“ im Aufnahmemenü sperrt die Anwendung nicht mehr – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #19
+- **Version**: 1.19.1.3
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Capture/CaptureToastHost.cs`, `tests/GodSaveTheScreen.App.Tests/AfterCaptureTests.cs`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `OnMenuDiscard` setzt `_busyMenu` während der Rückfrage
+- **Warum**: Verwerfen war nicht ausführbar und sperrte offene Editoren
+- **Seiteneffekte / Hinweise**: Mit dem echten Fenster nicht erneut nachgestellt
