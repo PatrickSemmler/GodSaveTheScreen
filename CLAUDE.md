@@ -576,3 +576,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `IEditorService.OpenFromClipboard` liefert `ClipboardOpenResult` (Geöffnet, Kein Bild, Fehlgeschlagen); der Editor zeigt bei „Kein Bild“ `Clipboard_NoImage` im Hinweisbalken
 - **Warum**: Die Taste wirkte defekt
 - **Seiteneffekte / Hinweise**: –
+
+### Große Bilder im Hintergrund kodieren und laden – 24.12.2026
+- **Kategorie**: Performance
+- **Verbesserungsliste-ID**: #27
+- **Version**: 1.19.3.0
+- **Geänderte Dateien**: `src/GodSaveTheScreen.Rendering/ImageCodecService.cs`, `ProjectService.cs`, `src/GodSaveTheScreen.App/Capture/PostCaptureActions.cs`, `CaptureDestinations.cs`, `tests/GodSaveTheScreen.App.Tests/AfterCaptureTests.cs`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `ImageCodecService.LoadAsync`/`SaveAsync`, `CaptureFileWriter.WriteAsync`, „Speichern unter …“ und das Dekodieren im Projekt laufen per `Task.Run`. Gerade geschriebene Dateinamen sind reserviert, ein laufendes Speichern wird nicht doppelt gestartet
+- **Warum**: Beim Speichern langer Scroll-Aufnahmen stand die Oberfläche rund eine Sekunde
+- **Seiteneffekte / Hinweise**: Das Rendern der Objekte bleibt auf dem Oberflächenthread. Zwischenablage und „Bild ziehen“ kodieren weiterhin dort. Die Dauer wurde nach der Änderung nicht erneut im laufenden Programm gemessen

@@ -165,6 +165,37 @@ public sealed class CaptureDestinationTests : IDisposable
     }
 
     [StaFact]
+    public async Task Speichern_GleichzeitigeAufrufe_UeberschreibenNichtsUndVerdoppelnNichts()
+    {
+        var settings = new FakeSettings { Current = new AppSettings { AutoSaveDirectory = _directory, FileNamePattern = "Test" } };
+        var destination = new SaveDestination(settings, NullLogger<SaveDestination>.Instance);
+        var first = AfterCaptureSamples.Session();
+        var second = AfterCaptureSamples.Session();
+
+        // Kodiert wird im Hintergrund: alle Aufrufe starten, bevor die erste Datei sicher existiert.
+        await Task.WhenAll(destination.SaveAsync(first), destination.SaveAsync(first), destination.SaveAsync(second));
+
+        first.SavedPath.ShouldNotBe(second.SavedPath);
+        Directory.GetFiles(_directory).Length.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task GrosseBilder_WerdenImHintergrundKodiertUndBleibenPixelgleich()
+    {
+        var image = new PixelBuffer(1920, 4096);
+        new Random(1).NextBytes(image.Pixels);
+        var path = Path.Combine(_directory, "gross.png");
+        var codec = new ImageCodecService();
+
+        var save = codec.SaveAsync(image, 96, 96, path, new ImageSaveOptions(ImageFormatSetting.Png));
+
+        save.IsCompleted.ShouldBeFalse("das Kodieren darf den Aufrufer nicht aufhalten");
+        await save;
+        var loaded = await codec.LoadAsync(path);
+        loaded.Image.Pixels.AsSpan().SequenceEqual(image.Pixels).ShouldBeTrue();
+    }
+
+    [StaFact]
     public async Task Speichern_Fehler_LaesstBildUngesichert()
     {
         Directory.CreateDirectory(_directory);

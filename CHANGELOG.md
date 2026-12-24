@@ -2,7 +2,7 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionen sind vierstellig (`Major.Minor.Patch.Fix`): neue Funktion → 2. Stelle, erweiterte Funktion → 3. Stelle, Fehlerbehebung → 4. Stelle.
 
-## [1.19.2.0] – 2026-12-24
+## [1.19.3.0] – 2026-12-24
 
 ### Behoben
 - **Die Frage nach dem Update-Hinweis konnte sich stapeln (1.19.1.11):** Blieb sie unbeantwortet, konnte der stündliche Durchlauf einen weiteren Dialog darüber öffnen. Solange die Frage offen ist, wird nicht erneut gefragt.
@@ -18,6 +18,7 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 - **Wiederherstellungsdialog löschte bei Esc die Sicherungen (1.19.1.1):** Esc, X und Alt+F4 galten als „Verwerfen“ und löschten alle Sicherungen endgültig. Der Dialog hat jetzt zusätzlich „Später“ (auch die Antwort beim Abbrechen); gelöscht wird nur nach ausdrücklichem „Verwerfen“.
 
 ### Geändert
+- **Große Bilder frieren die Oberfläche beim Speichern und Öffnen nicht mehr ein (1.19.3.0):** Das Kodieren beim Speichern (Editor, automatisch, Hinweis, „Speichern unter …“) und das Dekodieren beim Öffnen von Bildern und Projekten laufen im Hintergrund.
 - **Hinweis, wenn die Zwischenablage kein Bild enthält (1.19.2.0):** Strg+V und „Neu aus Zwischenablage“ im Editor zeigen jetzt einen kurzen Hinweis, statt wortlos nichts zu tun. Nach einem Lesefehler erscheint im Startfenster nur noch eine Meldung.
 
 ## [1.19.1.0] – 2026-12-10

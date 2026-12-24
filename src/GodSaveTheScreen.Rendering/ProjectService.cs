@@ -154,7 +154,7 @@ public sealed class ProjectService : IProjectService
         LoadedImage image;
         try
         {
-            image = _codec.Decode(content.BasePng);
+            image = await Task.Run(() => _codec.Decode(content.BasePng), cancellationToken);
         }
         catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or FileFormatException or System.Runtime.InteropServices.COMException or ArgumentException)
         {
@@ -183,7 +183,7 @@ public sealed class ProjectService : IProjectService
         IReadOnlyList<string> warnings = content.Warnings;
         if (content.Cuts.Count > 0 && content.OriginalPng is { } originalPng)
         {
-            warnings = [.. warnings, .. RestoreCuts(document, content, originalPng)];
+            warnings = [.. warnings, .. await RestoreCutsAsync(document, content, originalPng, cancellationToken)];
         }
 
         return new LoadedProject(document, warnings);
@@ -193,7 +193,8 @@ public sealed class ProjectService : IProjectService
     /// Hängt Original und Schnittstapel an das geladene Dokument. Ist das Original defekt oder passt es nicht zu den Schnitten,
     /// bleibt es beim geschnittenen Bild (die Schnitte gelten dann als endgültig) und es gibt eine Warnung.
     /// </summary>
-    private IEnumerable<string> RestoreCuts(ImageDocument document, ProjectContent content, byte[] originalPng)
+    private async Task<IReadOnlyList<string>> RestoreCutsAsync(
+        ImageDocument document, ProjectContent content, byte[] originalPng, CancellationToken cancellationToken)
     {
         var size = ProjectSerializer.ReadPngSize(originalPng);
         if (size is not { } s || s.Width < 1 || s.Height < 1 || s.Width > ProjectSerializer.MaxDimension || s.Height > ProjectSerializer.MaxDimension
@@ -221,7 +222,7 @@ public sealed class ProjectService : IProjectService
 
         try
         {
-            var original = _codec.Decode(originalPng).Image;
+            var original = (await Task.Run(() => _codec.Decode(originalPng), cancellationToken)).Image;
             document.RestoreCuts(original, [.. content.Cuts]);
             return [];
         }

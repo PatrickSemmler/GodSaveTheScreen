@@ -55,7 +55,10 @@ public static class CaptureFileWriter
             new FileNameContext(timestamp, CaptureModeNames.Get(mode), windowTitle),
             _ => false));
 
-    /// <summary>Schreibt atomar (temporäre Datei, dann Umbenennen) und liefert den Pfad.</summary>
+    // Namen, die gerade kodiert und geschrieben werden: die Datei gibt es erst nach dem Umbenennen.
+    private static readonly HashSet<string> Pending = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Kodiert im Hintergrund, schreibt atomar (temporäre Datei, dann Umbenennen) und liefert den Pfad.</summary>
     public static async Task<string> WriteAsync(
         AppSettings settings, PixelBuffer image, double dpiX, double dpiY, CaptureMode mode, string? windowTitle, DateTimeOffset timestamp)
     {
@@ -63,10 +66,29 @@ public static class CaptureFileWriter
         Directory.CreateDirectory(directory);
 
         var fileContext = new FileNameContext(timestamp, CaptureModeNames.Get(mode), windowTitle);
-        var path = FileNamePattern.BuildPath(settings.FileNamePattern, directory, settings.AutoSaveFormat.FileExtension(), fileContext, File.Exists);
-        var data = image.Encode(settings.AutoSaveFormat, dpiX, dpiY);
-        await WriteAtomicAsync(path, data).ConfigureAwait(false);
-        return path;
+        string path;
+        lock (Pending)
+        {
+            path = FileNamePattern.BuildPath(
+                settings.FileNamePattern, directory, settings.AutoSaveFormat.FileExtension(), fileContext, p => File.Exists(p) || Pending.Contains(p));
+            Pending.Add(path);
+        }
+
+        try
+        {
+            // Ohne Rückkehr auf den UI-Thread: App.OnExit wartet blockierend auf diesen Vorgang.
+            var format = settings.AutoSaveFormat;
+            var data = await Task.Run(() => image.Encode(format, dpiX, dpiY)).ConfigureAwait(false);
+            await WriteAtomicAsync(path, data).ConfigureAwait(false);
+            return path;
+        }
+        finally
+        {
+            lock (Pending)
+            {
+                Pending.Remove(path);
+            }
+        }
     }
 
     /// <summary>Über eine temporäre Datei: ein Abbruch hinterlässt keine abgeschnittene Bilddatei unter dem Zielnamen.</summary>

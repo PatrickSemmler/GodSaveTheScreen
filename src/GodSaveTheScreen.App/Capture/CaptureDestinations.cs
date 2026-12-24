@@ -52,6 +52,9 @@ public sealed class CaptureResultSession
 
     public string? SavedPath { get; private set; }
 
+    /// <summary>Laufender Speichervorgang ohne Rückfrage.</summary>
+    internal Task? Saving { get; set; }
+
     public bool IsCopied { get; private set; }
 
     /// <summary>Das Dokument wurde in einem Editorfenster geöffnet (dessen Sicherung und Rückfrage beim Schließen greifen).</summary>
@@ -195,13 +198,24 @@ public sealed class SaveDestination : ICaptureDestination, ICaptureSessionSaver
         return true;
     }
 
-    public async Task SaveAsync(CaptureResultSession session)
+    public Task SaveAsync(CaptureResultSession session)
     {
         if (!string.IsNullOrEmpty(session.SavedPath))
         {
-            return;
+            return Task.CompletedTask;
         }
 
+        // Ein zweiter Klick (oder das Beenden) während des Kodierens wartet auf denselben Vorgang statt eine zweite Datei anzulegen.
+        if (session.Saving is { IsCompleted: false } running)
+        {
+            return running;
+        }
+
+        return session.Saving = SaveCoreAsync(session);
+    }
+
+    private async Task SaveCoreAsync(CaptureResultSession session)
+    {
         var path = await CaptureFileWriter.WriteAsync(
             _settings.Current, session.Image, session.Document.DpiX, session.Document.DpiY, session.Mode, session.WindowTitle, session.Timestamp)
             .ConfigureAwait(false);
@@ -247,7 +261,8 @@ public sealed class SaveAsDestination : ICaptureDestination
 
         if (picked.Format is { } format)
         {
-            await CaptureFileWriter.WriteAtomicAsync(picked.Path, session.Image.Encode(format, session.Document.DpiX, session.Document.DpiY));
+            var (image, dpiX, dpiY) = (session.Image, session.Document.DpiX, session.Document.DpiY);
+            await CaptureFileWriter.WriteAtomicAsync(picked.Path, await Task.Run(() => image.Encode(format, dpiX, dpiY)));
         }
         else
         {

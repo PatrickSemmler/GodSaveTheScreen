@@ -9,11 +9,9 @@ namespace GodSaveTheScreen.Rendering;
 /// <summary>Laden über WIC (alle installierten Decoder), Speichern über die WPF-Encoder.</summary>
 public sealed class ImageCodecService : IImageCodecService
 {
-    public Task<LoadedImage> LoadAsync(string path, CancellationToken cancellationToken = default)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(Load(path));
-    }
+    // Dekodieren und Kodieren dauern bei großen Bildern spürbar: beides läuft im Hintergrund.
+    public Task<LoadedImage> LoadAsync(string path, CancellationToken cancellationToken = default) =>
+        Task.Run(() => Load(path), cancellationToken);
 
     public static LoadedImage Load(string path)
     {
@@ -68,7 +66,8 @@ public sealed class ImageCodecService : IImageCodecService
     {
         ArgumentNullException.ThrowIfNull(image);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        var data = Encode(image, dpiX, dpiY, options);
+        // Der Puffer wird nach seiner Entstehung nicht mehr geändert und darf daher nebenläufig gelesen werden.
+        var data = await Task.Run(() => Encode(image, dpiX, dpiY, options), cancellationToken);
 
         var directory = Path.GetDirectoryName(Path.GetFullPath(path));
         if (!string.IsNullOrEmpty(directory))
