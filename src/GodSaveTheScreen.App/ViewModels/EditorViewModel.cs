@@ -574,6 +574,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     /// </summary>
     public async Task<bool> TrySaveAsync(bool forceDialog)
     {
+        CommitPendingInput();
         if (!forceDialog && !string.IsNullOrEmpty(Document.ProjectPath))
         {
             return await SaveProjectAsync(Document.ProjectPath);
@@ -615,6 +616,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
 
     private async Task<bool> ExportImageAsync(bool forceDialog)
     {
+        CommitPendingInput();
         var settings = _settings.Current;
         var path = Document.SourcePath;
         var format = ImageFormats.FromExtension(Path.GetExtension(path));
@@ -688,6 +690,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
             path += ProjectSerializer.Extension;
         }
 
+        CommitPendingInput();
         await _saveLock.WaitAsync();
         try
         {
@@ -741,9 +744,13 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         return name + ImageFormats.Extensions(format)[0];
     }
 
+    /// <summary>Übernimmt eine laufende Texteingabe auf der Zeichenfläche.</summary>
+    public void CommitPendingInput() => Context.CommitPendingText();
+
     /// <summary>Wird beim Schließen des Fensters gefragt; <c>true</c> = Fenster darf schließen.</summary>
     public async Task<bool> ConfirmCloseAsync()
     {
+        CommitPendingInput();
         // Ein laufender Speichervorgang soll erst abgeschlossen sein, damit sein Ergebnis in die Entscheidung einfließt.
         await _saveLock.WaitAsync();
         _saveLock.Release();
@@ -781,6 +788,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
             return;
         }
 
+        CommitPendingInput();
         _ocr.Show(OcrSource.Prepare(Document, Context.Exporter, Context.AreaSelection));
     }
 
@@ -804,7 +812,11 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void CopyImage() => RunClipboard(() => _clipboard.SetImage(_exporter.Render(Document)));
+    private void CopyImage()
+    {
+        CommitPendingInput();
+        RunClipboard(() => _clipboard.SetImage(_exporter.Render(Document)));
+    }
 
     private void CopyObjects()
     {
@@ -1014,6 +1026,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     /// <summary>Daten für „Bild aus dem Editor ziehen“: temporäre PNG-Datei plus Bild.</summary>
     public (string TempFile, PixelBuffer Image)? CreateDragPayload()
     {
+        CommitPendingInput();
         try
         {
             var image = _exporter.Render(Document);

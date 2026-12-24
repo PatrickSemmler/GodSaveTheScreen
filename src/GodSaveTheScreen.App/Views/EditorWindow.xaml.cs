@@ -115,9 +115,18 @@ public partial class EditorWindow : FluentWindow
         }
     }
 
+    /// <summary>Übernimmt eine laufende Texteingabe in das Dokument.</summary>
+    public void CommitPendingInput() => _viewModel.CommitPendingInput();
+
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
+        if (!e.Cancel && !_closeConfirmed)
+        {
+            // Vor der Prüfung: ein gerade getippter Text macht das Dokument erst ungespeichert.
+            CommitPendingInput();
+        }
+
         if (e.Cancel || _closeConfirmed || !_viewModel.Document.IsDirty || Application.Current?.Dispatcher.HasShutdownStarted == true)
         {
             return;

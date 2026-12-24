@@ -28,6 +28,9 @@ public interface IEditorService
     /// <summary>Ein Editorfenster wurde geschlossen (gespeichert oder verworfen).</summary>
     event EventHandler<ImageDocument>? DocumentClosed;
 
+    /// <summary>Übernimmt in allen Editorfenstern eine laufende Texteingabe.</summary>
+    void CommitPendingInput();
+
     /// <summary>Öffnet ein Dokument in einem neuen Editorfenster.</summary>
     EditorWindow Open(ImageDocument document, string? info = null);
 
@@ -81,6 +84,14 @@ public sealed class EditorService : IEditorService
     public event EventHandler<ImageDocument>? DocumentClosed;
 
     public IReadOnlyList<ImageDocument> OpenDocuments => [.. _open.Select(o => o.Document)];
+
+    public void CommitPendingInput()
+    {
+        foreach (var (_, window) in _open.ToList())
+        {
+            window.CommitPendingInput();
+        }
+    }
 
     public EditorWindow Open(ImageDocument document, string? info = null)
     {

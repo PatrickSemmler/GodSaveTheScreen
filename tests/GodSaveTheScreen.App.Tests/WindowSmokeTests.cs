@@ -224,6 +224,26 @@ public sealed class WindowSmokeTests
         window.Close();
     }
 
+    /// <summary>Speichern und Schließen übernehmen den gerade getippten Text; danach ist es genau ein Undo-Schritt.</summary>
+    private static void PendingTextIsCommitted(EditorHarness h, EditorWindow window)
+    {
+        var overlay = (System.Windows.Controls.Panel)((GodSaveTheScreen.App.Controls.EditorCanvas)window.FindName("Canvas")).FindName("Overlay");
+        var text = new GodSaveTheScreen.Core.Annotations.TextAnnotation { Position = new GodSaveTheScreen.Core.Geometry.PointD(20, 20) };
+        h.Context.BeginTextEdit(text, isNew: true);
+        Idle(window);
+        overlay.Children.OfType<System.Windows.Controls.TextBox>().Single().Text = "getippt";
+
+        h.ViewModel.CommitPendingInput();
+
+        h.Context.ActiveTextEdit.ShouldBeNull();
+        overlay.Children.OfType<System.Windows.Controls.TextBox>().ShouldBeEmpty();
+        h.Document.Annotations.ShouldContain(text);
+        text.Text.ShouldBe("getippt");
+        h.Document.Undo.Undo();
+        h.Document.Annotations.ShouldNotContain(text);
+        Idle(window);
+    }
+
     private static void EditorWindowSmoke()
     {
         var h = new EditorHarness();
@@ -248,6 +268,7 @@ public sealed class WindowSmokeTests
 
             h.ViewModel.Layers.Items.Count.ShouldBe(1);
             h.ViewModel.Properties.IsApplicable.ShouldBeTrue();
+            PendingTextIsCommitted(h, window);
             Screenshot(window, "panel-rectangle");
             HeaderClickToggles(window);
 

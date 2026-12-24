@@ -522,3 +522,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `DemoteMenu` und `HideAll` liegen im `try`; `IsCapturing` wird in einem eigenen `finally` zurückgesetzt. Das Einblenden fängt Fehler je Fenster ab
 - **Warum**: Ein einzelner Fehler legte die Hauptfunktion lahm
 - **Seiteneffekte / Hinweise**: Fehler aus `DemoteMenu`/`HideAll` erscheinen jetzt als normale Aufnahme-Fehlermeldung
+
+### Laufende Texteingabe wird beim Speichern und Schließen übernommen – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #23
+- **Version**: 1.19.1.7
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Editor/EditorContext.cs`, `ViewModels/EditorViewModel.cs`, `Controls/EditorCanvas.xaml.cs`, `Views/EditorWindow.xaml.cs`, `Services/EditorService.cs`, `AutoBackupService.cs`, `tests/GodSaveTheScreen.App.Tests/WindowSmokeTests.cs`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `EditorContext.CommitPendingText` als zentrale Stelle; die Zeichenfläche liefert den Inhalt des Eingabefelds
+- **Warum**: Was auf dem Bildschirm steht, muss auch in der Datei stehen
+- **Seiteneffekte / Hinweise**: `Esc` verhält sich wie bisher – es **übernimmt** den Text (die Verbesserungsliste ging irrtümlich von Verwerfen aus)

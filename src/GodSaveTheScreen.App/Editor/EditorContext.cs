@@ -351,6 +351,15 @@ public sealed class EditorContext : IDisposable
         TextEditEnded?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Wird von der Zeichenfläche gesetzt: den Inhalt des offenen Eingabefelds übernehmen.</summary>
+    public Action? CommitPendingTextHandler { get; set; }
+
+    /// <summary>
+    /// Übernimmt eine laufende Texteingabe. Vor allem aufzurufen, was das Dokument ausgibt oder prüft, ob es ungespeichert ist:
+    /// per Tastenkürzel oder Fensterknopf behält das Eingabefeld sonst den Fokus und der Text fehlt.
+    /// </summary>
+    public void CommitPendingText() => CommitPendingTextHandler?.Invoke();
+
     /// <summary>Verwirft die Bearbeitung ohne Änderung am Dokument.</summary>
     public void CancelTextEdit()
     {

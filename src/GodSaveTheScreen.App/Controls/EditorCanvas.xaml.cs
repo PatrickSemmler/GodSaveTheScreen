@@ -91,6 +91,7 @@ public partial class EditorCanvas : UserControl
         _viewModel = viewModel;
         viewModel.Context.TextEditStarted += OnTextEditStarted;
         viewModel.Context.TextEditEnded += OnTextEditEnded;
+        viewModel.Context.CommitPendingTextHandler = CommitPendingText;
         var document = viewModel.Document;
         AttachDocument(document);
         Surface.Width = document.BaseImage.Width;
@@ -356,6 +357,7 @@ public partial class EditorCanvas : UserControl
             _viewModel.Context.InteractionInvalidated -= OnInteractionInvalidated;
             _viewModel.Context.TextEditStarted -= OnTextEditStarted;
             _viewModel.Context.TextEditEnded -= OnTextEditEnded;
+            _viewModel.Context.CommitPendingTextHandler = null;
             _viewModel.Context.CancelTextEdit();
             _viewModel = null;
         }
@@ -817,6 +819,18 @@ public partial class EditorCanvas : UserControl
             CommitTextEditor();
             Surface.Focus();
         }
+    }
+
+    /// <summary>Übernimmt die Eingabe von außen (Speichern, Schließen) und gibt den Fokus an die Zeichenfläche zurück.</summary>
+    private void CommitPendingText()
+    {
+        if (_textEditor is null)
+        {
+            return;
+        }
+
+        CommitTextEditor();
+        Surface.Focus();
     }
 
     private void CommitTextEditor()

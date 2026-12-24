@@ -150,6 +150,7 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         _sessionEnding = true;
         _interval?.Stop();
         _idle?.Stop();
+        _editors.CommitPendingInput();
         var clock = System.Diagnostics.Stopwatch.StartNew();
         foreach (var document in _editors.OpenDocuments)
         {
