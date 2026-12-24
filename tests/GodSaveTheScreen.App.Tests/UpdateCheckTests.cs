@@ -492,6 +492,31 @@ public sealed class UpdateCheckServiceTests
     }
 
     [Fact]
+    public async Task OffeneFrage_WeitereDurchlaeufeStellenKeineZweite()
+    {
+        var f = new Fixture();
+        var service = f.Create();
+        var asked = 0;
+        f.Dialogs.Confirm(Arg.Any<string>(), Arg.Any<string>()).Returns(_ =>
+        {
+            asked++;
+            // Die Nachrichtenschleife des Dialogs führt weitere Ticks und „Jetzt prüfen“ aus.
+            if (asked == 1)
+            {
+                service.TickAsync().IsCompleted.ShouldBeTrue();
+                service.CheckNowAsync().Result.ShouldBe(UpdateCheckOutcome.NotAllowed);
+            }
+
+            return false;
+        });
+
+        await service.TickAsync();
+
+        asked.ShouldBe(1);
+        f.Client.Calls.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task Zustimmung_PruftSofortUndMerktDieAntwort()
     {
         var f = new Fixture();

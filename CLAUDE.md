@@ -558,3 +558,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Sitzungs-ID im Pipe-Namen, wachsende Wartezeit, `UnauthorizedAccessException` an Mutex, Client und Server behandelt
 - **Warum**: Die Schleife lief ohne Pause und füllte das Protokoll
 - **Seiteneffekte / Hinweise**: Eine laufende ältere Version nutzt den alten Pipe-Namen: bis zu ihrem Beenden erreichen neue Argumente sie nicht. Terminalserver und Instanz mit Adminrechten nicht praktisch geprüft
+
+### Update-Frage stapelt sich nicht mehr – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #29
+- **Version**: 1.19.1.11
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Services/UpdateCheckService.cs`, `tests/GodSaveTheScreen.App.Tests/UpdateCheckTests.cs`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `_asking` sperrt weitere Durchläufe und Fragen, solange der Dialog offen ist
+- **Warum**: Nach langer Pause sollte höchstens eine Frage warten
+- **Seiteneffekte / Hinweise**: –

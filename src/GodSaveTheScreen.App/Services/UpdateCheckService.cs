@@ -99,6 +99,7 @@ public sealed class UpdateCheckService : IUpdateCheckService, IHostedService, ID
     private readonly Action<string> _openUrl;
     private DispatcherTimer? _timer;
     private bool _checking;
+    private bool _asking;
 
     public UpdateCheckService(
         ISettingsService settings,
@@ -182,7 +183,8 @@ public sealed class UpdateCheckService : IUpdateCheckService, IHostedService, ID
     /// </summary>
     public async Task TickAsync(CancellationToken cancellationToken = default)
     {
-        if (IsLocked || !_client.IsConfigured || _capture is { IsCapturing: true } || _session is { IsLocked: true })
+        // Die offene Frage verarbeitet weiter Nachrichten: der Zeitgeber darf währenddessen keine zweite stellen.
+        if (_asking || IsLocked || !_client.IsConfigured || _capture is { IsCapturing: true } || _session is { IsLocked: true })
         {
             return;
         }
@@ -243,7 +245,22 @@ public sealed class UpdateCheckService : IUpdateCheckService, IHostedService, ID
     /// <summary>Fragt einmal nach der Zustimmung (IP-Adresse an GitHub, keine weiteren Daten); Schließen zählt als Nein.</summary>
     private bool AskConsent()
     {
-        var yes = _dialogs.Confirm(Strings.Update_AskTitle, Strings.Update_AskMessage);
+        if (_asking)
+        {
+            return false;
+        }
+
+        bool yes;
+        _asking = true;
+        try
+        {
+            yes = _dialogs.Confirm(Strings.Update_AskTitle, Strings.Update_AskMessage);
+        }
+        finally
+        {
+            _asking = false;
+        }
+
         Update(s => s with { UpdateCheck = yes ? UpdateCheckSetting.Enabled : UpdateCheckSetting.Disabled });
         return yes;
     }
