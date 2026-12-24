@@ -495,3 +495,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `OnMenuDiscard` setzt `_busyMenu` während der Rückfrage
 - **Warum**: Verwerfen war nicht ausführbar und sperrte offene Editoren
 - **Seiteneffekte / Hinweise**: Mit dem echten Fenster nicht erneut nachgestellt
+
+### Speichern ersetzt mehrseitige TIFFs und animierte GIFs nicht mehr ungefragt – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #20
+- **Version**: 1.19.1.4
+- **Geänderte Dateien**: `src/GodSaveTheScreen.Core/Imaging/ImageDocument.cs`, `src/GodSaveTheScreen.App/Services/EditorService.cs`, `ViewModels/EditorViewModel.cs`, `Resources/Strings*.resx`, `tests/GodSaveTheScreen.App.Tests/M4Tests.cs`, `docs/help/{de,en}/index.html`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `ImageDocument.MultiFrameSourcePath` merkt das Original mit mehreren Bildern; `TrySaveAsync` fragt dann nach dem Ziel und schlägt den bisherigen Dateinamen vor
+- **Warum**: Seiten und Animationen gingen durch einen gewohnten Tastendruck verloren
+- **Seiteneffekte / Hinweise**: Wer im Dialog dieselbe Datei wählt und das Überschreiben bestätigt, ersetzt sie weiterhin

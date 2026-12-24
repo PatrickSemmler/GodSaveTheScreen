@@ -171,6 +171,12 @@ public sealed partial class ImageDocument : ObservableObject
     [ObservableProperty]
     private string? _sourcePath;
 
+    /// <summary>
+    /// Quelldatei mit mehreren Bildern (animiertes GIF, mehrseitiges TIFF), von denen nur eines geladen ist. Solange
+    /// <see cref="SourcePath"/> auf sie zeigt, darf „Speichern“ sie nicht ohne Dialog ersetzen.
+    /// </summary>
+    public string? MultiFrameSourcePath { get; set; }
+
     /// <summary>Nicht-destruktiver Zuschnitt in Pixeln des Basisbilds; <c>null</c> = kein Zuschnitt. Nur über <c>CropAction</c> ändern.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EffectiveBounds))]

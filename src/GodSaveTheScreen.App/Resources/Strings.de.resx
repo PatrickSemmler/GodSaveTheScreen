@@ -173,7 +173,7 @@
   <data name="Editor_FileNameMode" xml:space="preserve"><value>Editor</value></data>
   <data name="Editor_UnsavedTitle" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
   <data name="Editor_UnsavedMessage" xml:space="preserve"><value>Möchten Sie die Änderungen an „{0}“ speichern?</value></data>
-  <data name="Editor_MultiFrameInfo" xml:space="preserve"><value>„{0}“ enthält {1} Einzelbilder. Es wurde nur das erste Bild geöffnet.</value></data>
+  <data name="Editor_MultiFrameInfo" xml:space="preserve"><value>„{0}“ enthält {1} Einzelbilder. Es wurde nur das erste Bild geöffnet. „Speichern“ fragt nach einem neuen Ziel, damit die übrigen erhalten bleiben.</value></data>
   <data name="Editor_PasteObjects" xml:space="preserve"><value>Objekte einfügen</value></data>
   <data name="Editor_Duplicate" xml:space="preserve"><value>Duplizieren</value></data>
   <data name="Editor_Lock" xml:space="preserve"><value>Sperren</value></data>

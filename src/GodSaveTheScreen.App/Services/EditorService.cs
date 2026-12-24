@@ -156,7 +156,11 @@ public sealed class EditorService : IEditorService
             }
 
             var loaded = await _codec.LoadAsync(path);
-            var document = new ImageDocument(loaded.Image, loaded.DpiX, loaded.DpiY) { SourcePath = path };
+            var document = new ImageDocument(loaded.Image, loaded.DpiX, loaded.DpiY)
+            {
+                SourcePath = path,
+                MultiFrameSourcePath = loaded.FrameCount > 1 ? path : null,
+            };
             var info = loaded.FrameCount > 1
                 ? string.Format(CultureInfo.CurrentUICulture, Strings.Editor_MultiFrameInfo, Path.GetFileName(path), loaded.FrameCount)
                 : null;

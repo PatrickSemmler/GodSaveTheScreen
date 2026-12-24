@@ -581,13 +581,17 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
 
         var path = Document.SourcePath;
         var format = ImageFormats.FromExtension(Path.GetExtension(path));
-        if (!forceDialog && !string.IsNullOrEmpty(path) && format is not null)
+        if (!forceDialog && !string.IsNullOrEmpty(path) && format is not null && !IsMultiFrameSource(path))
         {
             return await SaveImageAsync(path, format.Value);
         }
 
         return await SaveWithDialogAsync(preferProject: Document.Annotations.Count > 0 || !string.IsNullOrEmpty(Document.ProjectPath));
     }
+
+    /// <summary>Die Datei enthält mehr Bilder, als geladen wurden: ein direktes Speichern würde die übrigen vernichten.</summary>
+    private bool IsMultiFrameSource(string path) =>
+        string.Equals(path, Document.MultiFrameSourcePath, StringComparison.OrdinalIgnoreCase);
 
     private async Task<bool> SaveWithDialogAsync(bool preferProject)
     {
@@ -596,7 +600,9 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         var directory = string.IsNullOrWhiteSpace(settings.LastSaveDirectory) ? AutoSaveAction.DefaultDirectory : settings.LastSaveDirectory;
         var suggestion = !string.IsNullOrEmpty(Document.ProjectPath)
             ? Path.GetFileName(Document.ProjectPath)
-            : SuggestName(settings, lastFormat);
+            : Document.SourcePath is { Length: > 0 } source && IsMultiFrameSource(source)
+                ? Path.GetFileName(source)
+                : SuggestName(settings, lastFormat);
         if (_dialogs.PickDocumentSavePath(suggestion, directory, lastFormat, preferProject) is not { } picked)
         {
             return false;
@@ -650,6 +656,12 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
             }
 
             Document.SourcePath = path;
+            if (IsMultiFrameSource(path))
+            {
+                // Ausdrücklich im Dialog überschrieben: die Datei enthält jetzt nur noch dieses Bild.
+                Document.MultiFrameSourcePath = null;
+            }
+
             if (string.IsNullOrEmpty(Document.ProjectPath))
             {
                 // Der Bildexport eines Projekts ändert nichts am Zustand des Projekts.

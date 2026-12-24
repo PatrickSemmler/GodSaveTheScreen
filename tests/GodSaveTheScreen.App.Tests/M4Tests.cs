@@ -100,6 +100,48 @@ internal sealed class EditorHarness
         new(new PointD(x, y), modifiers, 1, clicks);
 }
 
+/// <summary>Dateien mit mehreren Bildern dürfen nicht ohne Dialog durch ein Einzelbild ersetzt werden.</summary>
+public sealed class MultiFrameSaveTests
+{
+    private static EditorHarness Harness(string path, bool multiFrame) =>
+        new(new ImageDocument(new PixelBuffer(20, 10)) { SourcePath = path, MultiFrameSourcePath = multiFrame ? path : null });
+
+    [StaFact]
+    public async Task Speichern_MehrbildQuelle_FragtUndLaesstDieDateiUnberuehrt()
+    {
+        var h = Harness(@"C:\scans\akte.tif", multiFrame: true);
+        h.Dialogs.PickDocumentSavePath(default!, default, default, default).ReturnsForAnyArgs(((string, ImageFormatSetting?)?)null);
+
+        (await h.ViewModel.TrySaveAsync(forceDialog: false)).ShouldBeFalse();
+
+        h.Dialogs.Received(1).PickDocumentSavePath("akte.tif", Arg.Any<string?>(), ImageFormatSetting.Tiff, Arg.Any<bool>());
+        await h.Codec.DidNotReceiveWithAnyArgs().SaveAsync(default!, default, default, default!, default!, default);
+    }
+
+    [StaFact]
+    public async Task Speichern_NachNeuemZiel_GehtWiederDirektDorthin()
+    {
+        var h = Harness(@"C:\scans\akte.tif", multiFrame: true);
+        h.Dialogs.PickDocumentSavePath(default!, default, default, default).ReturnsForAnyArgs((@"C:\scans\seite1.tif", (ImageFormatSetting?)ImageFormatSetting.Tiff));
+
+        (await h.ViewModel.TrySaveAsync(forceDialog: false)).ShouldBeTrue();
+        (await h.ViewModel.TrySaveAsync(forceDialog: false)).ShouldBeTrue();
+
+        h.Dialogs.ReceivedWithAnyArgs(1).PickDocumentSavePath(default!, default, default, default);
+        h.Document.SourcePath.ShouldBe(@"C:\scans\seite1.tif");
+    }
+
+    [StaFact]
+    public async Task Speichern_EinzelbildQuelle_GehtDirektInDieDatei()
+    {
+        var h = Harness(@"C:\scans\bild.png", multiFrame: false);
+
+        (await h.ViewModel.TrySaveAsync(forceDialog: false)).ShouldBeTrue();
+
+        h.Dialogs.DidNotReceiveWithAnyArgs().PickDocumentSavePath(default!, default, default, default);
+    }
+}
+
 public sealed class ImageCodecTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "gsts-codec-" + Guid.NewGuid().ToString("N"));

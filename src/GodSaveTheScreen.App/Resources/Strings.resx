@@ -173,7 +173,7 @@
   <data name="Editor_FileNameMode" xml:space="preserve"><value>Editor</value></data>
   <data name="Editor_UnsavedTitle" xml:space="preserve"><value>Unsaved changes</value></data>
   <data name="Editor_UnsavedMessage" xml:space="preserve"><value>Do you want to save the changes to “{0}”?</value></data>
-  <data name="Editor_MultiFrameInfo" xml:space="preserve"><value>“{0}” contains {1} frames. Only the first frame was opened.</value></data>
+  <data name="Editor_MultiFrameInfo" xml:space="preserve"><value>“{0}” contains {1} frames. Only the first frame was opened. “Save” asks for a new destination so that the other frames are kept.</value></data>
   <data name="Editor_PasteObjects" xml:space="preserve"><value>Paste objects</value></data>
   <data name="Editor_Duplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="Editor_Lock" xml:space="preserve"><value>Lock</value></data>
