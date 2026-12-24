@@ -540,3 +540,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `RunClipboard` und `CopyObjects` melden den Erfolg; `Cut` löscht nur dann
 - **Warum**: Objekte gingen verloren (nur noch per Rückgängig)
 - **Seiteneffekte / Hinweise**: –
+
+### Defekte Bilddatei in der Zwischenablage wird verständlich gemeldet – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #25
+- **Version**: 1.19.1.9
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Services/ImageReadErrors.cs` (neu), `EditorService.cs`, `ViewModels/EditorViewModel.cs`, `tests/GodSaveTheScreen.App.Tests/ClipboardReadTests.cs` (neu), `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: Ein gemeinsamer Ausnahmefilter `ImageReadErrors.IsExpected` für Öffnen, „Neu aus Zwischenablage“, Einfügen und „Als Bild einfügen“
+- **Warum**: Lesefehler liefen bis zum globalen Fehlerhandler
+- **Seiteneffekte / Hinweise**: Auch ein Lesefehler beim Holen kopierter Objekte (`Strg+V`) wird jetzt gemeldet

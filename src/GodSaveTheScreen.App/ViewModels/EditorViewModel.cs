@@ -840,7 +840,11 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void Paste()
     {
-        var annotations = _clipboard.GetAnnotations();
+        if (ReadClipboardObjects() is not { } annotations)
+        {
+            return;
+        }
+
         if (annotations.Count > 0)
         {
             PasteObjects(annotations);
@@ -850,6 +854,21 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
         _editors.OpenFromClipboard();
     }
 
+    /// <summary>Kopierte Objekte; <c>null</c>, wenn die Zwischenablage nicht gelesen werden konnte (bereits gemeldet).</summary>
+    private IReadOnlyList<Annotation>? ReadClipboardObjects()
+    {
+        try
+        {
+            return _clipboard.GetAnnotations();
+        }
+        catch (Exception ex) when (ImageReadErrors.IsExpected(ex))
+        {
+            _logger.LogError(ex, "Zwischenablage konnte nicht gelesen werden");
+            _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_ClipboardRead, ex.Message));
+            return null;
+        }
+    }
+
     /// <summary>
     /// <c>Strg+Umschalt+V</c>: Bild der Zwischenablage als Bildobjekt einfügen (kopierte Bilddateien, SVG, Bild);
     /// Objekte im eigenen Format werden wie mit <c>Strg+V</c> eingefügt.
@@ -857,7 +876,11 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void PasteAsImage()
     {
-        var annotations = _clipboard.GetAnnotations();
+        if (ReadClipboardObjects() is not { } annotations)
+        {
+            return;
+        }
+
         if (annotations.Count > 0)
         {
             PasteObjects(annotations);
@@ -899,7 +922,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
 
             InsertImages([(image, null)], center, null);
         }
-        catch (System.Runtime.InteropServices.COMException ex)
+        catch (Exception ex) when (ImageReadErrors.IsExpected(ex))
         {
             _logger.LogError(ex, "Einfügen aus der Zwischenablage fehlgeschlagen");
             _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Image_InsertFailed, ex.Message));

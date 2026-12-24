@@ -178,7 +178,7 @@ public sealed class EditorService : IEditorService
             Open(document, info);
             _recents.Add(path);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or System.Runtime.InteropServices.COMException or FileFormatException)
+        catch (Exception ex) when (ImageReadErrors.IsExpected(ex))
         {
             _logger.LogError(ex, "Datei konnte nicht geöffnet werden: {Path}", path);
             _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_OpenFailed, Path.GetFileName(path), ex.Message));
@@ -223,7 +223,7 @@ public sealed class EditorService : IEditorService
         {
             image = _clipboard.GetImage();
         }
-        catch (System.Runtime.InteropServices.COMException ex)
+        catch (Exception ex) when (ImageReadErrors.IsExpected(ex))
         {
             _logger.LogError(ex, "Zwischenablage konnte nicht gelesen werden");
             _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_ClipboardRead, ex.Message));
