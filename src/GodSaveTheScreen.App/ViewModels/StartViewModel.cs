@@ -171,7 +171,7 @@ public sealed partial class StartViewModel : ObservableObject
     [RelayCommand]
     private void OpenFromClipboard()
     {
-        if (!_editors.OpenFromClipboard())
+        if (_editors.OpenFromClipboard() == ClipboardOpenResult.NoImage)
         {
             _dialogs.ShowError(Strings.Error_Title, Strings.Clipboard_NoImage);
         }

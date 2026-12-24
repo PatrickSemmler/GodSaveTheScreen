@@ -37,8 +37,20 @@ public interface IEditorService
     /// <summary>Lädt Bild- und Projektdateien (<c>.gsts</c>) und öffnet je einen Editor; Fehler werden angezeigt.</summary>
     Task OpenFilesAsync(IEnumerable<string> paths);
 
-    /// <summary>Öffnet das Bild aus der Zwischenablage; <c>false</c>, wenn keines vorhanden ist.</summary>
-    bool OpenFromClipboard();
+    /// <summary>Öffnet das Bild aus der Zwischenablage in einem neuen Editorfenster.</summary>
+    ClipboardOpenResult OpenFromClipboard();
+}
+
+/// <summary>Ergebnis von <see cref="IEditorService.OpenFromClipboard"/>.</summary>
+public enum ClipboardOpenResult
+{
+    Opened,
+
+    /// <summary>Kein Bild vorhanden; der Aufrufer meldet das.</summary>
+    NoImage,
+
+    /// <summary>Lesen fehlgeschlagen; die Meldung wurde bereits gezeigt.</summary>
+    Failed,
 }
 
 public sealed class EditorService : IEditorService
@@ -216,7 +228,7 @@ public sealed class EditorService : IEditorService
         }
     }
 
-    public bool OpenFromClipboard()
+    public ClipboardOpenResult OpenFromClipboard()
     {
         PixelBuffer? image;
         try
@@ -227,15 +239,15 @@ public sealed class EditorService : IEditorService
         {
             _logger.LogError(ex, "Zwischenablage konnte nicht gelesen werden");
             _dialogs.ShowError(Strings.Error_Title, string.Format(CultureInfo.CurrentUICulture, Strings.Error_ClipboardRead, ex.Message));
-            return false;
+            return ClipboardOpenResult.Failed;
         }
 
         if (image is null)
         {
-            return false;
+            return ClipboardOpenResult.NoImage;
         }
 
         Open(new ImageDocument(image) { IsDirty = true });
-        return true;
+        return ClipboardOpenResult.Opened;
     }
 }

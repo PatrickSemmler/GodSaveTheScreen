@@ -2,7 +2,7 @@
 
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionen sind vierstellig (`Major.Minor.Patch.Fix`): neue Funktion → 2. Stelle, erweiterte Funktion → 3. Stelle, Fehlerbehebung → 4. Stelle.
 
-## [1.19.1.11] – 2026-12-24
+## [1.19.2.0] – 2026-12-24
 
 ### Behoben
 - **Die Frage nach dem Update-Hinweis konnte sich stapeln (1.19.1.11):** Blieb sie unbeantwortet, konnte der stündliche Durchlauf einen weiteren Dialog darüber öffnen. Solange die Frage offen ist, wird nicht erneut gefragt.
@@ -16,6 +16,9 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 - **„Verwerfen“ im Aufnahmemenü sperrte die Anwendung (1.19.1.3):** Die Rückfrage nahm dem Menü den Fokus, das Menü wurde zum Hinweis und schloss die unsichtbare Rückfrage mit; offene Fenster blieben gesperrt. Während der Rückfrage bleibt das Menü jetzt bestehen.
 - **Abmelden oder Neustarten verwarf ungespeicherte Arbeit (1.19.1.2):** Beim Sitzungsende schließt Windows die Editorfenster ohne Rückfrage, dabei wurde auch die automatische Sicherung gelöscht. Jetzt wird jedes ungespeicherte Dokument vorher gesichert (höchstens 4 s) und beim nächsten Start zur Wiederherstellung angeboten.
 - **Wiederherstellungsdialog löschte bei Esc die Sicherungen (1.19.1.1):** Esc, X und Alt+F4 galten als „Verwerfen“ und löschten alle Sicherungen endgültig. Der Dialog hat jetzt zusätzlich „Später“ (auch die Antwort beim Abbrechen); gelöscht wird nur nach ausdrücklichem „Verwerfen“.
+
+### Geändert
+- **Hinweis, wenn die Zwischenablage kein Bild enthält (1.19.2.0):** Strg+V und „Neu aus Zwischenablage“ im Editor zeigen jetzt einen kurzen Hinweis, statt wortlos nichts zu tun. Nach einem Lesefehler erscheint im Startfenster nur noch eine Meldung.
 
 ## [1.19.1.0] – 2026-12-10
 

@@ -774,7 +774,13 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
     private Task NewCaptureAsync(CaptureMode mode) => _capture.StartAsync(new CaptureRequest(mode, TimeSpan.Zero));
 
     [RelayCommand]
-    private void NewFromClipboard() => _editors.OpenFromClipboard();
+    private void NewFromClipboard()
+    {
+        if (_editors.OpenFromClipboard() == ClipboardOpenResult.NoImage)
+        {
+            InfoMessage = Strings.Clipboard_NoImage;
+        }
+    }
 
     /// <summary>
     /// „Text erkennen“: erkennt den Text des ganzen Bildes (ohne Rahmen) bzw. der vorhandenen Bereichsauswahl (<c>W</c>) und zeigt
@@ -851,7 +857,7 @@ public sealed partial class EditorViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _editors.OpenFromClipboard();
+        NewFromClipboard();
     }
 
     /// <summary>Kopierte Objekte; <c>null</c>, wenn die Zwischenablage nicht gelesen werden konnte (bereits gemeldet).</summary>

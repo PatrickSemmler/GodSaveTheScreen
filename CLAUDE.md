@@ -567,3 +567,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `_asking` sperrt weitere Durchläufe und Fragen, solange der Dialog offen ist
 - **Warum**: Nach langer Pause sollte höchstens eine Frage warten
 - **Seiteneffekte / Hinweise**: –
+
+### Rückmeldung beim Einfügen ohne Bild in der Zwischenablage – 24.12.2026
+- **Kategorie**: Usability
+- **Verbesserungsliste-ID**: #26
+- **Version**: 1.19.2.0
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/Services/EditorService.cs`, `ViewModels/EditorViewModel.cs`, `ViewModels/StartViewModel.cs`, `tests/GodSaveTheScreen.App.Tests/M4Tests.cs`, `ClipboardReadTests.cs`, `docs/help/{de,en}/index.html`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `IEditorService.OpenFromClipboard` liefert `ClipboardOpenResult` (Geöffnet, Kein Bild, Fehlgeschlagen); der Editor zeigt bei „Kein Bild“ `Clipboard_NoImage` im Hinweisbalken
+- **Warum**: Die Taste wirkte defekt
+- **Seiteneffekte / Hinweise**: –

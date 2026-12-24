@@ -6,6 +6,7 @@ using System.Windows.Media.Imaging;
 using GodSaveTheScreen.App.Capture;
 using GodSaveTheScreen.App.Editor;
 using GodSaveTheScreen.App.Editor.Tools;
+using GodSaveTheScreen.App.Resources;
 using GodSaveTheScreen.App.Services;
 using GodSaveTheScreen.App.ViewModels;
 using GodSaveTheScreen.Core.Annotations;
@@ -1209,6 +1210,25 @@ public sealed class EditorViewModelTests
         h.ViewModel.PasteCommand.Execute(null);
 
         h.Editors.Received(1).OpenFromClipboard();
+    }
+
+    [StaTheory]
+    [InlineData(ClipboardOpenResult.NoImage, true)]
+    [InlineData(ClipboardOpenResult.Opened, false)]
+    [InlineData(ClipboardOpenResult.Failed, false)]
+    public void EinfuegenOderNeuOhneBild_ZeigtHinweisOhneDialog(ClipboardOpenResult result, bool hint)
+    {
+        var h = new EditorHarness();
+        h.Clipboard.GetAnnotations().Returns([]);
+        h.Editors.OpenFromClipboard().Returns(result);
+
+        h.ViewModel.PasteCommand.Execute(null);
+        h.ViewModel.InfoMessage.ShouldBe(hint ? Strings.Clipboard_NoImage : null);
+
+        h.ViewModel.DismissInfoCommand.Execute(null);
+        h.ViewModel.NewFromClipboardCommand.Execute(null);
+        h.ViewModel.InfoMessage.ShouldBe(hint ? Strings.Clipboard_NoImage : null);
+        h.Dialogs.DidNotReceiveWithAnyArgs().ShowError(default!, default!);
     }
 
     [StaFact]

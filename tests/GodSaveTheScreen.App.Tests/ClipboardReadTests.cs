@@ -40,7 +40,7 @@ public sealed class ClipboardReadTests
                 new FakeSettings(),
                 NullLogger<EditorService>.Instance);
 
-            service.OpenFromClipboard();
+            service.OpenFromClipboard().ShouldBe(ClipboardOpenResult.Failed);
 
             dialogs.ReceivedWithAnyArgs(1).ShowError(default!, default!);
             service.OpenDocuments.ShouldBeEmpty();
