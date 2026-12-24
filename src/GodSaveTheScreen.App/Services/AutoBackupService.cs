@@ -21,17 +21,26 @@ public interface IAutoBackupService
 
     /// <summary>Sichert alle geänderten, ungespeicherten Dokumente sofort.</summary>
     Task BackupAllAsync();
+
+    /// <summary>
+    /// Windows meldet ab oder startet neu: sichert alle ungespeicherten Dokumente, bevor zurückgekehrt wird (zeitlich begrenzt),
+    /// und behält diese Sicherungen, wenn die Fenster anschließend ohne Rückfrage geschlossen werden.
+    /// </summary>
+    void SecureForSessionEnd();
 }
 
 /// <summary>
 /// Alle <see cref="Interval"/> und kurz nach der letzten Änderung (<see cref="IdleDelay"/>) wird jedes ungespeicherte Dokument als
 /// <c>{DocumentId}.gsts</c> im Sicherungsordner abgelegt. Der Schnappschuss entsteht auf dem UI-Thread, das Kodieren und Schreiben im Hintergrund.
-/// Speichern oder Schließen löscht die Sicherung.
+/// Speichern oder Schließen löscht die Sicherung – außer beim Sitzungsende (<see cref="SecureForSessionEnd"/>).
 /// </summary>
 public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDisposable
 {
     public static readonly TimeSpan Interval = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(10);
+
+    /// <summary>So lange darf das Sichern beim Sitzungsende die Abmeldung aufhalten (Windows meldet ab 5 s eine blockierende App).</summary>
+    public static readonly TimeSpan SessionEndBudget = TimeSpan.FromSeconds(4);
 
     private readonly IEditorService _editors;
     private readonly IProjectService _projects;
@@ -42,6 +51,7 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
     private DispatcherTimer? _interval;
     private DispatcherTimer? _idle;
     private bool _running;
+    private bool _sessionEnding;
 
     private static Dispatcher UiDispatcher => Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
 
@@ -135,6 +145,65 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         }
     }
 
+    public void SecureForSessionEnd()
+    {
+        _sessionEnding = true;
+        _interval?.Stop();
+        _idle?.Stop();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var document in _editors.OpenDocuments)
+        {
+            var state = Track(document);
+            if (!document.IsDirty)
+            {
+                DeleteFile(document);
+                state.HasBackup = false;
+                continue;
+            }
+
+            try
+            {
+                // Synchron, weil die Anwendung gleich endet. Auf dem UI-Thread darf dabei auf nichts gewartet werden,
+                // was ihn selbst wieder bräuchte; deshalb laufen Kodieren und Schreiben im Thread-Pool.
+                _ = state.Writing is { IsCompleted: false } running && !running.Wait(Remaining());
+
+                if (state.BasePng is null || !ReferenceEquals(state.BaseImage, document.BaseImage))
+                {
+                    var encoding = Task.Run(() => _projects.EncodeBase(document));
+                    if (!encoding.Wait(Remaining()))
+                    {
+                        _logger.LogWarning("Sicherung beim Sitzungsende: Zeit reicht nicht zum Kodieren");
+                        continue;
+                    }
+
+                    state.BasePng = encoding.Result;
+                    state.BaseImage = document.BaseImage;
+                }
+
+                var content = _projects.Snapshot(document, state.BasePng);
+                var path = BackupPath(document);
+                if (!Task.Run(() => _projects.WriteAsync(content, path)).Wait(Remaining()))
+                {
+                    _logger.LogWarning("Sicherung beim Sitzungsende nicht rechtzeitig fertig");
+                    continue;
+                }
+
+                state.HasBackup = true;
+                state.Changed = false;
+            }
+            catch (AggregateException ex)
+            {
+                _logger.LogError(ex, "Sicherung beim Sitzungsende fehlgeschlagen");
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or OutOfMemoryException)
+            {
+                _logger.LogError(ex, "Sicherung beim Sitzungsende fehlgeschlagen");
+            }
+        }
+
+        TimeSpan Remaining() => SessionEndBudget - clock.Elapsed is { Ticks: > 0 } left ? left : TimeSpan.Zero;
+    }
+
     private async Task BackupAsync(ImageDocument document, State state)
     {
         // Je Dokument höchstens ein Schreib- oder Löschvorgang; Speichern und Schließen warten darauf.
@@ -155,9 +224,12 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
                 state.BaseImage = image;
             }
             var content = _projects.Snapshot(document, state.BasePng);
-            await _projects.WriteAsync(content, BackupPath(document));
+            var path = BackupPath(document);
+            // Im Thread-Pool, damit das Sitzungsende auf den Abschluss warten kann, ohne sich selbst zu blockieren.
+            state.Writing = Task.Run(() => _projects.WriteAsync(content, path));
+            await state.Writing;
             state.HasBackup = true;
-            if (state.Closed || !document.IsDirty)
+            if (!document.IsDirty || (state.Closed && !_sessionEnding))
             {
                 // Währenddessen gespeichert oder geschlossen: die eben geschriebene Sicherung ist überholt.
                 DeleteFile(document);
@@ -242,6 +314,12 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         state.Detach?.Invoke();
         state.BasePng = null;
         state.BaseImage = null;
+        if (_sessionEnding && document.IsDirty)
+        {
+            // Beim Abmelden schließt Windows die Fenster ohne Rückfrage: die Sicherung ist die einzige Kopie.
+            return;
+        }
+
         _ = DeleteBackupAsync(document, state);
     }
 
@@ -416,5 +494,8 @@ public sealed class AutoBackupService : IHostedService, IAutoBackupService, IDis
         public bool Closed { get; set; }
 
         public Action? Detach { get; set; }
+
+        /// <summary>Der zuletzt gestartete Schreibvorgang.</summary>
+        public Task? Writing { get; set; }
     }
 }

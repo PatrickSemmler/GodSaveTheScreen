@@ -95,6 +95,25 @@ public partial class App : Application
         await services.GetRequiredService<IAutoBackupService>().RecoverAsync();
     }
 
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        base.OnSessionEnding(e);
+        if (e.Cancel)
+        {
+            return;
+        }
+
+        // Danach schließt WPF alle Fenster, ohne ein Cancel zu beachten: ungespeicherte Arbeit vorher sichern.
+        try
+        {
+            _host?.Services.GetService<IAutoBackupService>()?.SecureForSessionEnd();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Sicherung beim Sitzungsende fehlgeschlagen");
+        }
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         if (_host is not null)

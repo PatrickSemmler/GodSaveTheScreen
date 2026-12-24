@@ -477,3 +477,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `IDialogService.AskRecovery` liefert `RecoveryAnswer` (Wiederherstellen, Verwerfen, Später). „Später“ ist die Abbruch-Antwort; `RecoverAsync` lässt die Dateien dann unberührt
 - **Warum**: Wer den Dialog wegklickte, verlor die einzige Kopie ungespeicherter Arbeit
 - **Seiteneffekte / Hinweise**: Zurückgestellte Sicherungen werden beim nächsten Start erneut angeboten
+
+### Windows-Abmeldung verwirft keine ungespeicherte Arbeit mehr – 24.12.2026
+- **Kategorie**: Bugfix
+- **Verbesserungsliste-ID**: #18
+- **Version**: 1.19.1.2
+- **Geänderte Dateien**: `src/GodSaveTheScreen.App/App.xaml.cs`, `Services/AutoBackupService.cs`, `Resources/Strings*.resx`, `tests/GodSaveTheScreen.App.Tests/AutoBackupLifecycleTests.cs`, `docs/help/{de,en}/index.html`, `CHANGELOG.md`, `Directory.Build.props`
+- **Was wurde gemacht**: `App.OnSessionEnding` ruft `IAutoBackupService.SecureForSessionEnd`: Sicherungen werden synchron (zeitlich begrenzt) geschrieben und beim anschließenden Schließen nicht gelöscht. Text der Wiederherstellungsfrage angepasst
+- **Warum**: Nach einem Neustart durch Windows Update war offene Arbeit verloren
+- **Seiteneffekte / Hinweise**: Reicht die Zeit (4 s) bei sehr großen, noch nie gesicherten Bildern nicht, fehlt deren Sicherung (Protokolleintrag). Mit einer echten Windows-Abmeldung nicht geprüft

@@ -149,6 +149,38 @@ public sealed class AutoBackupLifecycleTests : IDisposable
         await _service.StopAsync(CancellationToken.None);
     }
 
+    [StaFact]
+    public async Task Sitzungsende_SichertAktuellenStandUndSchliessenBehaeltDieSicherung()
+    {
+        await _service.StartAsync(CancellationToken.None);
+        var document = OpenDirty();
+        var saved = OpenDirty();
+        await _service.BackupAllAsync();
+        document.Undo.Execute(new AddAnnotationAction(document.Annotations, new EllipseAnnotation { Rect = new RectD(1, 1, 5, 5) }));
+        saved.MarkSaved();
+
+        _service.SecureForSessionEnd();
+        foreach (var closed in _documents.ToList())
+        {
+            _documents.Remove(closed);
+            _editors.DocumentClosed += Raise.Event<EventHandler<ImageDocument>>(_editors, closed);
+        }
+
+        (await _projects.LoadAsync(PathOf(document))).Document.Annotations.Count.ShouldBe(2);
+        File.Exists(PathOf(saved)).ShouldBeFalse();
+        await _service.StopAsync(CancellationToken.None);
+    }
+
+    [StaFact]
+    public async Task Sitzungsende_SichertAuchEinNieGesichertesDokument()
+    {
+        var document = OpenDirty();
+
+        _service.SecureForSessionEnd();
+
+        (await _projects.LoadAsync(PathOf(document))).Document.Annotations.Count.ShouldBe(1);
+    }
+
     /// <summary>Hält <see cref="WriteAsync"/> auf Wunsch an, damit sich Speichern und Schließen mitten in einer Sicherung testen lassen.</summary>
     private sealed class GatedProjectService(IProjectService inner) : IProjectService
     {
