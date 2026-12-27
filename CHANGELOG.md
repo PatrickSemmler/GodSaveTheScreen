@@ -51,6 +51,21 @@ Das Release enthält alle Änderungen seit 1.14.0.2 ([Release](https://github.co
 
 - **Letzten Bereich erneut aufnehmen (1.15.0.0):** Neue Aufnahmeart (`Strg+Umschalt+7`, Tray, Startfenster, Editor-Menü „Neu“, `--capture last`): nimmt den zuletzt aufgenommenen Bildschirmbereich noch einmal auf, ohne neue Auswahl – für Vorher/Nachher-Bilder und Bildfolgen, die genau deckungsgleich sein müssen. Gemerkt wird das letzte Bild der Arten Rechteck, Fenster, Freiform und Vollbild (nicht Text und Scroll-Aufnahme); bei einem Fenster wird die Fläche an fester Position wiederholt, bei Freiform die Form. Der Bereich bleibt über einen Neustart erhalten (nur Koordinaten in `last-region.json`). Fehlt der Bereich oder liegt er nicht mehr vollständig auf den Monitoren, öffnet sich die Rechteckauswahl mit Hinweis.
 
+## [1.14.4.0] – 2026-11-01
+
+### Behoben
+- **Neue Screenshots und Änderungen während des Speicherns galten als gespeichert (1.14.0.3):** „Hinzufügen → Rückgängig“ macht ein nie gespeichertes Bild nicht mehr „sauber“; was sich während des Speicherns ändert, bleibt ungespeichert.
+- **Sicherungen gingen bei fehlgeschlagener Wiederherstellung verloren (1.14.0.4):** Sie werden nur noch nach erfolgreichem Öffnen oder „Verwerfen“ gelöscht; beschädigte Dateien bleiben als `.defekt` erhalten.
+- **Gespeicherte Arbeit erschien als Absturz-Wiederherstellung (1.14.0.5):** Schreiben und Löschen der Sicherung sind geordnet, neue Dokumente werden sofort gesichert.
+- **Automatisches Speichern konnte abgeschnittene Dateien hinterlassen (1.14.0.6):** Es schreibt jetzt atomar.
+- **Beschädigte Einstellungsdatei wurde überschrieben (1.14.0.7):** Sie wird als `.bad` beiseitegelegt.
+
+### Geändert
+- **Hinweis zum Originalinhalt (1.14.1.0):** Er erscheint beim Projektspeichern auch bei Zuschnitt und entfernten Bereichen, nicht nur bei Unschärfe.
+- **Beispieldateiname (1.14.2.0):** Einstellungen → Nach der Aufnahme zeigt, wie das Dateinamensmuster wirkt.
+- **Editor-Fenster (1.14.3.0):** Größe und Maximiert-Zustand werden gemerkt.
+- **Animierte GIFs (1.14.4.0):** Die Einzelbildauswahl braucht weit weniger Speicher und lädt die Vorschauen schrittweise.
+
 ## [1.14.0.2] – 2026-11-01
 
 Enthält alle Änderungen seit 1.10.2.0 ([Release](https://github.com/PatrickSemmler/GodSaveTheScreen/releases/tag/v1.14.0.2)).
