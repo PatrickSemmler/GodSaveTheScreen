@@ -4,6 +4,8 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ## [1.19.3.0] – 2026-12-24
 
+Das Release enthält alle Änderungen seit 1.14.0.2 ([Release](https://github.com/PatrickSemmler/GodSaveTheScreen/releases/tag/v1.19.3.0)).
+
 ### Behoben
 - **Die Frage nach dem Update-Hinweis konnte sich stapeln (1.19.1.11):** Blieb sie unbeantwortet, konnte der stündliche Durchlauf einen weiteren Dialog darüber öffnen. Solange die Frage offen ist, wird nicht erneut gefragt.
 - **Zwei Sitzungen desselben Benutzers konnten eine Endlosschleife auslösen (1.19.1.10):** Der Name der Verbindung zwischen den Instanzen enthält jetzt die Windows-Sitzung; ist sie dennoch belegt, wird mit wachsendem Abstand erneut versucht (bis 30 s) und nur der erste Fehler als Warnung protokolliert. Zugriffsfehler (Instanz mit Administratorrechten) werden abgefangen.

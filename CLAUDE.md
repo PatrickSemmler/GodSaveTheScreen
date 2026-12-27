@@ -585,3 +585,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: `ImageCodecService.LoadAsync`/`SaveAsync`, `CaptureFileWriter.WriteAsync`, „Speichern unter …“ und das Dekodieren im Projekt laufen per `Task.Run`. Gerade geschriebene Dateinamen sind reserviert, ein laufendes Speichern wird nicht doppelt gestartet
 - **Warum**: Beim Speichern langer Scroll-Aufnahmen stand die Oberfläche rund eine Sekunde
 - **Seiteneffekte / Hinweise**: Das Rendern der Objekte bleibt auf dem Oberflächenthread. Zwischenablage und „Bild ziehen“ kodieren weiterhin dort. Die Dauer wurde nach der Änderung nicht erneut im laufenden Programm gemessen
+
+### Hilfe-Bildschirmfotos für Release 1.19.3.0 aktualisiert – 27.12.2026
+- **Kategorie**: Dokumentation
+- **Verbesserungsliste-ID**: – (Nutzerwunsch)
+- **Version**: 1.19.3.0 (unverändert, keine Funktionsänderung)
+- **Geänderte Dateien**: `docs/help/{de,en}/images/*.png` (u. a. `icon-cut.png` neu), `docs/help/{de,en}/index.html`, `tests/GodSaveTheScreen.App.Tests/HelpScreenshotGenerator.cs`, `CHANGELOG.md`
+- **Was wurde gemacht**: Bildschirmfotos neu erzeugt; der Generator übergibt jetzt einen Update-Dienst, damit die Info-Seite den Abschnitt „Updates“ zeigt; Werkzeugsymbol „Streifen ausschneiden“ in der Hilfe ergänzt
+- **Warum**: Die Bilder zeigten den Stand vor dem Release nicht mehr
+- **Seiteneffekte / Hinweise**: Ein Bild des Panels „Streifen ausschneiden“ (`panel-cut`) gibt es weiterhin nicht
