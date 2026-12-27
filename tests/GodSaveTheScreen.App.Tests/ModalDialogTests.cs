@@ -47,7 +47,7 @@ public sealed class ModalDialogTests
     {
         var probe = new ModalDialogProbe();
         probe.ActivateOpenDialog().ShouldBeFalse();
-        var dialog = new Window { Width = 200, Height = 100, ShowInTaskbar = false };
+        var dialog = new Window { Style = new Style(typeof(Window)), Width = 200, Height = 100, ShowInTaskbar = false };
         var open = false;
         dialog.Loaded += (_, _) => dialog.Dispatcher.BeginInvoke(
             DispatcherPriority.ApplicationIdle,

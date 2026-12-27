@@ -594,3 +594,12 @@ Screenshot- und Annotationstool, .NET 10 / C# / WPF (MVVM). Umsetzungsplan: `doc
 - **Was wurde gemacht**: Bildschirmfotos neu erzeugt; der Generator übergibt jetzt einen Update-Dienst, damit die Info-Seite den Abschnitt „Updates“ zeigt; Werkzeugsymbol „Streifen ausschneiden“ in der Hilfe ergänzt
 - **Warum**: Die Bilder zeigten den Stand vor dem Release nicht mehr
 - **Seiteneffekte / Hinweise**: Ein Bild des Panels „Streifen ausschneiden“ (`panel-cut`) gibt es weiterhin nicht
+
+### Instabilen Fenstertest repariert – 27.12.2026
+- **Kategorie**: Technik
+- **Verbesserungsliste-ID**: – (beim Release-Build aufgefallen)
+- **Version**: 1.19.3.0 (unverändert, nur Testcode)
+- **Geänderte Dateien**: `tests/GodSaveTheScreen.App.Tests/CaptureRobustnessTests.cs`, `ModalDialogTests.cs`
+- **Was wurde gemacht**: Die nackten Testfenster bekommen einen eigenen leeren `Style`
+- **Warum**: Hatte ein anderer Test die `Application` mit den WPF-UI-Stilen angelegt, griff deren impliziter Fensterstil und `Show()` warf „AllowsTransparency kann nach der Anzeige … nicht geändert werden“ (abhängig von der Testreihenfolge)
+- **Seiteneffekte / Hinweise**: Neue Tests mit nacktem `Window` brauchen denselben Stil

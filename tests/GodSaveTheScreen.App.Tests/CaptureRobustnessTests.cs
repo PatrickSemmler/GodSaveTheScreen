@@ -62,8 +62,8 @@ public sealed class CaptureRobustnessTests
     [StaFact]
     public void Einblenden_UeberspringtGeschlosseneFenster()
     {
-        var closed = new Window { Width = 100, Height = 100, ShowInTaskbar = false };
-        var open = new Window { Width = 100, Height = 100, ShowInTaskbar = false };
+        var closed = new Window { Style = new Style(typeof(Window)), Width = 100, Height = 100, ShowInTaskbar = false };
+        var open = new Window { Style = new Style(typeof(Window)), Width = 100, Height = 100, ShowInTaskbar = false };
         closed.Show();
         open.Show();
         var hidden = new WindowVisibilityService().Hide([closed, open]);
